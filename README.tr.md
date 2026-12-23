@@ -93,9 +93,10 @@ Panel tuşları sabittir. Kütüphane ve önizleme tuşları Ayarlar → Klavye 
 
 ## Yerel arşiv. Açıkça seçilen bağlantılar.
 
-- **Cihazında saklanır.** Geçmiş, klasörler, etiketler, notlar, küçük resimler ve arama dizinleri yerelde kalır. Bulut eşitlemesi yoktur. Burası parola kasası değildir; neyi kopyalayıp sakladığını sen seç.
+- **Cihazında saklanır.** Geçmiş, klasörler, etiketler, notlar, küçük resimler ve arama dizinleri yerelde kalır. Bulut eşitlemesi yoktur. Gizli öğeler dışında Heybe bunları şifrelemez ve bir parola yöneticisi değildir; neyi kopyalayıp sakladığını sen seç.
 - **Görsel ve metin yakalama isteğe bağlıdır.** Açtığında panoda o an duranı atlar. Gizli veya geçici işaretli kopyalar atlanır; yalnız ödeme kartı numarası veya IBAN olan bir kopya hiç kaydedilmez.
 - **Nereye bakacağına sen karar verirsin.** Ayarlar → Kaynaklar'da banka veya parola yöneticisi gibi uygulamaları hariç tut ya da menü çubuğundan panoyu bir saat duraklat. O sırada kopyaladıkların sonradan da eklenmez.
+- **Gizli öğeler.** Bir API anahtarı veya sunucu parolası için Eylemler'den **İçeriği gizle…** seç. Heybe onu bu Mac'in güvenlik çipiyle şifreler ve yalnız adını gösterir; göstermek, kopyalamak veya yapıştırmak Touch ID ya da Mac parolanı ister. Kurtarma kodunu sakla: Mac'ini değiştirir veya sıfırlarsan tek giriş yolu odur. Yalnız metin ve linkler için, Secure Enclave bulunan Mac'lerde.
 - **Yazı tanıma ve görsel arama cihaz üzerinde çalışır.**
 - **Link ayrıntıları isteğe bağlı ağ erişimidir.** Açıksa uygulama başlık ve resim için linkin sitesine veya YouTube'a bağlanır. Yerel adresler ve bilinen gizli parametre taşıyan linkler hariçtir.
 - **Yapıştırmanın ayrı izni vardır.** ⌘Return asıl metin alanını denetler, güvenli veya değişmiş hedefleri reddeder. Kopyalamak izin istemez.

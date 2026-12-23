@@ -1,6 +1,6 @@
 # Protected items: design
 
-Status: waiting for approval. Target: 0.4.0.
+Status: approved 2026-12-23 with recovery code (option A). Target: 0.4.0.
 
 ## Why
 
@@ -48,7 +48,7 @@ Hiding writes and re-reads the encrypted file before it deletes the original,
 then removes the original from the items, search index and write-ahead log with
 SQLite secure deletion.
 
-## Recovery (needs a decision)
+## Recovery (decided: A)
 
 The key cannot leave this Mac's chip. After moving to a new Mac or erasing this
 one, the encrypted file alone cannot be opened.

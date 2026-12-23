@@ -151,6 +151,15 @@ import OSLog
         task = nil
     }
 
+    /// An identity prompt can take the front for a moment. The captured field is
+    /// kept, and pasting starts once its app or this one is in front again.
+    func waitForTarget() async {
+        guard let pid = target?.pid else { return }
+        for _ in 0..<75 where !allowedFrontmost(pid) {
+            do { try await environment.pause() } catch { return }
+        }
+    }
+
     /// Waits for the pressed keys before the source gives up the keyboard. Until
     /// then a second ⌘Return stays here; in the target it could send a message.
     func paste(items: [NSPasteboardItem], dismiss: @escaping () -> Void,

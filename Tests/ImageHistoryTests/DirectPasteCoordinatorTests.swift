@@ -65,6 +65,21 @@ import XCTest
         return result
     }
 
+    func testAnIdentityPromptInFrontDoesNotLoseTheCapturedField() {
+        let f = DirectPasteFixture(), service = DirectPasteCoordinator(environment: f.environment)
+        f.prepare(service); f.frontmost = 555
+        f.onPause = { if f.pauseCount == 5 { f.frontmost = f.targetPID } }
+        var ready = false
+        Task { await service.waitForTarget(); ready = true }
+        wait { ready }
+        XCTAssertEqual(paste(service, fixture: f), .pasted); XCTAssertEqual(f.events, [f.targetPID])
+        // Another app that stays in front never receives the paste.
+        f.prepare(service); f.frontmost = 555; f.onPause = nil; ready = false
+        Task { await service.waitForTarget(); ready = true }
+        wait { ready }
+        XCTAssertNotEqual(paste(service, fixture: f), .pasted); XCTAssertEqual(f.events.count, 1)
+    }
+
     /// In a chat or a terminal ⌘Return sends what is typed, so a second press
     /// must still find the panel in front instead of the target app.
     func testSourceKeepsTheKeyboardUntilThePasteKeysAreReleased() {

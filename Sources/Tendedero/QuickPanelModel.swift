@@ -54,7 +54,7 @@ import Combine
     var editableRow: LibraryRecord? {
         guard selectedIDs.count == 1, let row = rows.first(where: { selectedIDs.contains($0.id) }) else { return nil }
         switch row.kind {
-        case .text: return row
+        case .text: return row.isProtected ? nil : row
         case .image: return row.fileURL.map(isRecordingFile) == false ? row : nil
         case .link: return nil
         }

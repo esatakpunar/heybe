@@ -70,6 +70,8 @@ import Combine
     }
     func show(_ id: UUID) {
         guard flush(), model.flushEdits(), let record = try? model.store.item(id), record.deletedAt == nil else { return }
+        // Stepping onto a protected item ends the preview; only opening it asks.
+        if record.isProtected { if window != nil { close() } else { model.onProtectedPreview?(id) }; return }
         let previousID = currentID
         if record.kind == .text, let text { if previousID != id { text.replaceText(record.text ?? "") }; currentID = id; updateControls(); text.show(); return }
         if record.kind == .image, let image, let url = record.fileURL, !isRecordingFile(url) {

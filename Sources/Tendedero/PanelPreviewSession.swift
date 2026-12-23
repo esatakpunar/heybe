@@ -13,8 +13,8 @@ import AppKit
         self.model = model; currentID = id; lastIndex = 0
         selectCurrent()
     }
-    /// Recordings open in Quick Look, never in this window.
-    var ids: [UUID] { model.rows.filter { !($0.kind == .image && $0.fileURL.map(isRecordingFile) == true) }.map(\.id) }
+    /// Recordings open in Quick Look and protected items after a prompt, never in this window.
+    var ids: [UUID] { model.rows.filter { !$0.isProtected && !($0.kind == .image && $0.fileURL.map(isRecordingFile) == true) }.map(\.id) }
     var record: LibraryRecord? { try? model.store.item(currentID) }
     var kind: LibraryKind? { record?.kind }
     var pinned: Bool { record?.favorite == true }

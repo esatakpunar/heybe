@@ -265,8 +265,8 @@ private struct LibraryCard: View {
     let onPreview: () -> Void
     let dragItems: () -> [ShelfDragItem]
     @State private var hovering = false
-    private var icon: String { record?.kind == .text ? "text.alignleft" : record?.kind == .link ? "link" : "photo" }
-    private var kindTitle: String { record?.kind == .text ? L("Texts") : record?.kind == .link ? L("Links") : L("Images") }
+    private var icon: String { record?.isProtected == true ? "lock.fill" : record?.kind == .text ? "text.alignleft" : record?.kind == .link ? "link" : "photo" }
+    private var kindTitle: String { record?.isProtected == true ? L("Protected item") : record?.kind == .text ? L("Texts") : record?.kind == .link ? L("Links") : L("Images") }
     var body: some View {
         Group {
             if let record {
@@ -294,7 +294,7 @@ private struct LibraryCard: View {
         ZStack(alignment: .topLeading) {
             Color.primary.opacity(0.04)
             if let image { Image(nsImage: image).resizable().scaledToFit().frame(maxWidth: .infinity, maxHeight: .infinity) }
-            else if record.kind == .text {
+            else if record.kind == .text, !record.isProtected {
                 Text(record.text ?? "").font(.system(size: list ? 10 : 13)).lineLimit(list ? 3 : 6).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).padding(12)
             } else { Image(systemName: icon).font(.system(size: 30, weight: .light)).foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity) }
         }

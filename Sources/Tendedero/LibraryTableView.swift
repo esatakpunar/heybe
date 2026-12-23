@@ -130,7 +130,7 @@ private final class LibraryNativeTable: NSTableView {
         let cell = tableView.makeView(withIdentifier: identifier, owner: self) as? NSTableCellView ?? makeCell(identifier)
         if identifier.rawValue == "title" {
             cell.textField?.stringValue = record?.displayTitle ?? L("Loading…"); cell.toolTip = record?.displayTitle
-            let icon = record?.kind == .image ? "photo" : record?.kind == .link ? "link" : "doc.text"
+            let icon = record?.isProtected == true ? "lock.fill" : record?.kind == .image ? "photo" : record?.kind == .link ? "link" : "doc.text"
             let url = record?.kind == .image ? record?.fileURL : record?.thumbnailPath.map { URL(fileURLWithPath: $0) }
             cell.imageView?.image = url.flatMap { thumbnails.image(for: $0, pixels: 96) } ?? NSImage(systemSymbolName: icon, accessibilityDescription: nil)
             if let badge = cell.viewWithTag(81) as? NSImageView {

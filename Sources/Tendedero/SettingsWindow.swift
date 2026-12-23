@@ -48,6 +48,9 @@ final class SettingsModel: ObservableObject {
     var setScreenshots: (Bool) -> Void = { _ in }
     var addFolder: () -> Void = {}
     var addExcludedApps: () -> Void = {}
+    var hasProtectedItems: () -> Bool = { false }
+    var newRecoveryCode: () -> Void = {}
+    var restoreProtected: () -> Void = {}
     var removeFolder: (URL) -> Void = { _ in }
     var changeToggleShortcut: () -> Void = {}
     var setCopyShortcut: (KeyShortcut?) -> Void = { _ in }
@@ -284,7 +287,7 @@ private struct SettingsView: View {
 
     private var history: some View {
         let cleanupCount = try? line.library?.unsavedHistoryCount(kind: model.historyCleanupKind)
-        return Section {
+        return Group { Section {
             ForEach(LibraryKind.allCases, id: \.self) { kind in
                 Picker(kind == .image ? L("Images") : kind == .text ? L("Texts") : L("Links"), selection: model.binding(get: { line.retentionDays(for: kind) }, set: { line.setRetentionDays($0, for: kind) })) {
                     ForEach(ImageHistory.dayChoices, id: \.self) { Text(String(format: L("Keep for %d days"), $0)).tag($0) }
@@ -304,6 +307,14 @@ private struct SettingsView: View {
         } header: { Text(L("History")) } footer: {
             Text(L("Unsaved copies expire to recoverable Trash. Saved items and original files are kept."))
         }
+        if model.hasProtectedItems() {
+            Section {
+                Button(L("Make a new recovery code…"), action: model.newRecoveryCode)
+                Button(L("Enter recovery code…"), action: model.restoreProtected)
+            } header: { Text(L("Protected items")) } footer: {
+                Text(L("The recovery code opens protected items after you move to a new Mac or erase this one. Heybe cannot show the old code again."))
+            }
+        } }
     }
 
     private var shortcuts: some View {

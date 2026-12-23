@@ -1,8 +1,14 @@
 import AppKit
 
+enum ProtectedItemError: Error, LocalizedError {
+    case locked
+    var errorDescription: String? { L("Protected items open one at a time. They cannot be dragged, exported or edited.") }
+}
+
 @MainActor enum LibraryTransfer {
     /// Every representation is prepared before the destination is touched.
     static func pasteboardItems(_ records: [LibraryRecord]) throws -> [NSPasteboardItem] {
+        guard !records.contains(where: \.isProtected) else { throw ProtectedItemError.locked }
         var textBytes = 0
         for record in records {
             textBytes += (record.text ?? record.originalURL ?? "").utf8.count
@@ -31,6 +37,7 @@ import AppKit
         return items
     }
     static func materialize(_ record: LibraryRecord, store: LibraryStore) throws -> URL {
+        guard !record.isProtected else { throw ProtectedItemError.locked }
         if record.kind == .image { guard let url = record.fileURL, store.files.isRegularFile(url) else { throw HistoryFiles.Failure.unsafeFile }; return url }
         let folder = store.files.inbox.appendingPathComponent(record.kind == .text ? "Texts" : "Links", isDirectory: true)
         guard folder.resolvingSymlinksInPath().path == folder.standardizedFileURL.path else { throw HistoryFiles.Failure.unsafeFile }

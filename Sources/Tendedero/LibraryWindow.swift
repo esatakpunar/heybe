@@ -443,9 +443,9 @@ final class LibraryNativeWindow: NSWindow {
         } else if let record = model.inspected {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    HStack { Label(record.kind == .text ? L("Text") : record.kind == .image ? L("Image") : L("Link"), systemImage: record.kind == .image ? "photo" : record.kind == .text ? "text.alignleft" : "link").font(.caption.weight(.semibold)).foregroundStyle(.secondary); Spacer(); Button { model.onPreview?(record.id) } label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }.help(L("Preview")) }
+                    HStack { Label(record.isProtected ? L("Protected item") : record.kind == .text ? L("Text") : record.kind == .image ? L("Image") : L("Link"), systemImage: record.isProtected ? "lock.fill" : record.kind == .image ? "photo" : record.kind == .text ? "text.alignleft" : "link").font(.caption.weight(.semibold)).foregroundStyle(.secondary); Spacer(); Button { model.onPreview?(record.id) } label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }.help(L("Preview")) }
                     TextField(record.displayTitle.isEmpty ? L("Title") : record.displayTitle, text: $model.draftTitle, axis: .vertical).font(.system(size: 16, weight: .semibold)).textFieldStyle(.plain).accessibilityLabel(L("Title")).accessibilityIdentifier("library-detail-name")
-                    if record.kind == .text {
+                    if record.kind == .text, !record.isProtected {
                         VStack(alignment: .leading, spacing: 7) { Text(L("Text")).font(.caption).foregroundStyle(.secondary); TextEditor(text: $model.draftText).font(.system(size: 13)).scrollContentBackground(.hidden).frame(minHeight: 150, maxHeight: 260).padding(8).background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 8)).accessibilityLabel(L("Text")).accessibilityIdentifier("library-detail-text") }
                     }
                     if let url = record.linkURL {

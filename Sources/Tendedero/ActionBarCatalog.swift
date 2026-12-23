@@ -24,7 +24,7 @@ enum ActionBarAction: Equatable {
 
 enum ActionBarMenuAction: String, CaseIterable {
     case settings, settingsGeneral, settingsHistory, settingsSources, settingsShortcuts, settingsAbout, clearUnsavedHistory
-    case newNote, newFolder, newSubfolder, renameFolder, removeFolder, renameTag, removeTag, retain, restore, deletePermanently, emptyTrash, editDetails
+    case newNote, newFolder, newSubfolder, renameFolder, removeFolder, renameTag, removeTag, retain, restore, deletePermanently, emptyTrash, editDetails, hideContent, stopHiding
     case scopeSaved, scopeFavorites, scopeUnorganized, scopeRecent, scopeTrash
     case grid, list, toggleSidebar, toggleInspector, toggleFullscreen, filters, clearFilters
     case sortNewest, sortOldest, sortTitle, sortTitleDescending, sortCopied, sortRelevance
@@ -42,6 +42,7 @@ enum ActionBarMenuAction: String, CaseIterable {
         var kind: LibraryKind?
         var hasFile = false
         var isRecording = false
+        var isProtected = false, canProtect = false
         var isDeleted = false
         var allPinned = false
         var hasItems = false
@@ -82,7 +83,7 @@ enum ActionBarMenuAction: String, CaseIterable {
         var hasSelection: Bool { selectedCount > 0 }
         var singleSelection: Bool { selectedCount == 1 }
         var isImage: Bool { singleSelection && kind == .image && hasFile && !isRecording && !isDeleted }
-        var isText: Bool { singleSelection && kind == .text && !isDeleted }
+        var isText: Bool { singleSelection && kind == .text && !isProtected && !isDeleted }
         var isLink: Bool { singleSelection && kind == .link && !isDeleted }
     }
     struct Entry {
@@ -195,7 +196,7 @@ enum ActionBarMenuAction: String, CaseIterable {
         case .editText: return require(c.isText, L("Select a text item first"))
         case .finishEditing: return require(c.isTextEditing, L("Start editing text first"))
         case .pinnedOnly: return require(browsing, L("Open the panel or Library first"))
-        case .export: return require(c.hasSelection, L("Select an item first"))
+        case .export: return require(c.hasSelection && !c.isProtected, c.isProtected ? L("Stop hiding the item first") : L("Select an item first"))
         case .trash: return require(selected, L("Select an item first"))
         case .removeFromLine: return require(!c.isLibrary && selected, c.isLibrary ? L("Available in the panel") : L("Select an item first"))
         case .undoRemoveFromLine: return require(!c.isLibrary && c.canUndoShelfRemoval, c.isLibrary ? L("Available in the panel") : L("Nothing to undo"))
@@ -404,6 +405,8 @@ enum ActionBarMenuAction: String, CaseIterable {
             return (false, L("Select a tag first"))
         case .retain: return require(c.hasSelection && !c.isDeleted, L("Select an item first"))
         case .editDetails: return require(c.singleSelection && !c.isDeleted, L("Select one item first"))
+        case .hideContent: return c.canProtect ? require(c.isText || c.isLink, L("Select a text or link first")) : (false, L("This Mac has no security chip for protected items."))
+        case .stopHiding: return require(c.singleSelection && c.isProtected && !c.isDeleted, L("Select a protected item first"))
         case .restore: return require(c.hasSelection && c.isDeleted, L("Select an item in Trash first"))
         case .deletePermanently: return require(c.isLibrary && c.hasSelection && c.isDeleted, L("Select an item in Trash first"))
         case .emptyTrash: return require(c.isLibrary, L("Available in Library"))
@@ -491,6 +494,8 @@ enum ActionBarMenuAction: String, CaseIterable {
         case .restore: return (L("Restore"), organization, "arrow.uturn.backward", ["restore", "trash", "recover", "geri yükle", "kurtar", "çöp"])
         case .deletePermanently: return (L("Delete permanently…"), organization, "trash.slash", ["delete", "permanently", "erase", "trash", "kalıcı", "sil", "çöp"])
         case .emptyTrash: return (L("Empty Trash…"), organization, "trash.slash", ["empty", "trash", "delete", "permanently", "boşalt", "çöp", "kalıcı", "sil"])
+        case .hideContent: return (L("Hide content…"), L("Selected item"), "lock", ["hide", "protect", "password", "secret", "lock", "encrypt", "gizle", "koru", "parola", "şifre", "kilitle"])
+        case .stopHiding: return (L("Stop hiding"), L("Selected item"), "lock.open", ["unhide", "unlock", "show", "protected", "gizleme", "göster", "kilidi aç"])
         case .editDetails: return (L("Edit item details"), organization, "square.and.pencil", ["edit", "details", "title", "note", "name", "düzenle", "ayrıntı", "başlık", "not", "isim"])
         case .scopeSaved: return (L("My library"), views, "square.grid.2x2", ["saved", "library", "kaydedilen", "kütüphane"])
         case .scopeFavorites: return (L("Favorites"), views, "pin.fill", ["favorite", "favourite", "pinned", "favori", "sabitlenen"])

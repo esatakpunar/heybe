@@ -25,6 +25,8 @@ struct LibraryRecord: Codable, Equatable, Identifiable {
     var retainedAt: Date?
     /// Set on records made by New note; a capture never merges with or drops one.
     var createdAsNote: Bool?
+    /// The content is encrypted in the vault; this record holds only its name.
+    var protected: Bool?
     var favorite = false
     var onShelf = true
     var deletedAt: Date?
@@ -272,6 +274,7 @@ extension String {
         try backfillTextIdentity()
         try db.execute("PRAGMA user_version=1")
         drainMarkupGarbage()
+        if try !db.rows("SELECT 1 FROM metadata WHERE key='scrub-needed'").isEmpty { try? scrub() }
         expire()
         try refoldSearch()
     }
@@ -839,6 +842,7 @@ extension String {
         try transform(&value); value.updatedAt = now()
         if previous.deletedAt == nil, value.deletedAt != nil { value.trashRevision = UUID() }
         else if previous.deletedAt != nil, value.deletedAt == nil { value.trashRevision = nil }
+        guard !value.isProtected || value.text == nil else { throw ProtectedItemError.locked }
         if value.retainedAt != nil { try ensureOwned(&value) }
         guard (value.text?.utf8.count ?? 0) <= TextClipboardWatcher.maximumDataBytes, value.note.utf8.count <= TextClipboardWatcher.maximumDataBytes, value.title.utf8.count <= TextClipboardWatcher.maximumDataBytes else { throw HistoryFiles.Failure.unsafeFile }
         let textFileRollback = value.kind == .text ? try rewriteMaterializedText(previous, to: value.text ?? "") : nil
@@ -861,13 +865,17 @@ extension String {
     /// Naming is one durable action: never publish a title without its pin or
     /// pin an external screenshot without first protecting a private copy.
     /// Clipboard bytes, fetched metadata and organization stay independent.
-    @discardableResult func nameAndPin(_ id: UUID, name: String) throws -> LibraryRecord {
+    static func validItemName(_ name: String) throws -> String {
         let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let hasLineOrControl = name.unicodeScalars.contains {
             [.control, .lineSeparator, .paragraphSeparator].contains($0.properties.generalCategory)
         }
         guard !name.isEmpty, name.count <= Self.maximumItemNameLength,
               name.utf8.count <= 1024, !hasLineOrControl else { throw ItemNameError.invalid }
+        return name
+    }
+    @discardableResult func nameAndPin(_ id: UUID, name: String) throws -> LibraryRecord {
+        let name = try Self.validItemName(name)
         guard var value = try item(id), value.deletedAt == nil else { throw HistoryFiles.Failure.unsafeFile }
         let previousPath = value.path
         value.title = name; value.favorite = true
@@ -1142,6 +1150,7 @@ extension String {
         // between the reference check and the move.
         drainMarkupGarbage()
         releaseDerivedFiles(of: targets)
+        onErased?(erased)
         changed()
         return targets.count
     }
@@ -1293,6 +1302,65 @@ extension String {
         guard FileManager.default.createFile(atPath: stage.path, contents: data, attributes: [.posixPermissions: 0o600]) else { throw HistoryFiles.Failure.unsafeFile }
         if FileManager.default.fileExists(atPath: url.path) { _ = try FileManager.default.replaceItemAt(url, withItemAt: stage) }
         else { try FileManager.default.moveItem(at: stage, to: url) }
+    }
+    /// Called with the items that were deleted for good.
+    var onErased: (([UUID]) -> Void)?
+    /// Keeps the item's place, folders, tags and note, and removes its content
+    /// from every file of the library. `content` is what the vault now holds:
+    /// an edit made since then must not be lost.
+    func replaceWithProtected(_ id: UUID, expecting content: ProtectedContent, name: String) throws {
+        guard let old = try item(id), old.deletedAt == nil, !old.isProtected, old.protectableContent == content else { throw HistoryFiles.Failure.unsafeFile }
+        // The same content in Trash would stay readable there.
+        let twins = try LibrarySQL.decode(db.rows("SELECT payload FROM items WHERE kind=? AND deleted IS NOT NULL", [.text(old.kind.rawValue)])).filter { twin in
+            old.kind == .link ? twin.normalizedURL == old.normalizedURL : twin.text.map(TextIdentity.key)?.utf8.elementsEqual(TextIdentity.key(content.text).utf8) == true
+        }
+        // Drag files are made again when needed. They go now rather than to the
+        // system Trash, and a failure stops here with the original intact.
+        for value in twins + [old] {
+            if let file = dragFile(of: value), files.isRegularFile(file) { try FileManager.default.removeItem(at: file) }
+        }
+        var value = LibraryRecord(id: id, kind: .text, createdAt: old.createdAt, updatedAt: now())
+        value.protected = true; value.title = name; value.note = old.note
+        value.favorite = old.favorite; value.onShelf = old.onShelf; value.retainedAt = old.retainedAt ?? now()
+        value.lastCopiedAt = old.lastCopiedAt; value.lastCapturedAt = old.lastCapturedAt; value.captureRevision = UUID()
+        try db.transaction {
+            try put(value)
+            try db.execute("INSERT OR IGNORE INTO metadata(key,value) VALUES('scrub-needed','1')")
+        }
+        invalidateTrashUndo([id]); invalidateShelfUndo([id])
+        releaseDerivedFiles(of: [old])
+        if !twins.isEmpty { try deletePermanently(twins.map(\.id)) }
+        changed([id])
+        // The item is protected already. A failure here is retried at launch.
+        try? scrub()
+    }
+    func replaceProtected(_ id: UUID, with content: ProtectedContent) throws {
+        guard let old = try item(id), old.isProtected else { throw HistoryFiles.Failure.unsafeFile }
+        var value = LibraryRecord(id: id, kind: content.kind, createdAt: old.createdAt, updatedAt: now())
+        value.title = old.title; value.note = old.note; value.favorite = old.favorite; value.onShelf = old.onShelf; value.deletedAt = old.deletedAt
+        value.trashRevision = old.trashRevision; value.retainedAt = old.retainedAt; value.lastCopiedAt = old.lastCopiedAt
+        value.lastCapturedAt = old.lastCapturedAt; value.captureRevision = UUID()
+        switch content.kind {
+        case .text: value.text = content.text
+        case .link:
+            guard let url = URL(string: content.text), let normalized = LinkIdentity.normalized(url) else { throw HistoryFiles.Failure.unsafeFile }
+            value.originalURL = content.text; value.normalizedURL = normalized
+        case .image: throw HistoryFiles.Failure.unsafeFile
+        }
+        try db.transaction { try put(value) }
+        invalidateTrashUndo([id]); changed([id])
+    }
+    /// SQLite leaves deleted text in free pages, old index segments and the
+    /// write-ahead log. This rebuilds all three without it.
+    private func scrub() throws {
+        try db.execute("INSERT INTO search_fts(search_fts) VALUES('optimize')")
+        try db.execute("DELETE FROM metadata WHERE key='scrub-needed'")
+        do {
+            try db.execute("VACUUM")
+            guard try db.rows("PRAGMA wal_checkpoint(TRUNCATE)").first?["busy"]?.number == 0 else { throw HistoryFiles.Failure.unsafeFile }
+        } catch {
+            try? db.execute("INSERT OR IGNORE INTO metadata(key,value) VALUES('scrub-needed','1')"); throw error
+        }
     }
     private func changed(_ ids: [UUID] = []) {
         changedIDs = Set(ids)

@@ -145,6 +145,7 @@ struct QuickPanelRow: View {
         HStack(spacing: 10) {
             QuickPanelThumbnail(record: record, selected: selected).frame(width: 32, height: 32)
             Text(Self.title(record)).font(.system(size: 13)).lineLimit(1).truncationMode(.tail)
+            if record.isProtected { Text(verbatim: "••••••").font(.system(size: 13)).opacity(0.6).fixedSize().accessibilityHidden(true) }
             Spacer(minLength: 12)
             if record.favorite { Image(systemName: "pin.fill").font(.system(size: 10)).accessibilityLabel(L("Favorites")) }
             Text(Self.age(record.createdAt, now: now)).font(.system(size: 11)).monospacedDigit().fixedSize()
@@ -197,11 +198,11 @@ private struct QuickPanelThumbnail: View {
                     .clipShape(RoundedRectangle(cornerRadius: 5))
                 if record.recordingLike { Image(systemName: "play.fill").font(.system(size: 10)).foregroundStyle(.white).shadow(radius: 2) }
             } else {
-                Image(systemName: record.kind == .image ? "photo" : record.kind == .text ? "text.alignleft" : "link")
+                Image(systemName: record.isProtected ? "lock.fill" : record.kind == .image ? "photo" : record.kind == .text ? "text.alignleft" : "link")
                     .font(.system(size: 14)).foregroundStyle(selected ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary))
             }
         }
-        .accessibilityLabel(QuickPanelView.title(record.kind))
+        .accessibilityLabel(record.isProtected ? L("Protected item") : QuickPanelView.title(record.kind))
         .task(id: key) {
             guard let path else { image = nil; return }
             if let known = Self.cache.object(forKey: key as NSString) { image = known; return }

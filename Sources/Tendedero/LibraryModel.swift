@@ -27,6 +27,9 @@ import Combine
     @Published private(set) var inspectedTags = [LibraryTag]()
     var columns = 4
     var onPreview: ((UUID) -> Void)?
+    /// Protected items open only after the user confirms, so the app handles them.
+    var onProtectedCopy: ((UUID) -> Void)?
+    var onProtectedPreview: ((UUID) -> Void)?
     var onSearchFocus: (() -> Void)?
     var onSearchEscape: (() -> Bool)?
     var onContentFocus: (() -> Void)? { didSet { onContentFocusReady = nil } }
@@ -391,6 +394,7 @@ import Combine
         catch { notice = error.localizedDescription; return [] }
     }
     private func copyRecords(_ selected: [UUID], to board: NSPasteboard) {
+        if selected.count == 1, let id = selected.first, (try? store.item(id))?.isProtected == true { onProtectedCopy?(id); return }
         perform {
             let ids = selected, items = try LibraryTransfer.pasteboardItems(store.records(ids))
             guard ClipboardTransfer.write(items, to: board) else { throw HistoryFiles.Failure.unsafeFile }
@@ -522,7 +526,7 @@ import Combine
             // Clear before publishing the transaction, so synchronous observers
             // cannot attempt to save the same draft recursively.
             dirty = false
-            try store.update(record.id) { $0.title = title; $0.note = note; if $0.kind == .text { $0.text = text } }
+            try store.update(record.id) { $0.title = title; $0.note = note; if $0.kind == .text, !$0.isProtected { $0.text = text } }
             return true
         } catch { dirty = true; notice = L("Changes could not be saved; keep this draft open"); return false }
     }

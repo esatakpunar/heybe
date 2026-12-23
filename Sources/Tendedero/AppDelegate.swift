@@ -85,6 +85,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private lazy var metadataService: LinkMetadataService? = line.library.map { LinkMetadataService(store: $0) }
     private(set) var previewSession: PanelPreviewSession?
     private(set) var pinFolderPicker: PinFolderPicker?
+    private lazy var protectedItems: ProtectedItems? = line.library.map { ProtectedItems(store: $0) }
+    private let protectedClipboard = ProtectedClipboard()
+    private var protectedWindow: ProtectedItemWindow?
+    /// One identity prompt at a time.
+    private var isOpeningProtected = false
     private var previewDisplayedID: UUID?
     private(set) var previewWindow: ActionPreviewPanel?
     private var emptyPreview: EmptyShelfPreview?
@@ -175,6 +180,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         registerLibraryShortcut(line.libraryShortcut, persist: false)
         setUpStatusItem()
         setUpAutomaticUpdates()
+        _ = protectedItems
         if let store = line.library {
             let search = LibraryImageSearch(store: store); imageSearch = search; store.imageSearch = search; search.start()
         }
@@ -199,7 +205,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             MainActor.assumeIsolated {
                 guard let self, let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication else { return }
                 self.capture.applicationActivated(app.bundleIdentifier)
-                guard !self.isPasting else { return }
+                guard !self.isPasting, !self.isOpeningProtected else { return }
                 self.directPaste.recordActivation(app.processIdentifier)
             }
         }
@@ -233,7 +239,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func applicationWillTerminate(_ notification: Notification) {
         appUpdates.stopAutomaticChecks()
         if let updateWakeObserver { NSWorkspace.shared.notificationCenter.removeObserver(updateWakeObserver) }
-        directPaste.cancel(); imageTextCopy?.cancel()
+        directPaste.cancel(); imageTextCopy?.cancel(); protectedClipboard.clearNow()
         imageSearch?.stop()
         _ = preview?.flushEdits(); _ = textPreview?.flushEdits()
         _ = libraryController?.flush(); metadataService?.stop()
@@ -420,7 +426,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// Windows and questions that belong to the panel's work: while one is
     /// open, the panel waits behind it.
     private var ownedWindowIsOpen: Bool {
-        previewWindow != nil || commandPalette != nil || pinFolderPicker != nil || tagPicker != nil || nameAndPinPicker != nil
+        previewWindow != nil || protectedWindow != nil || isOpeningProtected || commandPalette != nil || pinFolderPicker != nil || tagPicker != nil || nameAndPinPicker != nil
             || shortcutRecorder != nil || operationBusy || isPasting || NSApp.modalWindow != nil
             || (QLPreviewPanel.sharedPreviewPanelExists() && QLPreviewPanel.shared().isVisible)
     }
@@ -463,6 +469,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func performOnRows(_ command: QuickPanelCommand, model: QuickPanelModel) {
+        if performOnProtectedRow(command, model: model) { return }
         switch command {
         case .copyAndClose: if copyFromPanel(model.actionIDs) { dismissAfterCopy() }
         case .copy: if copyFromPanel(model.actionIDs) { flashCopied() }
@@ -486,6 +493,115 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             setRevealed(false, restoreApplication: false); ExternalOpen.openWebURL(url)
         default: break
         }
+    }
+
+    /// A single protected item takes its own way, with a prompt, for every
+    /// command that needs its content.
+    private func performOnProtectedRow(_ command: QuickPanelCommand, model: QuickPanelModel) -> Bool {
+        let ids: [UUID]
+        switch command {
+        case let .copySlot(slot): ids = model.id(atVisibleSlot: slot).map { [$0] } ?? []
+        case .preview: ids = model.focusedID.map { [$0] } ?? []
+        case .copyAndClose, .copy, .paste, .pasteText: ids = model.actionIDs
+        default: return false
+        }
+        guard let id = protectedID(ids) else { return false }
+        switch command {
+        case .paste, .pasteText: pasteProtected(id)
+        case .preview: showProtected(id)
+        default: copyProtected(id, closesPanel: command != .copy)
+        }
+        return true
+    }
+
+    // MARK: Protected items
+
+    private func protectedID(_ ids: [UUID]) -> UUID? {
+        guard ids.count == 1, let id = ids.first, protectedItems?.isProtected(id) == true else { return nil }
+        return id
+    }
+    /// The prompt belongs to macOS and takes the keyboard. Until it is answered,
+    /// app switches must not replace the paste target or close the panel.
+    private func withProtected(_ work: @escaping (ProtectedItems) async throws -> Void) {
+        guard let protectedItems, !isOpeningProtected, flushPreviewEdits(), libraryController?.flush() ?? true else { return }
+        isOpeningProtected = true
+        Task { [weak self] in
+            var failure: Error?
+            do { try await work(protectedItems) } catch { failure = error }
+            guard let self else { return }
+            self.isOpeningProtected = false
+            guard let failure else { return }
+            if failure as? ProtectedVault.Failure != .cancelled { self.reportActionStatus(failure.localizedDescription) }
+            self.focusPanel()
+        }
+    }
+    private func copyProtected(_ id: UUID, closesPanel: Bool) {
+        withProtected { [weak self] items in
+            let content = try await items.open(id)
+            guard let self else { return }
+            let board = self.isolatedCopyBoard ?? .general
+            guard ClipboardTransfer.write(ProtectedClipboard.items(content), to: board) else { throw ClipboardTransfer.Failure.unreadableImage }
+            self.protectedClipboard.clearLater(board)
+            try? self.line.library?.markCopied([id])
+            if closesPanel, self.isRevealed { self.dismissAfterCopy() }
+            else { self.reportActionStatus(L("Copied. The clipboard is cleared in 30 seconds.")); self.focusPanel() }
+        }
+    }
+    private func pasteProtected(_ id: UUID) {
+        withProtected { [weak self] items in
+            let content = try await items.open(id)
+            guard let self, let store = self.line.library else { return }
+            await self.directPaste.waitForTarget()
+            self.paste(ProtectedClipboard.items(content), of: [id], store: store) { [weak self] in
+                guard let self else { return }
+                self.protectedClipboard.clearLater(self.isolatedCopyBoard ?? .general)
+            }
+        }
+    }
+    private func showProtected(_ id: UUID) {
+        withProtected { [weak self] items in
+            let content = try await items.open(id)
+            guard let self else { return }
+            self.protectedWindow?.close()
+            let window = ProtectedItemWindow(title: (try? self.line.library?.item(id))?.displayTitle ?? L("Protected item"), text: content.text)
+            window.onCopy = { [weak self] in
+                guard let self else { return }
+                let board = self.isolatedCopyBoard ?? .general
+                if ClipboardTransfer.write(ProtectedClipboard.items(content), to: board) { self.protectedClipboard.clearLater(board) }
+            }
+            window.onClose = { [weak self] in self?.protectedWindow = nil; self?.focusPanel() }
+            self.protectedWindow = window
+            NSApp.activate(ignoringOtherApps: true); window.present(over: self.openPanel ?? self.libraryController?.window)
+        }
+    }
+    private func hideContent(_ id: UUID) {
+        guard let protectedItems, flushPreviewEdits(), libraryController?.flush() ?? true, let record = try? line.library?.item(id) else { return }
+        capturePasteTarget(); operationBusy = true
+        defer { operationBusy = false; if previewWindow == nil { focusPanel() } }
+        guard let name = ProtectedItemPrompts.name(suggestion: record.shelfName ?? "") else { return }
+        do {
+            if !protectedItems.vault.exists {
+                let code = RecoveryCode.make()
+                guard ProtectedItemPrompts.confirmRecoveryCode(code, clipboard: protectedClipboard) else { return }
+                try protectedItems.vault.create(recoveryCode: code)
+            }
+            // An open preview still shows the readable content.
+            closePreview(); libraryController?.dismissPreviews()
+            try protectedItems.hide(id, name: name)
+            reportActionStatus(L("The content is now protected."))
+        } catch { reportActionStatus(error.localizedDescription) }
+    }
+    private func newRecoveryCode() {
+        withProtected { [weak self] items in
+            guard let self else { return }
+            let code = RecoveryCode.make()
+            try await items.vault.replaceRecoveryCode(with: code, reason: L("make a new recovery code"), confirm: { ProtectedItemPrompts.confirmRecoveryCode(code, clipboard: self.protectedClipboard) })
+        }
+    }
+    private func restoreProtected() {
+        guard let vault = protectedItems?.vault, let code = ProtectedItemPrompts.recoveryCode() else { return }
+        do { try vault.restore(recoveryCode: code); ProtectedItemPrompts.inform(L("Protected items open on this Mac again.")) }
+        catch { ProtectedItemPrompts.inform(error.localizedDescription) }
     }
 
     private func copyFromPanel(_ ids: [UUID]) -> Bool {
@@ -680,6 +796,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             model.openLibrary = { [weak self] in self?.showLibrary() }
             model.setScreenshots = { [weak self] in self?.setInbox($0) }
             model.addFolder = { [weak self] in self?.chooseExtraFolder() }
+            model.hasProtectedItems = { [weak self] in self?.protectedItems?.vault.exists == true }
+            model.newRecoveryCode = { [weak self] in self?.newRecoveryCode() }
+            model.restoreProtected = { [weak self] in self?.restoreProtected() }
             model.addExcludedApps = { [weak self] in self?.chooseExcludedApps() }
             model.removeFolder = { [weak self] folder in
                 Self.extraFolders.removeAll { $0.standardizedFileURL == folder.standardizedFileURL }
@@ -726,6 +845,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             controller.model.onPasteRequested = { [weak self] in self?.pasteItems($0) }
             controller.model.onImageTextCopyRequested = { [weak self] in self?.copyImageText($0) }
             controller.model.onCommandsRequested = { [weak self] in self?.showCommands() }
+            controller.model.onProtectedCopy = { [weak self] in self?.copyProtected($0, closesPanel: false) }
+            controller.model.onProtectedPreview = { [weak self] in self?.showProtected($0) }
             libraryController = controller
         }
         closePreview(); if isRevealed { setRevealed(false, restoreApplication: false) }
@@ -772,6 +893,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func showPanelPreview(_ id: UUID) {
+        if protectedID([id]) != nil { showProtected(id); return }
         guard let model = panelModel, let record = try? model.store.item(id),
               flushPreviewEdits(), libraryController?.flush() ?? true else { return }
         if record.kind == .image, record.fileURL.map(isRecordingFile) == true { line.quickLook(id); return }
@@ -932,7 +1054,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
     private func updatePreview(_ session: PanelPreviewSession) {
         guard previewSession === session else { return }
-        guard session.isPresentable, let record = session.record else { showEmptyPreview(session); return }
+        guard session.isPresentable, let record = session.record, !record.isProtected else { showEmptyPreview(session); return }
         let hasRenderer = switch record.kind { case .image: preview != nil; case .text: textPreview != nil; case .link: linkPreview != nil }
         guard hasRenderer else {
             if installPreviewContent(record, session: session, window: previewWindow) { showCurrentPreview() }
@@ -1057,6 +1179,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
     private func reportFailure(_ message: String) { reportActionStatus(message); showNotice(message) }
     private func pasteItems(_ ids: [UUID]) {
+        if let id = protectedID(ids) { pasteProtected(id); return }
         guard !ids.isEmpty, let store = line.library, flushPreviewEdits(), libraryController?.flush() ?? true else { return }
         do {
             let records = try store.records(ids)
@@ -1064,11 +1187,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             paste(try LibraryTransfer.pasteboardItems(records), of: ids, store: store)
         } catch { reportActionStatus(error.localizedDescription) }
     }
-    private func paste(_ items: [NSPasteboardItem], of ids: [UUID], store: LibraryStore) {
+    private func paste(_ items: [NSPasteboardItem], of ids: [UUID], store: LibraryStore, finished: @escaping () -> Void = {}) {
         isPasting = true
         directPaste.paste(items: items, dismiss: { [weak self] in
             self?.dismissBrowsingForPaste()
         }, completion: { [weak self] result in
+            finished()
             guard let self else { return }; self.isPasting = false
             switch result {
             case .pasted:
@@ -1235,6 +1359,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let record = records.count == 1 ? records.first : nil
         value.kind = record?.kind
         value.hasFile = record?.fileURL.map { FileManager.default.fileExists(atPath: $0.path) } ?? false
+        value.isProtected = records.contains(where: \.isProtected); value.canProtect = protectedItems?.vault.isAvailable == true
         value.isRecording = record?.fileURL.map(isRecordingFile) ?? false
         value.isDeleted = !records.isEmpty && records.allSatisfy { $0.deletedAt != nil }
         value.allPinned = !records.isEmpty && records.allSatisfy(\.favorite)
@@ -1319,6 +1444,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         case .library: showLibrary()
         case .paste: pasteItems(snapshot.ids)
         case .copy:
+            if let id = protectedID(snapshot.ids) { copyProtected(id, closesPanel: false); return }
             do {
                 guard let store = line.library, !snapshot.ids.isEmpty else { return }
                 let items = try LibraryTransfer.pasteboardItems(store.records(snapshot.ids))
@@ -1420,6 +1546,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         case .editDetails:
             guard let id = snapshot.singleID else { return }
             library()?.revealItemDetails(id)
+        case .hideContent: if let id = snapshot.singleID { hideContent(id) }
+        case .stopHiding:
+            if let id = snapshot.singleID { withProtected { [weak self] in try await $0.stopHiding(id); self?.reportActionStatus(L("The content is no longer protected.")); self?.focusPanel() } }
         case .newNote: library()?.model.newNote()
         case .newFolder: library()?.createFolder()
         case .newSubfolder:
