@@ -165,4 +165,54 @@ import Combine
         guard let id = last ? rows.last?.id : rows.first?.id else { return }
         owed = nil; selectOnly(id); loadMoreIfNeeded(id)
     }
+
+    // MARK: Items
+
+    /// Copying never reorders the list: only a copy made in another app does.
+    @discardableResult func copy(_ ids: [UUID]? = nil) -> Bool {
+        let ids = ids ?? actionIDs
+        guard !ids.isEmpty else { return false }
+        return perform {
+            let items = try LibraryTransfer.pasteboardItems(store.records(ids))
+            guard ClipboardTransfer.write(items, to: pasteboard) else { throw ClipboardTransfer.Failure.unreadableImage }
+            // The copy itself succeeded; a failed usage date must not undo that.
+            try? store.markCopied(ids)
+        }
+    }
+    func togglePin() {
+        let ids = actionIDs
+        guard !ids.isEmpty else { return }
+        perform { try store.toggleFavorite(ids) }
+    }
+    func removeFromList() {
+        let ids = actionIDs, removed = Set(ids)
+        guard let last = rows.lastIndex(where: { removed.contains($0.id) }) else { return }
+        let next = rows[(last + 1)...].first?.id ?? rows[..<last].last { !removed.contains($0.id) }?.id
+        guard perform({ try store.removeFromShelf(ids) }) else { return }
+        selectOnly(next)
+    }
+    func undoRemoval() {
+        var restored = [UUID]()
+        guard perform({ restored = try store.undoShelfRemoval() }), !restored.isEmpty else { return }
+        whenSettled { [weak self] in
+            guard let self else { return }
+            let live = self.rows.map(\.id).filter(Set(restored).contains)
+            guard let first = live.first else { return }
+            self.selectOnly(first); self.selectedIDs = Set(live)
+        }
+    }
+    func dragItems(for id: UUID) -> [ShelfDragItem] {
+        let ids = selectedIDs.contains(id) ? actionIDs : [id]
+        var items = [ShelfDragItem]()
+        perform { items = try LibraryTransfer.dragItems(store.records(ids), store: store) }
+        return items
+    }
+    func id(atVisibleSlot slot: Int, firstVisible: UUID?) -> UUID? {
+        let index = (index(of: firstVisible) ?? 0) + slot
+        return rows.indices.contains(index) ? rows[index].id : nil
+    }
+    @discardableResult private func perform(_ work: () throws -> Void) -> Bool {
+        do { try work(); notice = nil; return true }
+        catch { notice = error.localizedDescription; return false }
+    }
 }

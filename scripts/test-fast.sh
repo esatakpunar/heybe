@@ -15,10 +15,11 @@ else cp "$OUT/list" "$OUT/selected"; fi
 expected=$(wc -l <"$OUT/selected" | tr -d ' ')
 [ "$expected" -gt 0 ] || { echo "No tests selected" >&2; exit 2; }
 BUNDLE=$(ls -d .build/debug/*PackageTests.xctest | head -1)
-cut -d/ -f1 "$OUT/selected" | sort -u >"$OUT/classes"
-# One process per class from a shared queue, so one slow class cannot hold up a shard.
+# One process per class, at most 12 tests each, from a shared queue: a slow or
+# large class cannot hold up the rest.
+sort "$OUT/selected" | awk -F/ '{ if ($1 != c || n == 12) { if (line) print line; line = $0; c = $1; n = 1 } else { line = line "," $0; n++ } } END { print line }' >"$OUT/groups"
 export OUT BUNDLE
-xargs -P "$JOBS" -I{} sh -c 'xcrun xctest -XCTest "$1" "$BUNDLE" >"$OUT/class-$1.log" 2>&1' _ {} <"$OUT/classes"
+xargs -S 100000 -P "$JOBS" -I{} sh -c 'xcrun xctest -XCTest "$1" "$BUNDLE" >"$OUT/class-$$.log" 2>&1' _ {} <"$OUT/groups"
 cat "$OUT"/class-*.log >"$OUT/all.log"
 grep -E "^Test Case .* (passed|failed|skipped) \(" "$OUT/all.log" >"$OUT/results"
 ran=$(wc -l <"$OUT/results" | tr -d ' ')
