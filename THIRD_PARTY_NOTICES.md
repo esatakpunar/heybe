@@ -4,7 +4,7 @@ The application source and bundled components have separate licenses. The projec
 
 ## Source ancestry
 
-Heybe is an independent modified version of [ClipBoardLine](https://github.com/orkunisitmak/clipboardline), which is itself a modified version of [Tendedero by Alejandro Buján](https://github.com/alejandrobujan/tendedero). Retain the complete [LICENSE](LICENSE), including its original copyright and the reserved Tendedero name/icon terms. Heybe uses its own name, and ClipBoardLine's artwork from `scripts/make-review-icon.swift` until it has its own; it is not endorsed by the author of either project. The upstream Tendedero icon and documentation images are not Heybe assets and are excluded from this public source snapshot.
+Heybe is an independent modified version of [ClipBoardLine](https://github.com/orkunisitmak/clipboardline), which is itself a modified version of [Tendedero by Alejandro Buján](https://github.com/alejandrobujan/tendedero). Retain the complete [LICENSE](LICENSE), including its original copyright and the reserved Tendedero name/icon terms. Heybe uses its own name and original artwork, drawn by `Sources/Tendedero/HeybeIcon.swift` and `scripts/make-app-icon.swift`; it is not endorsed by the author of either project. The upstream Tendedero icon and documentation images are not Heybe assets and are excluded from this public source snapshot.
 
 Selected adaptations retain source attribution:
 
@@ -48,6 +48,6 @@ macOS uses operating-system frameworks including AppKit, SwiftUI, Vision, Core M
 
 ## Türkçe
 
-Uygulama kodu, modeller, framework'ler ve görseller ayrı lisanslara tabidir. Projenin MIT lisansı diğer bileşenlerin lisansının yerine geçmez. Alejandro Buján'ın telif bildirimi ve Tendedero'nun isim/ikon koşulları [LICENSE](LICENSE) içinde korunur; Heybe kendi adını, kendi ikonu hazır olana kadar da ClipBoardLine ikonunu kullanır.
+Uygulama kodu, modeller, framework'ler ve görseller ayrı lisanslara tabidir. Projenin MIT lisansı diğer bileşenlerin lisansının yerine geçmez. Alejandro Buján'ın telif bildirimi ve Tendedero'nun isim/ikon koşulları [LICENSE](LICENSE) içinde korunur; Heybe kendi adını ve özgün ikonunu kullanır.
 
 Sparkle dağıtımında tam lisans metnini; model kullanıldığında Apple'ın model lisansını, kod lisansını, `ACKNOWLEDGEMENTS` dosyasını ve model kaynak kaydını koruyun. Özgün MobileCLIP-S2 ağırlıkları bu proje tarafından MIT olarak yeniden lisanslanmaz. Kaynak kod paketine özel imza anahtarı, Keychain dosyası veya kullanıcı geçmişi dahil edilmez.

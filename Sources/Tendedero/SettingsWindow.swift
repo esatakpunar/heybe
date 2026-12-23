@@ -8,7 +8,17 @@ enum AppIdentity {
         ?? Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String ?? "Heybe" }
     static var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "Development" }
     static var build: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "—" }
-    static var statusSymbol: String { "doc.on.clipboard" }
+    /// A template image, so the menu bar and the accent color tint it.
+    static func icon(filled: Bool, side: CGFloat) -> NSImage {
+        let image = NSImage(size: NSSize(width: side, height: side), flipped: false) { _ in
+            guard let context = NSGraphicsContext.current?.cgContext else { return false }
+            context.scaleBy(x: side / 100, y: side / 100)
+            context.addPath(filled ? HeybeIcon.filled : HeybeIcon.outline); context.fillPath()
+            return true
+        }
+        image.isTemplate = true
+        return image
+    }
 }
 
 /// Every control uses the same operation as the original menu. Reading or
@@ -165,7 +175,7 @@ private struct SettingsView: View {
         HStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Image(systemName: AppIdentity.statusSymbol).font(.system(size: 28)).foregroundStyle(.tint).accessibilityLabel(AppIdentity.name)
+                    Image(nsImage: AppIdentity.icon(filled: true, side: 40)).foregroundStyle(.tint).accessibilityLabel(AppIdentity.name)
                     Text(AppIdentity.name).font(.headline)
                     Text(AppIdentity.version).font(.caption).foregroundStyle(.secondary)
                 }.padding(.horizontal, 12).padding(.top, 22)
@@ -391,8 +401,7 @@ private struct AppUpdatesView: View {
         if updates.usesPublicUpdates {
             Section {
                 HStack(spacing: 16) {
-                    Image(systemName: AppIdentity.statusSymbol)
-                        .font(.system(size: 32)).foregroundStyle(.tint)
+                    Image(nsImage: AppIdentity.icon(filled: true, side: 44)).foregroundStyle(.tint)
                     VStack(alignment: .leading, spacing: 5) {
                         Text(AppIdentity.name).font(.title3.bold())
                         Text("\(AppIdentity.version) · \(AppIdentity.build)").font(.caption).foregroundStyle(.secondary)

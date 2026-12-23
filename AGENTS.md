@@ -40,8 +40,8 @@ No source-text or implementation-mirroring checks as behavioral proof.
   storage, no updates. Quit the original first; both use ⌃⌥T. The bundle
   identifier is `local.heybe`; changing it loses preferences and permissions.
 - Keep `LICENSE`, `THIRD_PARTY_NOTICES.md` and the attribution in the READMEs.
-  Do not use the Tendedero name or icon, or the ClipBoardLine name, for this
-  app. The app icon is still ClipBoardLine's and must change before any release.
+  Do not use the Tendedero or ClipBoardLine name or icon for this app. The app
+  and menu bar icons share one shape in `Sources/Tendedero/HeybeIcon.swift`.
 - The app is called Heybe everywhere the user sees it. Internal module, queue,
   update-channel and test names keep their inherited spelling on purpose.
 - Image and text capture stay off by default.

@@ -72,7 +72,8 @@ for document in THIRD_PARTY_NOTICES.md PRIVACY.md SECURITY.md; do
   if [ -f "$ROOT/$document" ]; then cp "$ROOT/$document" "$STAGE/Contents/Resources/$document"; fi
 done
 
-swiftc -sdk "$SDK" -file-prefix-map "$ROOT=." scripts/make-review-icon.swift -o "$OUT/make-icon"
+swiftc -sdk "$SDK" -file-prefix-map "$ROOT=." -parse-as-library \
+  Sources/Tendedero/HeybeIcon.swift scripts/make-app-icon.swift -o "$OUT/make-icon"
 "$OUT/make-icon" "$OUT/icon.png"
 sips -z 512 512 "$OUT/icon.png" --out "$OUT/icon512.png" >/dev/null
 python3 - "$ROOT" "$OUT" "$STAGE" <<'PY'
