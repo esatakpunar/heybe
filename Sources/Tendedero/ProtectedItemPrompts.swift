@@ -17,6 +17,9 @@ import AppKit
     /// Shown once. Copying it goes through the protected clipboard, so the code
     /// does not land in the history of any clipboard app that respects the marker.
     static func confirmRecoveryCode(_ code: String, clipboard: ProtectedClipboard) -> Bool {
+        run(recoveryCodeAlert(code, clipboard: clipboard)) == .alertFirstButtonReturn
+    }
+    static func recoveryCodeAlert(_ code: String, clipboard: ProtectedClipboard) -> NSAlert {
         let groups = code.split(separator: "-").map(String.init)
         let label = NSTextField(labelWithString: groups.prefix(4).joined(separator: "-") + "\n" + groups.dropFirst(4).joined(separator: "-"))
         label.font = .monospacedSystemFont(ofSize: 18, weight: .medium); label.alignment = .center; label.maximumNumberOfLines = 2
@@ -25,22 +28,34 @@ import AppKit
             if ClipboardTransfer.write(ProtectedClipboard.items(ProtectedContent(kind: .text, text: code))) { clipboard.clearLater(.general) }
         }
         let stack = NSStackView(views: [label, copy]); stack.orientation = .vertical; stack.spacing = 10
-        stack.frame = NSRect(x: 0, y: 0, width: 300, height: 90)
-        return run(L("Save your recovery code"), L("This Mac's security chip locks your protected items. If you move to a new Mac or erase this one, only this code can open them. Keep it somewhere else, such as a password manager or on paper. It is shown only once."),
-            accessory: stack, buttons: [L("I saved the code"), L("Cancel")]) == .alertFirstButtonReturn
+        // The alert shrinks a bare stack to its content and leaves it at the left.
+        let accessory = NSView(frame: NSRect(x: 0, y: 0, width: 300, height: 90))
+        stack.translatesAutoresizingMaskIntoConstraints = false; accessory.addSubview(stack)
+        NSLayoutConstraint.activate([stack.centerXAnchor.constraint(equalTo: accessory.centerXAnchor), stack.centerYAnchor.constraint(equalTo: accessory.centerYAnchor)])
+        return alert(L("Save your recovery code"), L("This Mac's security chip locks your protected items. If you move to a new Mac or erase this one, only this code can open them. Keep it somewhere else, such as a password manager or on paper. It is shown only once."),
+            accessory: accessory, buttons: [L("I saved the code"), L("Cancel")])
     }
     static func recoveryCode() -> String? {
+        let (alert, field) = recoveryCodeEntryAlert()
+        return run(alert) == .alertFirstButtonReturn ? field.stringValue : nil
+    }
+    static func recoveryCodeEntryAlert() -> (NSAlert, NSTextField) {
         let field = NSTextField(string: ""); field.frame = NSRect(x: 0, y: 0, width: 360, height: 24)
         field.placeholderString = "XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"; field.setAccessibilityLabel(L("Recovery code"))
-        guard run(L("Enter your recovery code"), L("Use this after moving to a new Mac or erasing this one."), accessory: field, buttons: [L("Unlock"), L("Cancel")]) == .alertFirstButtonReturn else { return nil }
-        return field.stringValue
+        return (alert(L("Enter your recovery code"), L("Use this after moving to a new Mac or erasing this one."), accessory: field, buttons: [L("Unlock"), L("Cancel")]), field)
     }
     static func inform(_ message: String, _ detail: String = "") { _ = run(message, detail, accessory: nil, buttons: [L("OK")]) }
 
     private static func run(_ title: String, _ text: String, accessory: NSView?, buttons: [String]) -> NSApplication.ModalResponse {
+        run(alert(title, text, accessory: accessory, buttons: buttons))
+    }
+    static func alert(_ title: String, _ text: String, accessory: NSView?, buttons: [String]) -> NSAlert {
         let alert = NSAlert(); alert.messageText = title; alert.informativeText = text; alert.accessoryView = accessory
         for button in buttons { alert.addButton(withTitle: button) }
         if let field = accessory as? NSTextField { alert.window.initialFirstResponder = field }
+        return alert
+    }
+    private static func run(_ alert: NSAlert) -> NSApplication.ModalResponse {
         NSApp.activate(ignoringOtherApps: true)
         return alert.runModal()
     }

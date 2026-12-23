@@ -296,4 +296,22 @@ import XCTest
         XCTAssertEqual(try store.item(record.id)?.text, sample)
         close(lock); try items.hide(record.id, name: "Password"); XCTAssertTrue(items.isProtected(record.id))
     }
+
+    func testRecoveryCodeWindowsAreCentered() throws {
+        _ = NSApplication.shared
+        func views(in view: NSView) -> [NSView] { [view] + view.subviews.flatMap(views) }
+        func check(_ alert: NSAlert, _ line: UInt = #line, _ match: (NSView) -> Bool) throws {
+            alert.layout()
+            let content = try XCTUnwrap(alert.window.contentView), found = views(in: content).filter(match)
+            XCTAssertFalse(found.isEmpty, line: line)
+            for view in found {
+                let frame = view.convert(view.bounds, to: content)
+                XCTAssertEqual(frame.midX, content.bounds.midX, accuracy: 4, "\(type(of: view)) \(frame) in \(content.bounds)", line: line)
+                XCTAssertTrue(content.bounds.contains(frame), "\(type(of: view)) \(frame) in \(content.bounds)", line: line)
+            }
+        }
+        let code = RecoveryCode.make()
+        try check(ProtectedItemPrompts.recoveryCodeAlert(code, clipboard: ProtectedClipboard())) { ($0 as? NSButton)?.title == L("Copy code") || $0.accessibilityLabel() == code }
+        let (entry, field) = ProtectedItemPrompts.recoveryCodeEntryAlert(); try check(entry) { $0 === field }
+    }
 }
