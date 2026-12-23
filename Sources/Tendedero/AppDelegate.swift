@@ -6,20 +6,9 @@ import Quartz
 import ServiceManagement
 import SwiftUI
 
-/// Monotonic timings for the native presentation boundary. Contains no app
-/// identifiers, field values or clipboard data; the isolated UI harness can
-/// inspect a bounded sample without querying an external accessibility tree.
-struct ShelfPresentationTiming {
-    let phase: String
-    let elapsedMilliseconds: Double
-}
-
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let line: Line
-#if STANDALONE_TESTS
-    @objc var shelfHitGeometryUpdateCountForTesting: Int { line.shelfHitGeometryUpdateCount }
-#endif
     private let clipboardSource: (any ClipboardSource)?
     private let watchesFiles: Bool
     private let startupError: String?
@@ -48,14 +37,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         self.clipboardSource = clipboardSource; self.watchesFiles = watchesFiles
         super.init()
     }
-    private(set) var panel: LinePanel!
-    private(set) var shelfPresentationTimings = [ShelfPresentationTiming]()
-    private func recordShelfPresentation(_ phase: String, since start: TimeInterval) {
-        let milliseconds = max(0, ProcessInfo.processInfo.systemUptime - start) * 1_000
-        shelfPresentationTimings.append(.init(phase: phase, elapsedMilliseconds: milliseconds))
-        if shelfPresentationTimings.count > 128 { shelfPresentationTimings.removeFirst(shelfPresentationTimings.count - 128) }
-        DirectPasteDiagnostics.log.debug("Shelf presentation phase=\(phase, privacy: .public) durationMS=\(milliseconds, privacy: .public)")
-    }
+    private(set) lazy var panelModel: QuickPanelModel? = line.library.map { QuickPanelModel(store: $0, pasteboard: isolatedCopyBoard ?? .general) }
+    private(set) var quickPanel: QuickPanelWindow?
+    /// A failure reported while the panel was closed, shown at its next opening.
+    private var unseenNotice: String?
     private var statusItem: NSStatusItem!
     #if STANDALONE_TESTS
     var statusToolTipForTesting: String { statusItem?.button?.toolTip ?? "" }
@@ -76,7 +61,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var hotKey: HotKey?
     private var copyHotKey: HotKey?
     private var libraryHotKey: HotKey?
-    private var searchHotKey: HotKey?
     private let directPaste: DirectPasteCoordinator
     private var pasteFocusHandoffDepth = 0
     private lazy var imageTextCopy: ImageTextCopy? = line.library.map { store in
@@ -93,15 +77,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private(set) var linkPreview: LinkPreview?
     private(set) var libraryController: LibraryWindowController?
     private lazy var metadataService: LinkMetadataService? = line.library.map { LinkMetadataService(store: $0) }
-    private(set) var previewSession: ShelfPreviewSession?
+    private(set) var previewSession: PanelPreviewSession?
     private(set) var pinFolderPicker: PinFolderPicker?
     private var previewDisplayedID: UUID?
     private(set) var previewWindow: ActionPreviewPanel?
     private var emptyPreview: EmptyShelfPreview?
     private lazy var textWatcher: TextClipboardWatcher = {
         let callback: (String) -> Void = { [weak self] text in
-            // Text capture only changes data. It never reveals the shelf,
-            // changes the active shelf, or requests keyboard focus.
+            // Capture only changes data. It never opens the panel or
+            // requests keyboard focus.
             self?.receiveCopiedText(text)
         }
         let link: (URL) -> Void = { [weak self] url in if let record = self?.line.links.add(url) { self?.metadataService?.request([record.id]) } }
@@ -123,132 +107,48 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var updateWakeObserver: NSObjectProtocol?
     private var operationBusy = false
     private var previousApplication: NSRunningApplication?
-    private lazy var keyboard = LineKeyboard(line: line,
-        onCopy: { [weak self] _ in self?.line.copySelection() },
-        onPreview: { [weak self] in self?.showPreview($0) },
-        onClose: { [weak self] in self?.setRevealed(false) },
-        onTextCopy: { [weak self] _ in self?.line.texts.copySelection() },
-        onTextPreview: { [weak self] in self?.showTextPreview($0) }, onLinkPreview: { [weak self] in self?.showLinkPreview($0) },
-        onCopyAndClose: { [weak self] in self?.copyAndDismissShelf() })
     private var cancellables = Set<AnyCancellable>()
-    private var mouseTimer: Timer?
     private var historyTimer: Timer?
     private var imageSearch: LibraryImageSearch?
 
-    /// Whether the line is eligible for presentation. A tucked-away panel is
-    /// ordered out once its short native fade has completed.
-    private var isPresent = false
-    /// Whether the line is shown.
+    /// Whether the panel is open.
     private(set) var isRevealed = false
-    private(set) var pointerFocus = false
-    /// Opened on purpose with the shortcut or the menu: it stays down until
-    /// the cursor has visited it and left, or the shortcut is pressed again.
-    private var pinned = false
-    /// A new screenshot shows itself for a moment, then tucks away.
-    private(set) var peekUntil = Date.distantPast
-    private var hotZoneSince: Date?
-    /// After a click in the menu bar the line stays up there hidden until the
-    /// pointer leaves the menu bar, so it does not come back over a menu.
-    private var menuBarSuppressed = false
-    private var clickMonitors: [Any] = []
-    private var awaySince: Date?
-    /// Whether the line should be up, if nothing prevents it. A full screen
-    /// app on that screen does: the line waits until you leave full screen.
-    private var wanted = false
-    /// Set when you open the line on purpose, so it stays up while empty.
-    private var keepOpen = false
-
-    // What brings the line down, from the menu bar's "Bring the line down".
-    // Out of the box, the first two are on and the third off.
-
-    /// Resting the pointer in the menu bar. Off, only the shortcut and the
-    /// menu open it.
-    static var opensFromMenuBar: Bool {
-        get { !UserDefaults.standard.bool(forKey: "menuBarRevealOff") }
-        set { UserDefaults.standard.set(!newValue, forKey: "menuBarRevealOff") }
-    }
-
-    /// How long a newly captured item stays open during a peek.
-    static let peekDuration: TimeInterval = 2.5
-
-    /// Something new hanging shows itself for a moment. Off, it hangs
-    /// quietly and waits for you to bring the line down.
-    static var peeksAtNew: Bool {
-        get { !UserDefaults.standard.bool(forKey: "quietHang") }
-        set { UserDefaults.standard.set(!newValue, forKey: "quietHang") }
-    }
 
     @discardableResult
-    func installShelfPanel(reduceMotion: @escaping () -> Bool = { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }) -> LinePanel {
-        if let existing = panel { return existing }
-        let host = ShelfHostingView(rootView: LineView(line: line))
-        host.sizingOptions = []
-        let panel = LinePanel(content: host, reduceMotion: reduceMotion)
-        panel.onBeforeMouseKeyFocus = { [weak self] in self?.capturePasteTarget() }
-        panel.searchEditorTarget = { [weak line] in
-            guard let line, let shelf = line.searchEditingShelf else { return nil }
-            return ShelfSearchFocus(shelf: shelf, request: line.searchFocusRequests[shelf, default: 0])
+    func installQuickPanel(reduceMotion: @escaping () -> Bool = { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }) -> QuickPanelWindow? {
+        guard quickPanel == nil, let model = panelModel else { return quickPanel }
+        let capture = QuickPanelCapture(
+            isOn: { kind in
+                switch kind { case .image: ClipboardWatcher.isEnabled; case .text: TextClipboardWatcher.isEnabled; case .link: LinkHistory.isEnabled }
+            },
+            turnOn: { [weak self] kind in
+                switch kind { case .image: self?.setClipboard(true); case .text: self?.setTextCapture(true); case .link: self?.setLinkCapture(true) }
+            })
+        let window = QuickPanelWindow(model: model, capture: capture, reduceMotion: reduceMotion)
+        window.onCommand = { [weak self] in self?.perform($0) }
+        window.onResignKey = { [weak self] in self?.closePanelIfAbandoned() }
+        window.onBeforeMouseKeyFocus = { [weak self] in self?.capturePasteTarget() }
+        model.onVisibleLinks = { [weak self] in self?.metadataService?.request($0) }
+        for notice in [line.$notice, line.texts.$notice, line.links.$notice] {
+            notice.sink { [weak self] in if let message = $0 { self?.showNotice(message) } }.store(in: &cancellables)
         }
-        panel.contentHeight = line.panelHeight
-        panel.onScrollLocation = { [weak self] point in
-            guard let self else { return }
-            let index = max(0, min(self.line.presentation.shelves.count - 1, Int((self.panel.frame.height - point.y) / Layout.panelHeight)))
-            self.line.focusShelf(self.line.presentation.shelves[index], requestFocus: false)
-        }
-        panel.onScroll = { [weak self] x, y, precise in
-            guard let self else { return }
-            if self.line.showingTexts {
-                let delta = abs(x) > abs(y) ? x : y
-                self.line.texts.scroll(delta * (precise ? 1 : 24), width: self.line.viewportWidth)
-            } else if self.line.activeShelf == .links { self.line.links.scroll((abs(x) > abs(y) ? x : y) * (precise ? 1 : 24), width: self.line.viewportWidth) }
-            else { self.line.scroll(horizontal: x, vertical: y, precise: precise) }
-        }
-        panel.onKey = { [weak self] event in
-            guard let self else { return false }
-            let handled = self.keyboard.handle(event)
-            if handled { self.pointerFocus = false }
-            return handled
-        }
-        panel.onCommandKey = { [weak self] event in
-            guard let self, self.line.keyboardBindings.action(for: event, in: .line) == .commandPalette else { return false }
-            self.showCommands(origin: .line); return true
-        }
-        self.panel = panel
-        return panel
+        quickPanel = window
+        return window
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         EditingMenu.install(onSettings: { [weak self] in self?.showSettings() })
         if startupError != nil { setUpStatusItem(); DispatchQueue.main.async { [weak self] in self?.showStartupFailure() }; return }
-        installShelfPanel()
-        line.onSettingsRequested = { [weak self] in self?.showSettings() }
+        installQuickPanel()
         line.onFlushPreview = { [weak self] in
             guard let self else { return true }
             return self.flushPreviewEdits() && (self.libraryController?.flush() ?? true)
         }
-        line.onLibraryRequested = { [weak self] in self?.showLibrary() }
-        line.onPinToFolderRequested = { [weak self] ids in self?.showPinFolderPicker(ids) }
-        line.onNameAndPinRequested = { [weak self] id in self?.showNameAndPin(id) }
-        line.onNameAndPinBatchRequested = { [weak self] ids in self?.showNameAndPin(ids) }
-        line.onPasteRequested = { [weak self] ids in self?.pasteItems(ids) }
-        line.onTagRequested = { [weak self] ids in self?.showTagPicker(ids) }
-        line.onImageTextCopyRequested = { [weak self] id in self?.copyImageText(id) }
-        line.onCommandsRequested = { [weak self] in self?.showCommands(origin: .line) }
-        line.onFocusRequested = { [weak self] in self?.focusLine() }
-        line.onExportRequested = { [weak self] in self?.exportSelection() }
-        line.onTrashRequested = { [weak self] in self?.trashSelection() }
-        line.onImageTrashRequested = { [weak self] in self?.trashImages($0) }
-        line.onTextPreviewRequested = { [weak self] in self?.showTextPreview($0) }
-        line.onTextTrashRequested = { [weak self] in self?.trashText($0) }
-        line.onLinkPreviewRequested = { [weak self] in self?.showLinkPreview($0) }
-        line.onLinkItemsVisible = { [weak self] in self?.metadataService?.request($0) }
         let historyTimer = Timer(timeInterval: 3600, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.line.prune() }
         }
         RunLoop.main.add(historyTimer, forMode: .common)
         self.historyTimer = historyTimer
-        panel.placeOnScreen()
-        updateCapacity()
 
         if watchesFiles {
             if Inbox.isEnabled { Inbox.apply() }
@@ -263,35 +163,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         registerCopyShortcut(line.copyLatestShortcut, persist: false)
         registerLibraryShortcut(line.libraryShortcut, persist: false)
-        if watchesFiles { registerSearchShortcut(line.globalSearchShortcut, persist: false) }
         setUpStatusItem()
-        watchMenuBarClicks()
         setUpAutomaticUpdates()
         if let store = line.library {
             let search = LibraryImageSearch(store: store); imageSearch = search; store.imageSearch = search; search.start()
         }
 
-        line.onImageMarkupRequested = { [weak self] id in self?.showPreview(id); self?.preview?.beginMarkup() }
         Trim.shared.onSaved = { [weak self] _, url in self?.line.reloadThumbnail(for: url) }
-        line.onFall = { [weak self] item in self?.fall(item) }
 
-        line.$items
-            .receive(on: RunLoop.main)
-            .sink { [weak self] _ in self?.itemsChanged() }
-            .store(in: &cancellables)
-        line.texts.$entries.receive(on: RunLoop.main).sink { [weak self] _ in self?.itemsChanged() }.store(in: &cancellables)
+        line.$items.receive(on: RunLoop.main).sink { [weak self] _ in self?.updateStatusIcon() }.store(in: &cancellables)
+        line.texts.$entries.receive(on: RunLoop.main).sink { [weak self] _ in self?.updateStatusIcon() }.store(in: &cancellables)
         line.links.$entries.receive(on: RunLoop.main).sink { [weak self] _ in
-            self?.itemsChanged()
-            if let session = self?.previewSession, session.shelf == .links { self?.updatePreview(session) }
-        }.store(in: &cancellables)
-        line.$presentation.receive(on: RunLoop.main).sink { [weak self] _ in
-            guard let self else { return }
-            self.panel.contentHeight = self.line.panelHeight
-            self.panel.placeOnScreen(); self.updateCapacity(); self.itemsChanged()
+            self?.updateStatusIcon()
+            // A fetched title or thumbnail reaches an open link preview.
+            if let session = self?.previewSession, session.kind == .link { self?.refreshPreview() }
         }.store(in: &cancellables)
 
-        // Entering or leaving full screen switches Space. Check again once the
-        // switch animation has settled.
         let workspace = NSWorkspace.shared.notificationCenter
         // A watched folder on a volume mounted later is picked up without a restart.
         workspace.addObserver(forName: NSWorkspace.didMountNotification, object: nil, queue: .main) { [weak self] _ in
@@ -300,48 +187,37 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 self.startWatcher()
             }
         }
-        for name in [NSWorkspace.activeSpaceDidChangeNotification, NSWorkspace.didActivateApplicationNotification] {
-            workspace.addObserver(forName: name, object: nil, queue: .main) { [weak self] notification in
-                MainActor.assumeIsolated {
-                    if name == NSWorkspace.didActivateApplicationNotification,
-                       let self, !self.isPasting,
-                       let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication {
-                        self.directPaste.recordActivation(app.processIdentifier)
-                    }
-                    self?.refresh()
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
-                        self?.refresh()
-                        if self?.isRevealed == true { self?.keepPanelOnActiveSpace() }
-                    }
-                }
+        workspace.addObserver(forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main) { [weak self] notification in
+            MainActor.assumeIsolated {
+                guard let self, !self.isPasting,
+                      let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication else { return }
+                self.directPaste.recordActivation(app.processIdentifier)
             }
         }
-
+        // The panel belongs to the Space it was opened on.
+        workspace.addObserver(forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self, self.isRevealed, self.quickPanel?.isOnActiveSpace == false else { return }
+                self.setRevealed(false, restoreApplication: false)
+            }
+        }
         NotificationCenter.default.addObserver(
             forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
         ) { [weak self] _ in
             MainActor.assumeIsolated {
-                self?.panel.placeOnScreen()
-                self?.updateCapacity()
+                guard let self, self.isRevealed, let panel = self.quickPanel,
+                      let visible = (panel.screen ?? QuickPanelWindow.screenUnderPointer())?.visibleFrame else { return }
+                panel.setFrame(QuickPanelWindow.frame(in: visible), display: true)
             }
         }
 
-        if watchesFiles && !Inbox.wasOffered {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in self?.offerInbox() }
-        }
-
-        if !UserDefaults.standard.bool(forKey: "welcomed") {
-            UserDefaults.standard.set(true, forKey: "welcomed")
-            keepOpen = true
-            wanted = true
-            refresh()
-            reveal(pinned: true)
-            DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in
-                guard let self, self.line.liveCount == 0 else { return }
-                self.keepOpen = false
-                self.wanted = false
-                self.refresh()
-            }
+        let firstRun = !UserDefaults.standard.bool(forKey: "welcomed")
+        UserDefaults.standard.set(true, forKey: "welcomed")
+        // The first run shows the panel once, after the question about screenshots.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
+            guard let self else { return }
+            if self.watchesFiles && !Inbox.wasOffered { self.offerInbox() }
+            if firstRun && !self.isRevealed { self.toggle() }
         }
     }
 
@@ -479,396 +355,119 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     // MARK: Showing and hiding
 
-    /// An empty line goes away, unless it was opened on purpose.
-    private func itemsChanged() {
-        updateStatusIcon()
-        if visibleCount > 0 {
-            wanted = true
-            refresh()
-        } else if !keepOpen {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { [weak self] in
-                guard let self, self.visibleCount == 0, !self.keepOpen else { return }
-                self.wanted = false
-                self.refresh()
-            }
-        }
-    }
+    /// A new screenshot or copied image only changes data.
+    func hangCapture(_ url: URL) { line.hang(url, quietly: true) }
 
-    /// The line comes down on that screen for a moment, then tucks away.
-    /// Without a screen, it uses the one under the pointer.
-    private func comeDown(on screen: NSScreen?) {
-        panel.placeOnScreen(screen)
-        updateCapacity()
-        wanted = true
-        refresh()
-        if Self.peeksAtNew { reveal(peekFor: Self.peekDuration) }
-    }
-    private var visibleCount: Int {
-        (line.presentation.shelves.contains(.images) ? line.liveCount : 0)
-        + (line.presentation.shelves.contains(.texts) ? line.texts.displayEntries.count : 0)
-        + (line.presentation.shelves.contains(.links) ? line.links.displayEntries.count : 0)
-    }
-
-    // MARK: The capture flying to the line
-
-    /// A new screenshot lifts off from where it was taken and flies to its
-    /// place on the line. Without a known capture area it simply drops in.
-    func hangCapture(_ url: URL) {
-        guard line.presentation.shelves.contains(.images) else {
-            line.hang(url)
-            return
-        }
-        if !isRevealed && Self.peeksAtNew && !isPasting {
-            withPasteTargetForFocusHandoff { presentCapture(url) }
-        } else {
-            presentCapture(url)
-        }
-    }
-
-    private func presentCapture(_ url: URL) {
-        let from = captureRect(of: url)
-        let screen = from.flatMap { from in
-            NSScreen.screens.first { NSMouseInRect(CGPoint(x: from.midX, y: from.midY), $0.frame, false) }
-        }
-        // Every capture brings the line down before it hangs, on the screen it
-        // was taken on. On a full line the oldest photo then falls in view as
-        // the new one flies in.
-        let wasRevealed = isRevealed
-        comeDown(on: screen)
-        guard let id = line.hang(url, flying: from != nil) else {
-            // Nothing hung after all, so an empty line goes away again.
-            itemsChanged()
-            return
-        }
-        // The reveal precedes insertion for the capture animation. Include the
-        // new first card when this capture opened the line, without replacing
-        // the user's selection on a line that was already open.
-        if !wasRevealed {
-            line.selectFirstShelfItems(line.presentation.shelves)
-            if isRevealed && !ownsKeyboardFocus() && !isPasting {
-                focusLine()
-                // Keep the timed peek until a browsing key is used. Enter or
-                // Space then promotes it to the normal keyboard session.
-                pointerFocus = true
-            }
-        }
-        guard let from else { return }
-        // Let the line come down and lay out before measuring the landing spot.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.03) { [weak self] in
-            self?.fly(id, from: from)
-        }
-    }
-
-    private func fly(_ id: UUID, from: CGRect) {
-        guard isPresent, isRevealed, CaptureFlight.flightsInProgress < 2, let screen = panel.screen,
-              let to = cardFrame(for: id),
-              let item = line.items.first(where: { $0.id == id }) else {
-            line.land(id)
-            return
-        }
-        // Sharp enough while it starts out at the captured size, which a
-        // full Retina screen would otherwise take at full resolution.
-        let pixels = Int(max(from.width, from.height) * screen.backingScaleFactor)
-        guard let image = makeThumbnail(item.url, maxPixels: min(1500, max(400, pixels)))?
-            .cgImage(forProposedRect: nil, context: nil, hints: nil) else {
-            line.land(id)
-            return
-        }
-        CaptureFlight.fly(image: image, from: from, to: to, tilt: CGFloat(item.tilt), on: screen) { [weak self] in
-            self?.line.land(id)
-        }
-    }
-
-    /// A discarded card falls over the whole screen, from where it hangs.
-    private func fall(_ item: Pegged) {
-        guard isPresent, isRevealed, !item.flying, let screen = panel.screen,
-              let card = cardFrame(for: item.id),
-              let image = item.thumb?.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return }
-        CaptureFlight.fall(image: image, card: card, tilt: CGFloat(item.tilt), on: screen)
-    }
-
-    /// Where a card will hang, in screen coordinates, using the same layout
-    /// as the line view.
-    private func cardFrame(for id: UUID) -> CGRect? {
-        guard line.presentation.shelves.contains(.images), let index = line.displayItems.firstIndex(where: { $0.id == id }) else { return nil }
-        let width = panel.frame.width
-        let x = Layout.x(index: index, scrollOffset: line.scrollOffset)
-        let viewTop = Layout.ropeY(x: x, width: width) - Layout.pinAbove
-        let cardTop = viewTop + PeggedView.cardOffsetBelowTop
-        let size = PeggedView.cardSize(for: line.displayItems[index].thumb?.size ?? CGSize(width: 136, height: 104))
-        return CGRect(x: panel.frame.minX + x - size.width / 2,
-                      y: panel.frame.maxY - cardTop - size.height,
-                      width: size.width, height: size.height)
-    }
-
-    /// Decides whether the panel is ordered in at all: something to show,
-    /// and no full screen app on that screen.
-    private func refresh() {
-        let blocked = panel.screen.map(FullScreen.blocksLine(on:))
-            ?? LinePanel.screenUnderPointer().map(FullScreen.blocksLine(on:)) ?? false
-        if wanted && !blocked {
-            present()
-        } else {
-            dismiss()
-        }
-        // The cursor is watched while there is a line, even tucked away,
-        // to notice it pushing against the top edge.
-        if wanted { startMouseTracking() } else { stopMouseTracking() }
-    }
-
-    private func present() {
-        guard !isPresent else { return }
-        isPresent = true
-        // The window itself only comes in while the line is down; see setRevealed.
-        if isRevealed { panel.orderFrontRegardless() }
-    }
-
-    private func dismiss() {
-        guard isPresent else { return }
-        isPresent = false
-        setRevealed(false)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
-            guard let self, !self.isPresent else { return }
-            self.panel.orderOut(nil)
-        }
-    }
-
-    private func reveal(pinned: Bool = false, peekFor seconds: TimeInterval = 0) {
-        guard isPresent else { return }
-        if pinned { self.pinned = true }
-        if seconds > 0 { peekUntil = Date().addingTimeInterval(seconds) }
-        awaySince = nil
-        setRevealed(true)
+    @objc func toggle() {
+        if isRevealed {
+            // Unsaved edits that cannot be stored keep their preview open.
+            guard flushPreviewEdits() else { return }
+            setRevealed(false); closePreview()
+        } else { setRevealed(true) }
     }
 
     func setRevealed(_ on: Bool, restoreApplication: Bool = true) {
-        guard on != isRevealed else { return }
-        let start = ProcessInfo.processInfo.systemUptime
-        defer { recordShelfPresentation(on ? "visibility.open" : "visibility.close", since: start) }
+        guard on != isRevealed, let panel = quickPanel, let model = panelModel else { return }
         isRevealed = on
-        line.revealed = on
-        // Preserve each shelf’s position; a newly hung capture already resets its row.
-        // Tucked away, the line leaves no window behind: an invisible strip
-        // over the top of the screen would still sit above other apps for
-        // anything that checks what is on top, like screen automation.
-        if !on {
-            pointerFocus = false
-            pinned = false
-            peekUntil = .distantPast
-            panel.ignoresMouseEvents = true
-            let hadFocus = panel.isKeyWindow
-            panel.keyboardFocusAllowed = false
-            if hadFocus {
-                panel.resignKey()
-                if restoreApplication { previousApplication?.activate(options: []) }
-            }
-            previousApplication = nil
-        }
-        if on { keepPanelOnActiveSpace() }
-        panel.setShelfRevealed(on) { [weak self] in
-            guard let self, on == self.isRevealed else { return }
-            if on { self.updateMousePassThrough(NSEvent.mouseLocation) }
-            else { self.panel.orderOut(nil) }
-        }
-        // Install the hidden-to-open transform before exposing the window;
-        // otherwise its first committed frame can flash fully open.
-        if on, isPresent { panel.orderFrontRegardless() }
-    }
-
-    /// Checked as the shelf comes down and after a Space switch while it is
-    /// down. The window server answers for an ordered-out window too, so a
-    /// window left on another Space is replaced before its reveal starts.
-    private func keepPanelOnActiveSpace() {
-        guard let old = panel, !old.isOnActiveSpace else { return }
-        log.notice("The shelf window was not on the active Space; making it again")
-        let wasVisible = old.isVisible, wasKey = old.isKeyWindow
-        panel = old.makeReplacement()
-        if wasKey { panel.makeKeyAndOrderFront(nil) } else if wasVisible { panel.orderFrontRegardless() }
-    }
-
-    /// Where a child window gives focus back when it closes. The palette or a
-    /// picker opened over the shelf can outlive that shelf window, since
-    /// keepPanelOnActiveSpace makes a new one, so it asks for the shelf then.
-    static func focusReturn(to parent: NSWindow?, shelf: @escaping () -> NSWindow?) -> () -> NSWindow? {
-        guard let parent else { return { nil } }
-        if parent === shelf() { return shelf }
-        return { [weak parent] in parent }
-    }
-    private func focusReturn(to parent: NSWindow?) -> () -> NSWindow? {
-        Self.focusReturn(to: parent) { [weak self] in self?.panel }
-    }
-
-    @objc private func toggle() {
-        let start = ProcessInfo.processInfo.systemUptime
-        let opening = !isRevealed
-        defer { recordShelfPresentation(opening ? "toggle.open" : "toggle.close", since: start) }
-        if isRevealed {
-            setRevealed(false)
-            if visibleCount == 0 {
-                keepOpen = false
-                wanted = false
-                refresh()
-            }
-        } else {
+        if on {
             withPasteTargetForFocusHandoff {
-                keepOpen = true
-                wanted = true
-                panel.placeOnScreen()
-                updateCapacity()
-                refresh()
-                reveal(pinned: true)
-                focusLine(preservePasteTarget: true)
+                model.reset()
+                model.notice = unseenNotice; unseenNotice = nil
+                panel.present(on: QuickPanelWindow.screenUnderPointer())
+                panel.focusSearch()
             }
-        }
-    }
-
-    private func startMouseTracking() {
-        guard mouseTimer == nil else { return }
-        let timer = Timer(timeInterval: 1.0 / 30.0, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated { self?.tick() }
-        }
-        RunLoop.main.add(timer, forMode: .common)
-        mouseTimer = timer
-    }
-
-    func stopMouseTracking() {
-        mouseTimer?.invalidate()
-        mouseTimer = nil
-        panel.ignoresMouseEvents = true
-    }
-
-    /// How long the cursor rests against the top edge before the line comes
-    /// down. Short enough to feel instant, long enough that a quick trip to
-    /// the menu bar does not trigger it.
-    private static let revealDelay: TimeInterval = 0.25
-
-    /// The menu bar strip at the top of a screen. With an auto-hiding menu
-    /// bar the visible frame reaches the top, so the system thickness is used.
-    static func menuBarBand(of screen: NSScreen) -> NSRect {
-        var h = screen.frame.maxY - screen.visibleFrame.maxY
-        if h < 1 { h = max(NSStatusBar.system.thickness, screen.safeAreaInsets.top) }
-        return NSRect(x: screen.frame.minX, y: screen.frame.maxY - h, width: screen.frame.width, height: h)
-    }
-
-    static func clickScreenPoint(_ event: NSEvent?) -> NSPoint {
-        if let event, let window = event.window {
-            return window.convertPoint(toScreen: event.locationInWindow)
-        }
-        return NSEvent.mouseLocation
-    }
-
-    /// A click anywhere in the top bar of any screen, a menu or an icon, puts the line away.
-    private func watchMenuBarClicks() {
-        let handler: (NSEvent?) -> Void = { [weak self] event in
-            MainActor.assumeIsolated {
-                guard let self else { return }
-                let p = Self.clickScreenPoint(event)
-                guard NSScreen.screens.contains(where: { NSMouseInRect(p, Self.menuBarBand(of: $0), false) }) else { return }
-                self.menuBarSuppressed = true
-                self.hotZoneSince = nil
-                if self.isRevealed {
-                    self.pinned = false
-                    self.setRevealed(false)
-                }
-            }
-        }
-        if let global = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown], handler: handler) {
-            clickMonitors.append(global)
-        }
-        if let local = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown], handler: { e in handler(e); return e }) {
-            clickMonitors.append(local)
-        }
-    }
-    /// How long the cursor is away before the line tucks back up.
-    static let retractDelay: TimeInterval = 0.5
-
-    private func tick() {
-        if !isRevealed && (settingsController?.window?.isVisible == true || libraryController?.window?.isVisible == true) { hotZoneSince = nil; return }
-        let mouse = NSEvent.mouseLocation
-        let now = Date()
-
-        let screenUnderPointer = NSScreen.screens.first { NSMouseInRect(mouse, $0.frame, false) }
-        let inMenuBar = screenUnderPointer.map { NSMouseInRect(mouse, Self.menuBarBand(of: $0), false) } ?? false
-        let pointerRevealAllowed = pointerRevealIsAllowed(inMenuBar: inMenuBar)
-
-        guard isRevealed else {
-            // Resting in the menu bar brings the line down on that screen.
-            // Pushing against the top edge is part of it, and it also works
-            // when another display sits above and the pointer never stops.
-            if Self.opensFromMenuBar, let screen = screenUnderPointer, pointerRevealAllowed,
-               !FullScreen.blocksLine(on: screen) {
-                let since = hotZoneSince ?? now
-                hotZoneSince = since
-                if now.timeIntervalSince(since) >= Self.revealDelay {
-                    hotZoneSince = nil
-                    revealFromPointer(on: screen)
-                }
-            } else {
-                hotZoneSince = nil
-            }
-            return
-        }
-
-        updateMousePassThrough(mouse)
-
-        // The line's zone runs from its lowest point up to the top of the
-        // screen, menu bar included, so moving up never hides it.
-        var zone = panel.frame
-        if let screen = panel.screen { zone.size.height = screen.frame.maxY - zone.minY }
-        let inside = NSMouseInRect(mouse, zone, false)
-        stepRevealLifecycle(now: now, pointerInside: inside)
-    }
-
-    /// Runs the hover/drag hold and delayed auto-retract policy once an open shelf has settled.
-    func stepRevealLifecycle(now: Date = Date(), pointerInside: Bool, restoreApplication: Bool = true) {
-        if pointerInside && pinned { pinned = false }
-        let busy = pinned || GrabView.isDragging || GrabView.isShowingMenu || line.pressedID != nil || now < peekUntil
-            || (panel.isKeyWindow && !pointerFocus) || previewWindow != nil || pinFolderPicker != nil || tagPicker != nil || nameAndPinPicker != nil || commandPalette != nil || shortcutRecorder != nil || ToggleShortcutRecorder.shared.isRecording || operationBusy
-        if pointerInside || busy {
-            awaySince = nil
         } else {
-            let since = awaySince ?? now
-            awaySince = since
-            if now.timeIntervalSince(since) >= Self.retractDelay {
-                awaySince = nil
-                setRevealed(false, restoreApplication: restoreApplication)
+            let hadFocus = panel.isKeyWindow, application = previousApplication
+            previousApplication = nil
+            panel.dismiss()
+            if hadFocus && restoreApplication { application?.activate(options: []) }
+        }
+    }
+
+    private func focusPanel() {
+        guard isRevealed, let quickPanel else { return }
+        quickPanel.makeKeyAndOrderFront(nil); quickPanel.focusSearch()
+    }
+
+    /// Windows and questions that belong to the panel's work: while one is
+    /// open, the panel waits behind it.
+    private var ownedWindowIsOpen: Bool {
+        previewWindow != nil || commandPalette != nil || pinFolderPicker != nil || tagPicker != nil || nameAndPinPicker != nil
+            || shortcutRecorder != nil || operationBusy || isPasting || NSApp.modalWindow != nil
+            || (QLPreviewPanel.sharedPreviewPanelExists() && QLPreviewPanel.shared().isVisible)
+    }
+
+    /// A click elsewhere closes the panel. The window taking over becomes key
+    /// only after this one resigned, so the decision waits one turn.
+    private func closePanelIfAbandoned() {
+        DispatchQueue.main.async { [weak self] in
+            guard let self, self.isRevealed, self.quickPanel?.isKeyWindow == false, !self.ownedWindowIsOpen else { return }
+            self.setRevealed(false, restoreApplication: false)
+        }
+    }
+
+    /// Gives focus back to the window a palette or picker was opened from.
+    private func focusReturn(to parent: NSWindow?) -> () -> Void {
+        { [weak self, weak parent] in
+            if let parent, parent.isVisible { parent.makeKeyAndOrderFront(nil) }
+            self?.closePanelIfAbandoned()
+        }
+    }
+
+    // MARK: Panel commands
+
+    private func perform(_ command: QuickPanelCommand) {
+        guard let model = panelModel else { return }
+        switch command {
+        case let .move(delta, extending): model.move(delta, extending: extending)
+        case let .filter(delta): model.cycleKind(delta)
+        case .pinnedOnly: model.togglePinnedOnly()
+        case .library: showLibrary()
+        case .settings: showSettings()
+        case .cancel: if model.query.isEmpty { setRevealed(false) } else { model.setQuery("") }
+        case .copyAndClose, .copy, .paste, .copySlot, .preview, .pin, .remove, .undo, .actions, .openLink:
+            // These act on a row, so they wait until the rows match the query.
+            model.whenSettled { [weak self] in
+                guard let self, self.isRevealed else { return }
+                self.performOnRows(command, model: model)
             }
         }
     }
 
-    /// Dismissing from the top toolbar must not count the same resting pointer
-    /// as a new request to steal keyboard focus back from the paste target.
-    func pointerRevealIsAllowed(inMenuBar: Bool) -> Bool {
-        if !inMenuBar { menuBarSuppressed = false }
-        return inMenuBar && !menuBarSuppressed
-    }
-
-    /// A deliberate menu-bar dwell supports browsing immediately. Like a new
-    /// capture peek, it can retract until the user starts keyboard browsing.
-    func revealFromPointer(on screen: NSScreen) {
-        withPasteTargetForFocusHandoff {
-            if panel.screen != screen { panel.placeOnScreen(screen); updateCapacity() }
-            refresh(); reveal(); focusLine(preservePasteTarget: true); pointerFocus = true
+    private func performOnRows(_ command: QuickPanelCommand, model: QuickPanelModel) {
+        switch command {
+        case .copyAndClose: if copyFromPanel(model.actionIDs) { dismissAfterCopy() }
+        case .copy: if copyFromPanel(model.actionIDs) { flashCopied() }
+        case let .copySlot(slot):
+            if let id = model.id(atVisibleSlot: slot, firstVisible: model.firstVisibleID), copyFromPanel([id]) { dismissAfterCopy() }
+        case .paste: pasteItems(model.actionIDs)
+        case .preview: if let id = model.focusedID { showPanelPreview(id) }
+        case .pin: model.togglePin()
+        case .remove: model.removeFromList()
+        case .undo: model.undoRemoval()
+        case .actions: showCommands(origin: .panel)
+        case .openLink:
+            guard model.actionIDs.count == 1, let id = model.actionIDs.first, let url = (try? model.store.item(id))?.linkURL else { return }
+            setRevealed(false, restoreApplication: false); ExternalOpen.openWebURL(url)
+        default: break
         }
     }
 
-    /// The panel spans the whole width of the screen, so it only accepts the
-    /// mouse while the cursor is over a photo. Everywhere else, clicks go to
-    /// whatever is underneath.
-    private func updateMousePassThrough(_ mouse: NSPoint) {
-        guard !panel.isShelfTransitioning else { panel.ignoresMouseEvents = true; return }
-        guard !GrabView.isDragging else { return }
-        let local = panel.convertPoint(fromScreen: mouse)
-        let flipped = CGPoint(x: local.x, y: panel.frame.height - local.y)
-        var overPhoto = line.hitRects.values.contains { $0.insetBy(dx: -4, dy: -4).contains(flipped) }
-        // A line longer than the screen also takes the band the photos hang
-        // in, gaps included, so a swipe anywhere along it moves it.
-        if !overPhoto {
-            overPhoto = line.scrollableShelfBandContains(flipped)
+    private func copyFromPanel(_ ids: [UUID]) -> Bool {
+        guard flushPreviewEdits(), libraryController?.flush() ?? true else { return false }
+        return panelModel?.copy(ids) == true
+    }
+
+    private func flashCopied() {
+        let message = L("Copied")
+        panelModel?.notice = message
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
+            if self?.panelModel?.notice == message { self?.panelModel?.notice = nil }
         }
-        if panel.ignoresMouseEvents == overPhoto {
-            panel.ignoresMouseEvents = !overPhoto
-        }
+    }
+
+    private func showNotice(_ message: String) {
+        if isRevealed { panelModel?.notice = message } else { unseenNotice = message }
     }
 
     private func reportShortcutRestoreFailure() {
@@ -879,7 +478,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func clearResolvedShortcutWarning() {
         guard shortcutRestoreWarning != nil,
               Shortcut.current == nil || hotKey?.isRegistered == true,
-              line.globalSearchShortcut == nil || searchHotKey?.isRegistered == true,
               line.libraryShortcut == nil || libraryHotKey?.isRegistered == true,
               line.copyLatestShortcut == nil || copyHotKey?.isRegistered == true else { return }
         if line.notice == shortcutRestoreWarning { line.notice = nil }
@@ -913,22 +511,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             self.registerShortcut()
             self.settingsController?.model.refresh()
         }
-    }
-
-    private func setSize(_ size: Layout.Size) {
-        guard size != line.size else { return }
-        line.setSize(size)
-        panel.contentHeight = line.panelHeight
-        panel.placeOnScreen(panel.screen)
-        updateCapacity()
-    }
-
-    private func updateCapacity() {
-        let start = ProcessInfo.processInfo.systemUptime
-        defer { recordShelfPresentation("panel.layout", since: start) }
-        if let screen = panel.screen ?? LinePanel.screenUnderPointer() { line.fitShelves(in: screen.visibleFrame.height) }
-        if panel.contentHeight != line.panelHeight { panel.contentHeight = line.panelHeight; panel.placeOnScreen(panel.screen) }
-        line.setViewportWidth(panel.frame.width)
     }
 
     // MARK: Menu bar
@@ -1055,24 +637,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let model = SettingsModel(line: line, allowsSystemChanges: watchesFiles, updates: appUpdates)
             model.shortcutWarning = shortcutRestoreWarning
             model.onCommands = { [weak self] in self?.showCommands(origin: .application) }
-            model.setSize = { [weak self] in self?.setSize($0) }
             model.setImages = { [weak self] in self?.setClipboard($0) }
-            model.setTexts = { [weak self] on in
-                TextClipboardWatcher.isEnabled = on
-                self?.refreshTextSources()
-                self?.updateStatusIcon()
-            }
-            model.setLinks = { [weak self] on in LinkHistory.isEnabled = on; self?.refreshTextSources(); self?.updateStatusIcon() }
+            model.setTexts = { [weak self] in self?.setTextCapture($0) }
+            model.setLinks = { [weak self] in self?.setLinkCapture($0) }
             model.setMetadata = { [weak self] on in LinkMetadataService.isEnabled = on; if !on { self?.metadataService?.stop() } else { self?.metadataService?.request(self?.line.links.entries.map(\.id) ?? []) } }
             model.setLibraryShortcut = { [weak self] in self?.registerLibraryShortcut($0) }
             model.recordLibraryShortcut = { [weak self] in self?.recordLibraryShortcut() }
-            model.setSearchShortcut = { [weak self] in self?.registerSearchShortcut($0) }
-            model.recordSearchShortcut = { [weak self] in self?.recordSearchShortcut() }
             model.requestPastePermission = { [weak self] in self?.showPastePermission() }
             model.recordContextShortcut = { [weak self] in self?.recordContextShortcut($0) }
             model.openLibrary = { [weak self] in self?.showLibrary() }
             model.setScreenshots = { [weak self] in self?.setInbox($0) }
-            model.refreshVisibility = { [weak self] in self?.refresh() }
             model.addFolder = { [weak self] in self?.chooseExtraFolder() }
             model.removeFolder = { [weak self] folder in
                 Self.extraFolders.removeAll { $0.standardizedFileURL == folder.standardizedFileURL }
@@ -1099,6 +673,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         alert.addButton(withTitle: L("Close")); alert.addButton(withTitle: L("Open data folder"))
         if alert.runModal() == .alertSecondButtonReturn { NSWorkspace.shared.open(Inbox.folder) }
     }
+    private func setTextCapture(_ on: Bool) { TextClipboardWatcher.isEnabled = on; refreshTextSources(); updateStatusIcon() }
+    private func setLinkCapture(_ on: Bool) { LinkHistory.isEnabled = on; refreshTextSources(); updateStatusIcon() }
     private func refreshTextSources() {
         textWatcher.skipCurrent()
         if TextClipboardWatcher.isEnabled || LinkHistory.isEnabled { textWatcher.start() } else { textWatcher.stop() }
@@ -1152,7 +728,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if alert.runModal() == .alertFirstButtonReturn {
             do {
                 try store.clearUnsavedHistory(snapshot)
-                if let session = previewSession { updatePreview(session) }
+                refreshPreview()
                 settingsController?.model.refresh()
             } catch { NSAlert(error: error).runModal() }
         }
@@ -1163,27 +739,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         URL(string: "https://github.com/alejandrobujan/tendedero/releases")!
     }
 
-    private func focusLine(preservePasteTarget: Bool = false) {
-        guard isRevealed else { return }
-        let start = ProcessInfo.processInfo.systemUptime
-        defer { recordShelfPresentation("panel.focus", since: start) }
-        pointerFocus = false
-        if !isPasting, !preservePasteTarget, !ownsKeyboardFocus() {
-            capturePasteTarget()
+    func showPanelPreview(_ id: UUID) {
+        guard let model = panelModel, let record = try? model.store.item(id),
+              flushPreviewEdits(), libraryController?.flush() ?? true else { return }
+        if record.kind == .image, record.fileURL.map(isRecordingFile) == true { line.quickLook(id); return }
+        capturePasteTarget()
+        libraryController?.dismissPreviews()
+        guard installPreviewContent(record, session: PanelPreviewSession(model: model, id: id), window: previewWindow) else {
+            model.notice = L("File could not be read or safely saved"); return
         }
-        panel.keyboardFocusAllowed = true
-        panel.contentHeight = line.panelHeight; panel.placeOnScreen(panel.screen)
-        panel.makeKeyAndOrderFront(nil)
-        if line.searchEditingShelf == nil { panel.makeFirstResponder(nil) }
+        showCurrentPreview()
     }
-
-    func showPreview(_ id: UUID) {
-        guard let item = line.items.first(where: { $0.id == id }) else { return }
-        if item.isRecording { line.quickLook(id); return }
-        showShelfPreview(.images, id: id)
-    }
-    func showTextPreview(_ id: UUID) { showShelfPreview(.texts, id: id) }
-    func showLinkPreview(_ id: UUID) { showShelfPreview(.links, id: id) }
 
     @discardableResult private func flushPreviewEdits() -> Bool {
         (preview?.flushEdits() ?? true) && (textPreview?.flushEdits() ?? true)
@@ -1201,39 +767,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
-    private var currentPreviewWindow: ActionPreviewPanel? {
-        previewWindow
-    }
-    private func showShelfPreview(_ shelf: Shelf, id: UUID) {
-        guard flushPreviewEdits(), libraryController?.flush() ?? true else { return }
-        capturePasteTarget()
-        libraryController?.dismissPreviews()
-        let session = ShelfPreviewSession(line: line, shelf: shelf, id: id)
-        guard installPreviewContent(shelf, id: id, session: session, window: currentPreviewWindow) else { return }
-        session.selectCurrent(); showCurrentPreview()
-    }
     /// Install the next renderer without closing or replacing its native window.
     /// Construction validates the target before retiring the old controller.
-    private func installPreviewContent(_ shelf: Shelf, id: UUID, session: ShelfPreviewSession, window: ActionPreviewPanel?) -> Bool {
+    private func installPreviewContent(_ record: LibraryRecord, session: PanelPreviewSession, window: ActionPreviewPanel?) -> Bool {
         let image: ImagePreview?, text: TextPreview?, link: LinkPreview?
         let controls: PreviewControls
-        switch shelf {
-        case .images:
-            guard let item = line.items.first(where: { $0.id == id && !$0.isRecording }),
-                  let value = ImagePreview(url: item.url, keyboardBindings: line.keyboardBindings, window: window) else { return false }
+        switch record.kind {
+        case .image:
+            guard let url = record.fileURL, !isRecordingFile(url),
+                  let value = ImagePreview(url: url, keyboardBindings: line.keyboardBindings, window: window) else { return false }
             image = value; text = nil; link = nil; controls = value.controls
-            wireImageMarkup(value, id: id)
+            wireImageMarkup(value, id: record.id)
             value.onKey = { [weak self] in self?.handlePreviewKey($0, session: session) ?? false }
             value.onClose = { [weak self] in self?.previewDidClose(session) }
-        case .texts:
-            guard let entry = line.texts.entries.first(where: { $0.id == id }) else { return false }
-            let value = TextPreview(text: entry.text, copyPasteboard: isolatedCopyBoard, keyboardBindings: line.keyboardBindings, window: window)
+        case .text:
+            guard let content = record.text else { return false }
+            let value = TextPreview(text: content, copyPasteboard: isolatedCopyBoard, keyboardBindings: line.keyboardBindings, window: window)
             image = nil; text = value; link = nil; controls = value.controls
             value.onSave = { session.saveText($0) }
             value.onKey = { [weak self] in self?.handlePreviewKey($0, session: session) ?? false }
             value.onClose = { [weak self] in self?.previewDidClose(session) }
-        case .links:
-            guard let record = line.links.entries.first(where: { $0.id == id }) else { return false }
+        case .link:
             let value = LinkPreview(record: record, keyboardBindings: line.keyboardBindings, window: window)
             image = nil; text = nil; link = value; controls = value.controls
             value.onKey = { [weak self] in self?.handlePreviewKey($0, session: session) ?? false }
@@ -1244,7 +798,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         emptyPreview = nil
         previewWindow = (image?.window ?? text?.window ?? link?.window) as? ActionPreviewPanel
         previewWindow?.onBeforeMouseKeyFocus = { [weak self] in self?.capturePasteTarget() }
-        previewSession = session; previewDisplayedID = id
+        previewSession = session; previewDisplayedID = record.id
         wirePreviewControls(controls, session: session)
         return true
     }
@@ -1252,71 +806,61 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         preview?.show(); textPreview?.show(); linkPreview?.show()
         if emptyPreview != nil { previewWindow?.makeKeyAndOrderFront(nil) }
     }
-    private func previewDidClose(_ session: ShelfPreviewSession) {
+    private func previewDidClose(_ session: PanelPreviewSession) {
         guard previewSession === session else { return }
         preview = nil; textPreview = nil; linkPreview = nil; previewSession = nil; previewDisplayedID = nil
         emptyPreview = nil; previewWindow = nil
-        if isRevealed { focusLine(preservePasteTarget: true) }
+        focusPanel()
     }
 
-    private func wirePreviewControls(_ controls: PreviewControls, session: ShelfPreviewSession) {
-        controls.onCommands = { [weak self] in self?.showCommands(origin: .shelfPreview) }
+    private func wirePreviewControls(_ controls: PreviewControls, session: PanelPreviewSession) {
+        controls.onCommands = { [weak self] in self?.showCommands(origin: .panelPreview) }
         controls.update(position: session.position, pinned: session.pinned)
         controls.onMove = { [weak self] in self?.movePreview(session, delta: $0) }
         controls.onCopy = { [weak self] in self?.copyPreview(session) }
         controls.onPin = { [weak self] in self?.pinPreview(session) }
     }
-    private func movePreview(_ session: ShelfPreviewSession, delta: Int) {
+    private func movePreview(_ session: PanelPreviewSession, delta: Int) {
         guard flushPreviewEdits() else { return }
         guard session.move(delta) else { return }
         updatePreview(session)
     }
-    private func movePreviewShelf(_ session: ShelfPreviewSession, delta: Int) {
-        guard flushPreviewEdits() else { return }
-        let window = currentPreviewWindow
-        guard session.moveShelf(delta, canPresent: { [self] shelf, id in
-            installPreviewContent(shelf, id: id, session: session, window: window)
-        }) else { return }
-        updatePreview(session); showCurrentPreview()
-    }
-    private func movePreviewToBoundary(_ session: ShelfPreviewSession, last: Bool) {
+    private func movePreviewToBoundary(_ session: PanelPreviewSession, last: Bool) {
         guard flushPreviewEdits(), session.moveToBoundary(last: last) else { return }
         updatePreview(session)
     }
-    private func movePreviewPage(_ session: ShelfPreviewSession, delta: Int) {
+    private func movePreviewPage(_ session: PanelPreviewSession, delta: Int) {
         guard flushPreviewEdits(), session.movePage(delta) else { return }
         updatePreview(session)
     }
-    @discardableResult private func copyPreview(_ session: ShelfPreviewSession) -> Bool {
+    @discardableResult private func copyPreview(_ session: PanelPreviewSession) -> Bool {
         guard emptyPreview == nil, session.hasCurrentItem || actionablePreviewID == session.currentID, flushPreviewEdits(),
               session.copy() else { return false }
-        if session.shelf == .links, line.links.copiedIDs.contains(session.currentID) { linkPreview?.flashCopied() }
-        if session.shelf == .texts, line.texts.copiedIDs.contains(session.currentID) { textPreview?.flashCopied() }
-        else if session.shelf == .images, line.copiedID == session.currentID {
+        linkPreview?.flashCopied(); textPreview?.flashCopied()
+        if let image = preview {
             let copiedID = session.currentID
-            preview?.controls.position.stringValue = L("Copied")
+            image.controls.position.stringValue = L("Copied")
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
-                guard self?.previewSession === session, session.shelf == .images,
-                      session.currentID == copiedID, self?.line.copiedID != copiedID else { return }
-                self?.preview?.controls.update(position: session.position, pinned: session.pinned)
+                guard self?.previewSession === session, session.currentID == copiedID,
+                      image.controls.position.stringValue == L("Copied") else { return }
+                image.controls.update(position: session.position, pinned: session.pinned)
             }
         }
         return true
     }
-    private func pinPreview(_ session: ShelfPreviewSession) {
+    private func pinPreview(_ session: PanelPreviewSession) {
         guard emptyPreview == nil, session.hasCurrentItem || actionablePreviewID == session.currentID, flushPreviewEdits() else { return }
-        _ = session.togglePin()
-        updatePreview(session)
+        session.togglePin { [weak self] in self?.updatePreview(session) }
     }
-    private func removePreviewItem(_ session: ShelfPreviewSession) {
+    private func removePreviewItem(_ session: PanelPreviewSession) {
         guard flushPreviewEdits(), session.removeCurrent() else { return }
         updatePreview(session)
     }
-    private func undoPreviewRemoval(_ session: ShelfPreviewSession) {
-        guard flushPreviewEdits(), session.undoRemoval() else { return }
-        updatePreview(session)
+    private func undoPreviewRemoval(_ session: PanelPreviewSession) {
+        guard flushPreviewEdits() else { return }
+        session.undoRemoval { [weak self] in self?.updatePreview(session) }
     }
-    private func showEmptyPreview(_ session: ShelfPreviewSession, unavailable: Bool = false) {
+    private func showEmptyPreview(_ session: PanelPreviewSession, unavailable: Bool = false) {
         let message = unavailable ? L("File could not be read or safely saved") : L("No matching items")
         if let emptyPreview { emptyPreview.message.stringValue = message; return }
         guard let window = previewWindow else { return }
@@ -1328,55 +872,59 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         preview = nil; textPreview = nil; linkPreview = nil; previewDisplayedID = nil; emptyPreview = empty
         showCurrentPreview()
     }
+    private var openPanel: NSWindow? { isRevealed ? quickPanel : nil }
     private func showPinFolderPicker(_ ids: [UUID]) {
         guard flushPreviewEdits(), let store = line.library, !ids.isEmpty else { return }
         capturePasteTarget()
         if let pinFolderPicker { pinFolderPicker.window.makeKeyAndOrderFront(nil); return }
         do {
-            let parent = textPreview?.window ?? linkPreview?.window ?? preview?.window ?? panel
+            let parent = textPreview?.window ?? linkPreview?.window ?? preview?.window ?? openPanel
             let picker = try PinFolderPicker(store: store, ids: ids); pinFolderPicker = picker
             picker.window.onBeforeMouseKeyFocus = { [weak self] in self?.capturePasteTarget() }
             let returnFocus = focusReturn(to: parent)
             picker.onClose = { [weak self] in
                 guard let self else { return }; self.pinFolderPicker = nil
-                if let session = self.previewSession { self.updatePreview(session) }
-                if let parent = returnFocus(), parent.isVisible { parent.makeKeyAndOrderFront(nil) }
+                self.refreshPreview()
+                returnFocus()
             }
             picker.show(relativeTo: parent)
         } catch { line.notice = error.localizedDescription }
     }
-    private func updatePreview(_ session: ShelfPreviewSession) {
-        guard session.hasCurrentItem else { showEmptyPreview(session); return }
-        let needsRenderer: Bool
-        switch session.shelf { case .images: needsRenderer = preview == nil; case .texts: needsRenderer = textPreview == nil; case .links: needsRenderer = linkPreview == nil }
-        if needsRenderer {
-            if installPreviewContent(session.shelf, id: session.currentID, session: session, window: previewWindow) { showCurrentPreview() }
+    /// After a change made outside the preview, once the list shows it.
+    func refreshPreview() {
+        guard let session = previewSession, let model = panelModel else { return }
+        model.whenSettled { [weak self] in
+            guard let self, self.previewSession === session else { return }
+            session.keepOrAdvance(); self.updatePreview(session)
+        }
+    }
+    private func updatePreview(_ session: PanelPreviewSession) {
+        guard previewSession === session else { return }
+        guard session.isPresentable, let record = session.record else { showEmptyPreview(session); return }
+        let hasRenderer = switch record.kind { case .image: preview != nil; case .text: textPreview != nil; case .link: linkPreview != nil }
+        guard hasRenderer else {
+            if installPreviewContent(record, session: session, window: previewWindow) { showCurrentPreview() }
             else { showEmptyPreview(session, unavailable: true) }
             return
         }
-        if session.shelf == .texts {
-            guard let text = session.text else { closePreview(); return }
+        let changed = previewDisplayedID != record.id
+        switch record.kind {
+        case .text:
             // Pinning the current note keeps the editor and its caret intact.
-            if previewDisplayedID != session.currentID {
-                textPreview?.replaceText(text)
-            }
-            textPreview?.controls.update(position: session.position, pinned: session.pinned)
-        } else if session.shelf == .links {
-            guard let record = session.linkRecord else { closePreview(); return }
-            linkPreview?.replace(record); linkPreview?.controls.update(position: session.position, pinned: session.pinned)
-        } else {
-            guard let url = session.url else { closePreview(); return }
+            if changed { textPreview?.replaceText(record.text ?? "") }
+            textPreview?.controls.update(position: session.position, pinned: record.favorite)
+        case .link:
+            linkPreview?.replace(record); linkPreview?.controls.update(position: session.position, pinned: record.favorite)
+        case .image:
             // Moving a favorite to managed storage keeps the current zoom and pan.
-            if previewDisplayedID != session.currentID, preview?.replaceImage(url: url) != true {
-                showEmptyPreview(session, unavailable: true); return
+            if changed {
+                guard let url = record.fileURL, let preview, preview.replaceImage(url: url) else { showEmptyPreview(session, unavailable: true); return }
+                wireImageMarkup(preview, id: record.id)
             }
-            if previewDisplayedID != session.currentID, let preview { wireImageMarkup(preview, id: session.currentID) }
-            if let record = try? line.library?.item(session.currentID), let base = record.markupSourceURL, let rendered = record.fileURL {
-                preview?.updateMarkupSource(base, renderedURL: rendered)
-            }
-            preview?.controls.update(position: session.position, pinned: session.pinned)
+            if let base = record.markupSourceURL, let rendered = record.fileURL { preview?.updateMarkupSource(base, renderedURL: rendered) }
+            preview?.controls.update(position: session.position, pinned: record.favorite)
         }
-        previewDisplayedID = session.currentID
+        previewDisplayedID = record.id
     }
     private func closePreview() { if flushPreviewEdits() { previewWindow?.close() } }
     /// Editing can remove a note from the search results while its saved
@@ -1384,20 +932,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var actionablePreviewID: UUID? {
         guard emptyPreview == nil, let session = previewSession,
               previewDisplayedID == session.currentID,
-              let record = try? line.library?.item(session.currentID), record.deletedAt == nil,
-              record.kind == session.shelf.libraryKind else { return nil }
+              let record = try? line.library?.item(session.currentID), record.deletedAt == nil else { return nil }
         return record.id
     }
-    private func handlePreviewKey(_ event: NSEvent, session: ShelfPreviewSession) -> Bool {
-        let context: KeyboardContext = session.shelf == .texts ? .textPreview : session.shelf == .links ? .linkPreview : .imagePreview
+    private func handlePreviewKey(_ event: NSEvent, session: PanelPreviewSession) -> Bool {
+        let context: KeyboardContext = textPreview != nil ? .textPreview : linkPreview != nil ? .linkPreview : .imagePreview
         guard let action = line.keyboardBindings.action(for: event, in: context) else { return false }
         switch action {
         case .paste: if let id = actionablePreviewID { pasteItems([id]) }
         case .finishEditing:
             if line.keyboardBindings.matches(.paste, event: event), let id = actionablePreviewID { pasteItems([id]) }
             else { return false }
-        case .copyImageText: if let id = actionablePreviewID, session.shelf == .images { copyImageText(id) }
-        case .commandPalette: showCommands(origin: .shelfPreview)
+        case .copyImageText: if let id = actionablePreviewID, preview != nil { copyImageText(id) }
+        case .commandPalette: showCommands(origin: .panelPreview)
         case .tag: if let id = actionablePreviewID { showTagPicker([id]) }
         case .removeFromLine: removePreviewItem(session)
         case .undoRemoveFromLine: undoPreviewRemoval(session)
@@ -1411,27 +958,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         case .nameAndPin: if let id = actionablePreviewID { showNameAndPin(id) }
         case .pinnedOnly:
             guard flushPreviewEdits() else { return true }
-            _ = session.toggleFavorites(); updatePreview(session)
-        case .previous: movePreview(session, delta: -1)
-        case .next: movePreview(session, delta: 1)
+            session.toggleFavorites { [weak self] in self?.updatePreview(session) }
+        case .previous, .up: movePreview(session, delta: -1)
+        case .next, .down: movePreview(session, delta: 1)
         case .first: movePreviewToBoundary(session, last: false)
         case .last: movePreviewToBoundary(session, last: true)
         case .previousPage: movePreviewPage(session, delta: -1)
         case .nextPage: movePreviewPage(session, delta: 1)
-        case .up: movePreviewShelf(session, delta: -1)
-        case .down: movePreviewShelf(session, delta: 1)
         case .open: linkPreview?.openCurrent()
         default: return false
         }
         return true
-    }
-
-    private func trashText(_ id: UUID) {
-        operationBusy = true; defer { operationBusy = false }
-        let alert = NSAlert(); alert.messageText = L("Move this text to recoverable Trash?")
-        alert.addButton(withTitle: L("Move to Trash")); alert.addButton(withTitle: L("Cancel"))
-        if alert.runModal() == .alertFirstButtonReturn { line.texts.trash([id]) }
-        focusLine()
     }
 
     /// Shared by every browsing surface before it takes key focus. A floating
@@ -1439,8 +976,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// app, so workspace PID/previousApplication cannot identify this boundary.
     func capturePasteTarget() {
         guard pasteFocusHandoffDepth == 0 else { return }
-        let start = ProcessInfo.processInfo.systemUptime
-        defer { recordShelfPresentation("paste-target.capture", since: start) }
         directPaste.cancel(); isPasting = false
         let ownFocus = ownsKeyboardFocus()
         DirectPasteDiagnostics.log.debug("Capture boundary ownsKeyboard=\(ownFocus)")
@@ -1461,51 +996,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         defer { pasteFocusHandoffDepth -= 1 }
         present()
     }
-    func openShelfSearch() {
-        guard line.shelfSearch != nil, flushPreviewEdits(), libraryController?.flush() ?? true else { return }
+    /// "Search contents" from ⌘K: back to the panel with the cursor in its field.
+    private func openPanelSearch() {
+        guard flushPreviewEdits(), libraryController?.flush() ?? true else { return }
         withPasteTargetForFocusHandoff {
             closePreview(); libraryController?.dismissForPaste()
-            if !isRevealed {
-                keepOpen = true; wanted = true; panel.placeOnScreen(); updateCapacity(); refresh(); reveal(pinned: true)
-            }
-            focusLine(preservePasteTarget: true); line.beginShelfSearch()
+            if isRevealed { focusPanel() } else { setRevealed(true) }
         }
-    }
-    private func registerSearchShortcut(_ value: KeyShortcut?, persist: Bool = true) {
-        defer { clearResolvedShortcutWarning() }
-        guard let value else {
-            searchHotKey?.invalidate(); searchHotKey = nil
-            if persist { line.saveGlobalSearchShortcut(nil) }; return
-        }
-        guard value.isValid else { return }
-        if searchHotKey?.isRegistered == true && value == line.globalSearchShortcut { return }
-        let replacement = HotKey(keyCode: value.keyCode, modifiers: value.modifiers) { [weak self] in self?.openShelfSearch() }
-        guard replacement.isRegistered else { line.notice = L("Shortcut unavailable; the previous shortcut is kept"); return }
-        searchHotKey?.invalidate(); searchHotKey = replacement
-        if persist { line.saveGlobalSearchShortcut(value) }
-        settingsController?.model.refresh()
-    }
-    private func recordSearchShortcut() {
-        shortcutRecorder?.window.close(); let recorder = ShortcutRecorder(); shortcutRecorder = recorder
-        recorder.onRestoreFailure = { [weak self] in self?.reportShortcutRestoreFailure() }
-        recorder.window.title = L("Search shelves from other apps")
-        recorder.onFinish = { [weak self] value in
-            self?.shortcutRecorder = nil
-            if let value { self?.registerSearchShortcut(value) }
-        }
-        recorder.show()
     }
     private func showPastePermission() {
         _ = AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary)
         if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") { NSWorkspace.shared.open(url) }
     }
     private func reportActionStatus(_ message: String) {
-        line.notice = message
+        if isRevealed { panelModel?.notice = message }
         libraryController?.reportActionStatus(message)
         preview?.controls.position.stringValue = message
         textPreview?.controls.position.stringValue = message
         linkPreview?.controls.position.stringValue = message
     }
+    private func reportFailure(_ message: String) { reportActionStatus(message); showNotice(message) }
     private func pasteItems(_ ids: [UUID]) {
         guard !ids.isEmpty, let store = line.library, flushPreviewEdits(), libraryController?.flush() ?? true else { return }
         do {
@@ -1533,35 +1043,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                     }
                     alert.addButton(withTitle: L("Cancel"))
                     if alert.runModal() == .alertFirstButtonReturn { self.showPastePermission() }
-                case .noTarget: self.reportActionStatus(L("Select a text field in another app, then reopen the shelves."))
-                case .focusChanged: self.reportActionStatus(L("The target text field changed. Reopen the shelves and try again."))
-                case .copyFailed, .pasteFailed: self.reportActionStatus(L("Could not paste into the target app."))
+                case .noTarget: self.reportFailure(L("Select a text field in another app, then reopen the shelves."))
+                case .focusChanged: self.reportFailure(L("The target text field changed. Reopen the shelves and try again."))
+                case .copyFailed, .pasteFailed: self.reportFailure(L("Could not paste into the target app."))
                 }
             })
         } catch { reportActionStatus(error.localizedDescription) }
     }
-    private func copyAndDismissShelf() {
-        guard line.copySelection() else { return }
-        dismissAfterCopy()
-    }
     private func dismissAfterCopy() {
-        let returnApplication = previousApplication
-        let hadFocus = panel?.isKeyWindow == true || previewWindow?.isKeyWindow == true
-        menuBarSuppressed = true; hotZoneSince = nil
-        // Hide the shelf before closing its child: previewDidClose must not
-        // re-key it. Restore the saved application after both panels let go.
+        let application = previousApplication
+        let hadFocus = quickPanel?.isKeyWindow == true || previewWindow?.isKeyWindow == true
+        // Close the panel before its preview: previewDidClose must not focus it
+        // again. The saved application returns after both have let go.
         setRevealed(false, restoreApplication: false)
-        panel?.orderOut(nil)
         previewWindow?.close()
-        if hadFocus { returnApplication?.activate(options: []) }
+        if hadFocus { application?.activate(options: []) }
     }
     func dismissBrowsingForPaste() {
-        menuBarSuppressed = true; hotZoneSince = nil
-        // The coordinator alone restores its captured destination. The older
-        // shelf opener may belong to a different app after own-view handoffs.
-        if isRevealed { setRevealed(false, restoreApplication: false) }
-        // Do not let a closing child palette re-key the animating shelf parent.
-        panel?.orderOut(nil)
+        // The coordinator alone restores its captured destination. The panel's
+        // opener may be a different app after own-view handoffs.
+        setRevealed(false, restoreApplication: false)
         closePreview(); libraryController?.dismissForPaste()
         commandPalette?.window.close(); pinFolderPicker?.window.close(); tagPicker?.window.close(); nameAndPinPicker?.window.close()
     }
@@ -1582,14 +1083,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         capturePasteTarget()
         if let tagPicker { tagPicker.window.makeKeyAndOrderFront(nil); return }
         do {
-            let parent = previewWindow ?? panel
+            let parent = previewWindow ?? openPanel
             let picker = try TagPicker(store: store, ids: ids); tagPicker = picker
             picker.window.onBeforeMouseKeyFocus = { [weak self] in self?.capturePasteTarget() }
             let returnFocus = focusReturn(to: parent)
             picker.onClose = { [weak self] in
                 self?.tagPicker = nil
-                if let self, let session = self.previewSession { self.updatePreview(session) }
-                if let parent = returnFocus(), parent.isVisible { parent.makeKeyAndOrderFront(nil) }
+                self?.refreshPreview()
+                returnFocus()
             }
             picker.show(relativeTo: parent)
         } catch { line.notice = error.localizedDescription }
@@ -1600,19 +1101,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         capturePasteTarget()
         if let nameAndPinPicker { nameAndPinPicker.window.makeKeyAndOrderFront(nil); return }
         do {
-            let parent = previewWindow ?? panel
+            let parent = previewWindow ?? openPanel
             let picker = try NameAndPinPicker(store: store, ids: ids); nameAndPinPicker = picker
             picker.window.onBeforeMouseKeyFocus = { [weak self] in self?.capturePasteTarget() }
-            if ids.count > 1, previewSession == nil {
-                let shelf = line.activeShelf
-                picker.onAdvance = { [weak self] id in self?.line.focusNameAndPinTarget(id, on: shelf) }
-                line.focusNameAndPinTarget(picker.id, on: shelf)
-            }
+            if ids.count > 1, previewSession == nil { picker.onAdvance = { [weak self] in self?.panelModel?.focus($0) } }
             let returnFocus = focusReturn(to: parent)
             picker.onClose = { [weak self] in
                 guard let self else { return }; self.nameAndPinPicker = nil
-                if let session = self.previewSession { self.updatePreview(session) }
-                if let parent = returnFocus(), parent.isVisible { parent.makeKeyAndOrderFront(nil) }
+                self.refreshPreview()
+                returnFocus()
             }
             picker.show(relativeTo: parent)
         } catch { line.notice = error.localizedDescription }
@@ -1622,12 +1119,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let ids: [UUID]
         let parent: NSWindow?
         let focusedID: UUID?
-        let shelf: Shelf
         let libraryScope: LibraryQuery.Scope?
         var previewID: UUID? { focusedID.flatMap { ids.contains($0) ? $0 : nil } ?? ids.first }
         var singleID: UUID? { ids.count == 1 ? ids.first : nil }
         var inLibrary: Bool { origin == .library || origin == .libraryPreview }
-        var inPreview: Bool { origin == .shelfPreview || origin == .libraryPreview }
+        var inPreview: Bool { origin == .panelPreview || origin == .libraryPreview }
     }
 
     /// Snapshot the invoking surface before the child panel owns keyboard focus.
@@ -1640,32 +1136,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let libraryPreviewKey = libraryController?.previewWindow?.isKeyWindow == true
         let libraryKey = libraryController?.window?.isKeyWindow == true
         let shelfPreviewKey = previewWindow?.isKeyWindow == true || (previewWindow?.isVisible == true && !settingsKey && !libraryKey && !libraryPreviewKey)
-        let inferredOrigin: ActionBarCatalog.Origin = libraryPreviewKey ? .libraryPreview : libraryKey ? .library : shelfPreviewKey ? .shelfPreview : settingsKey || !isRevealed ? .application : .line
+        let inferredOrigin: ActionBarCatalog.Origin = libraryPreviewKey ? .libraryPreview : libraryKey ? .library : shelfPreviewKey ? .panelPreview : settingsKey || !isRevealed ? .application : .panel
         let origin = requestedOrigin ?? inferredOrigin
         let ids: [UUID]
         let parent: NSWindow?
         switch origin {
         case .libraryPreview: ids = libraryController?.previewCurrentID.map { [$0] } ?? []; parent = libraryController?.previewWindow
         case .library: ids = libraryController?.model.actionIDs ?? []; parent = libraryController?.window
-        case .shelfPreview: ids = actionablePreviewID.map { [$0] } ?? []; parent = previewWindow
-        case .line: ids = line.activeActionIDs; parent = panel
+        case .panelPreview: ids = actionablePreviewID.map { [$0] } ?? []; parent = previewWindow
+        case .panel: ids = panelModel?.actionIDs ?? []; parent = quickPanel
         case .application: ids = []; parent = settingsKey ? settingsController?.window : nil
         }
         let focusedID: UUID?
         switch origin {
         case .libraryPreview: focusedID = libraryController?.previewCurrentID
         case .library: focusedID = libraryController?.model.focusedID
-        case .shelfPreview: focusedID = actionablePreviewID
-        case .line: focusedID = line.activeShelf == .images ? line.focusedID : line.activeShelf == .texts ? line.texts.focusedID : line.links.focusedID
+        case .panelPreview: focusedID = actionablePreviewID
+        case .panel: focusedID = panelModel?.focusedID
         case .application: focusedID = nil
         }
         let snapshot = ActionBarSnapshot(origin: origin, ids: ids, parent: parent, focusedID: focusedID,
-            shelf: line.activeShelf, libraryScope: libraryController?.model.query.scope)
+            libraryScope: libraryController?.model.query.scope)
         let entries = ActionBarCatalog.entries(context: actionBarContext(snapshot), bindings: line.keyboardBindings)
-        if let shelf = line.searchEditingShelf {
-            line.finishShelfSearchEditing(shelf, selectFirst: false)
-            panel.makeFirstResponder(nil)
-        }
         let palette = CommandPalette(commands: entries.map(\.command)) { [weak self] id in
             guard let entry = entries.first(where: { $0.command.id == id }), entry.command.isEnabled else { return }
             self?.performActionBar(entry.action, snapshot: snapshot)
@@ -1676,7 +1168,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let returnFocus = focusReturn(to: parent)
         palette.onClose = { [weak self, weak palette] in
             self?.commandPalette = nil
-            if palette?.shouldRestoreParentFocus == true, let parent = returnFocus(), parent.isVisible { parent.makeKeyAndOrderFront(nil) }
+            if palette?.shouldRestoreParentFocus == true { returnFocus() } else { self?.closePanelIfAbandoned() }
         }
         palette.show(relativeTo: parent)
     }
@@ -1695,28 +1187,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         value.globalToggleHint = Shortcut.current?.display ?? ""; value.copyLatestHint = line.copyLatestShortcut?.title ?? ""
         value.canUndoShelfRemoval = line.library?.canUndoShelfRemoval == true
         value.canUndoLibraryTrash = line.library?.canUndoTrash == true
-        value.activeFavorites = snapshot.inLibrary ? libraryController?.model.showingPinnedOnly == true : line.activeFavoritesOnly
-        value.visibleShelves = Set(line.presentation.shelves)
-        value.lineRevealed = isRevealed; value.libraryAvailable = line.library != nil
+        value.activeFavorites = snapshot.inLibrary ? libraryController?.model.showingPinnedOnly == true : panelModel?.pinnedOnly == true
+        value.panelOpen = isRevealed; value.libraryAvailable = line.library != nil
         value.canCheckUpdates = watchesFiles && startupError == nil && appUpdates.isConfigured && !appUpdates.busy
         value.canInstallUpdate = watchesFiles && startupError == nil && appUpdates.availableVersion != nil && !appUpdates.busy
         switch snapshot.origin {
         case .library, .libraryPreview: value.hasItems = libraryController?.model.ids.isEmpty == false
-        case .shelfPreview: value.hasItems = previewSession?.ids.isEmpty == false
-        case .line:
-            value.hasItems = line.activeShelf == .images ? !line.displayItems.isEmpty : line.activeShelf == .texts ? !line.texts.displayEntries.isEmpty : !line.links.displayEntries.isEmpty
+        case .panelPreview: value.hasItems = previewSession?.ids.isEmpty == false
+        case .panel: value.hasItems = panelModel?.rows.isEmpty == false
         case .application: break
         }
-        let image = snapshot.origin == .libraryPreview ? libraryController?.previewImage : snapshot.origin == .shelfPreview ? preview : nil
+        let image = snapshot.origin == .libraryPreview ? libraryController?.previewImage : snapshot.origin == .panelPreview ? preview : nil
         value.isMarkupEditing = image?.isMarkupEditing == true
         value.annotationSelected = image?.canvas.selectedID != nil
         value.canUndoMarkup = image?.canvas.canUndo == true; value.canRedoMarkup = image?.canvas.canRedo == true
         value.hasAnnotations = image?.document.elements.isEmpty == false
-        value.isTextEditing = snapshot.origin == .libraryPreview ? libraryController?.previewTextIsEditing == true : snapshot.origin == .shelfPreview && textPreview?.isEditing == true
+        value.isTextEditing = snapshot.origin == .libraryPreview ? libraryController?.previewTextIsEditing == true : snapshot.origin == .panelPreview && textPreview?.isEditing == true
         if let id = snapshot.singleID {
             value.inInbox = line.items.contains { $0.id == id } && line.isInInbox(id)
-            value.canTakeDownLeft = snapshot.origin == .line && !line.neighbours(of: id, toTheLeft: true).isEmpty
-            value.canTakeDownRight = snapshot.origin == .line && !line.neighbours(of: id, toTheLeft: false).isEmpty
             value.itemFolders = (try? line.library?.collections(for: id)) ?? []
             value.itemTags = (try? line.library?.tags(for: id)) ?? []
         }
@@ -1737,7 +1225,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if snapshot.inLibrary {
             guard libraryController?.flush() ?? true else { return }
             actionBarLibrary(from: snapshot)?.model.onSearchFocus?()
-        } else { openShelfSearch() }
+        } else { openPanelSearch() }
     }
 
     private func performActionBar(_ action: ActionBarAction, snapshot: ActionBarSnapshot) {
@@ -1765,8 +1253,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func showActionBarPreview(_ snapshot: ActionBarSnapshot) {
         guard let id = snapshot.previewID else { return }
         if snapshot.inLibrary { libraryController?.model.onPreview?(id); return }
-        guard let record = try? line.library?.item(id) else { return }
-        switch record.kind { case .image: showPreview(id); case .text: showTextPreview(id); case .link: showLinkPreview(id) }
+        showPanelPreview(id)
     }
 
     private func performActionBarKeyboard(_ action: KeyboardAction, snapshot: ActionBarSnapshot) {
@@ -1783,7 +1270,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             } catch { reportActionStatus(error.localizedDescription) }
         case .preview: showActionBarPreview(snapshot)
         case .pin:
-            do { try line.library?.toggleFavorite(snapshot.ids); if let session = previewSession { updatePreview(session) } }
+            do { try line.library?.toggleFavorite(snapshot.ids); refreshPreview() }
             catch { reportActionStatus(error.localizedDescription) }
         case .pinToFolder:
             if snapshot.inLibrary { libraryController?.model.onPinToFolderRequested?(snapshot.ids) } else { showPinFolderPicker(snapshot.ids) }
@@ -1794,8 +1281,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         case .copyImageText: if let id = snapshot.singleID { copyImageText(id) }
         case .pinnedOnly:
             if snapshot.inLibrary { libraryController?.model.togglePinnedOnly() }
-            else if snapshot.origin == .shelfPreview, let session = previewSession { _ = session.toggleFavorites(); updatePreview(session) }
-            else { line.setActiveFavorites(!line.activeFavoritesOnly) }
+            else if snapshot.origin == .panelPreview, let session = previewSession { session.toggleFavorites { [weak self] in self?.updatePreview(session) } }
+            else { panelModel?.togglePinnedOnly() }
         case .open:
             if let id = snapshot.singleID, let record = try? line.library?.item(id), let url = record.linkURL { ExternalOpen.openWebURL(url) }
         case .editText, .finishEditing, .cropImage, .markup, .markupSelect, .markupPen, .markupMarker, .markupRectangle, .markupEllipse, .markupArrow, .markupLine, .markupText:
@@ -1813,39 +1300,41 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         case .export: exportActionBarItems(snapshot)
         case .trash: trashActionBarItems(snapshot)
         case .removeFromLine:
-            if snapshot.origin == .shelfPreview, let session = previewSession { removePreviewItem(session) }
-            else { line.removeFromShelf(snapshot.ids, on: snapshot.shelf, focusedID: snapshot.focusedID) }
+            if snapshot.origin == .panelPreview, let session = previewSession { removePreviewItem(session) }
+            else { panelModel?.removeFromList(snapshot.ids) }
         case .undoRemoveFromLine:
-            if snapshot.origin == .shelfPreview, let session = previewSession { undoPreviewRemoval(session) }
-            else { line.undoShelfRemoval() }
+            if snapshot.origin == .panelPreview, let session = previewSession { undoPreviewRemoval(session) }
+            else { panelModel?.undoRemoval() }
         case .close:
             if snapshot.origin == .libraryPreview { libraryController?.dismissPreviews() }
             else if snapshot.origin == .library { libraryController?.window?.performClose(nil) }
-            else if snapshot.origin == .shelfPreview { closePreview() }
-            else if snapshot.origin == .line { setRevealed(false) }
+            else if snapshot.origin == .panelPreview { closePreview() }
+            else if snapshot.origin == .panel { setRevealed(false) }
             else { snapshot.parent?.performClose(nil) }
-        case .toggleImages, .toggleTexts, .toggleLinks, .toggleShelves, .switchShelf:
-            if snapshot.origin == .shelfPreview { closePreview() }
-            if snapshot.origin == .libraryPreview { libraryController?.dismissPreviews() }
-            if !isRevealed { reveal() }
-            _ = keyboard.perform(action)
         case .previous, .next, .up, .down, .first, .last, .previousPage, .nextPage,
-             .extendPrevious, .extendNext, .extendUp, .extendDown, .selectAll,
-             .select1, .select2, .select3, .select4, .select5, .select6, .select7, .select8, .select9:
+             .extendPrevious, .extendNext, .extendUp, .extendDown, .selectAll:
             if snapshot.origin == .libraryPreview { _ = libraryController?.performPreviewNavigation(action) }
             else if snapshot.origin == .library { _ = libraryController?.model.perform(action) }
-            else if snapshot.origin == .shelfPreview, let session = previewSession {
+            else if snapshot.origin == .panelPreview, let session = previewSession {
                 switch action {
-                case .previous: movePreview(session, delta: -1)
-                case .next: movePreview(session, delta: 1)
-                case .up: movePreviewShelf(session, delta: -1)
-                case .down: movePreviewShelf(session, delta: 1)
+                case .previous, .up: movePreview(session, delta: -1)
+                case .next, .down: movePreview(session, delta: 1)
                 case .first, .last: movePreviewToBoundary(session, last: action == .last)
                 case .previousPage, .nextPage: movePreviewPage(session, delta: action == .previousPage ? -1 : 1)
                 default: break
                 }
-            } else { _ = keyboard.perform(action) }
-        case .commandPalette: break
+            } else if let model = panelModel {
+                switch action {
+                case .up: model.move(-1)
+                case .down: model.move(1)
+                case .extendUp: model.move(-1, extending: true)
+                case .extendDown: model.move(1, extending: true)
+                case .first, .last: model.moveToBoundary(last: action == .last)
+                default: break
+                }
+            }
+        case .commandPalette, .toggleImages, .toggleTexts, .toggleLinks, .toggleShelves, .switchShelf,
+             .select1, .select2, .select3, .select4, .select5, .select6, .select7, .select8, .select9: break
         }
     }
 
@@ -1925,7 +1414,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             else if action == .quickLook { QuickLook.shared.show([url], at: 0) }
             else { NSWorkspace.shared.activateFileViewerSelecting([url]) }
         case .saveToDesktop: if let id = snapshot.singleID { line.saveToDesktop(id) }
-        case .takeDownLeft, .takeDownRight: if let id = snapshot.singleID { line.takeDown(id, toTheLeft: action == .takeDownLeft) }
         case .trimVideo:
             if let id = snapshot.singleID, line.items.contains(where: { $0.id == id }) { line.markup(id) }
             else if let id = snapshot.singleID, let store = line.library { Trim.shared.edit(id, store: store, size: NSSize(width: 720, height: 450)) }
@@ -1952,7 +1440,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func exportActionBarItems(_ snapshot: ActionBarSnapshot) {
         if snapshot.inLibrary { libraryController?.exportSelection(ids: snapshot.ids); return }
         guard let store = line.library, !snapshot.ids.isEmpty else { return }
-        operationBusy = true; defer { operationBusy = false }
+        operationBusy = true; defer { operationBusy = false; if previewWindow == nil { focusPanel() } }
         let chooser = NSOpenPanel(); chooser.canChooseDirectories = true; chooser.canChooseFiles = false
         chooser.allowsMultipleSelection = false; chooser.prompt = L("Export copies")
         guard chooser.runModal() == .OK, let folder = chooser.url else { return }
@@ -1965,12 +1453,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func trashActionBarItems(_ snapshot: ActionBarSnapshot) {
         if snapshot.inLibrary { libraryController?.confirmTrash(ids: snapshot.ids); return }
         guard let store = line.library, !snapshot.ids.isEmpty else { return }
-        operationBusy = true; defer { operationBusy = false }
+        operationBusy = true; defer { operationBusy = false; if previewWindow == nil { focusPanel() } }
         let alert = NSAlert(); alert.messageText = String(format: L("Move %d items to recoverable Trash?"), snapshot.ids.count)
         alert.informativeText = L("You can restore them from Library → Trash. Original files stay in place.")
         alert.addButton(withTitle: L("Move to Trash")); alert.addButton(withTitle: L("Cancel"))
         guard alert.runModal() == .alertFirstButtonReturn else { return }
-        do { try store.trash(snapshot.ids); if let session = previewSession { updatePreview(session) } }
+        do { try store.trash(snapshot.ids); refreshPreview() }
         catch { reportActionStatus(error.localizedDescription) }
     }
     private func copyLatest() { if let id = line.newestID { line.copy(id) } }
@@ -2025,63 +1513,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             self?.shortcutRecorder = nil
             if let value { self?.registerCopyShortcut(value) }
             self?.settingsController?.model.refresh()
-            if self?.isRevealed == true { self?.focusLine() }
         }
         recorder.show()
-    }
-
-    private func exportSelection() {
-        guard flushPreviewEdits(), libraryController?.flush() ?? true else { return }
-        let sources: [(url: URL, name: String)]
-        do {
-            if line.activeShelf == .links, let store = line.library { sources = try LibraryTransfer.exportSources(line.links.selectedEntries, store: store) }
-            else if line.showingTexts { sources = try line.texts.exportSources(line.texts.selectedEntries) }
-            else { sources = line.selectedItems.map {
-                (url: $0.url, name: $0.exportName)
-            } }
-        } catch { line.notice = L("Could not export copies"); return }
-        guard !sources.isEmpty else { return }
-        operationBusy = true; defer { operationBusy = false }
-        let chooser = NSOpenPanel(); chooser.canChooseDirectories = true; chooser.canChooseFiles = false
-        chooser.allowsMultipleSelection = false; chooser.prompt = L("Export copies")
-        guard chooser.runModal() == .OK, let folder = chooser.url else { return }
-        do {
-            let result = try line.historyFiles.export(sources, to: folder)
-            line.notice = String(format: L("Exported %d · failed %d"), result.copies.count, result.failed.count)
-        } catch { line.notice = L("Could not export copies") }
-        focusLine()
-    }
-
-    private func trashSelection() {
-        guard flushPreviewEdits(), libraryController?.flush() ?? true else { return }
-        if line.activeShelf == .links {
-            let snapshot = line.links.selectedEntries.map(\.id); guard !snapshot.isEmpty else { return }
-            let alert = NSAlert(); alert.messageText = String(format: L("Move %d items to recoverable Trash?"), snapshot.count)
-            alert.addButton(withTitle: L("Move to Trash")); alert.addButton(withTitle: L("Cancel"))
-            if alert.runModal() == .alertFirstButtonReturn { line.links.trash(snapshot) }; focusLine(); return
-        }
-        if line.showingTexts {
-            let snapshot = line.texts.selectedEntries; guard !snapshot.isEmpty else { return }
-            operationBusy = true; defer { operationBusy = false }
-            let alert = NSAlert(); alert.messageText = L("Move selected texts to recoverable Trash?")
-            alert.informativeText = String(format: L("%d selected"), snapshot.count)
-            alert.addButton(withTitle: L("Move to Trash")); alert.addButton(withTitle: L("Cancel"))
-            if alert.runModal() == .alertFirstButtonReturn { line.texts.trash(snapshot.map(\.id)) }
-            focusLine(); return
-        }
-        trashImages(line.trashSelectionSnapshot())
-    }
-
-    private func trashImages(_ snapshot: Line.TrashSelection) {
-        guard !snapshot.images.isEmpty else { return }
-        operationBusy = true; defer { operationBusy = false }
-        let alert = NSAlert()
-        alert.messageText = L("Remove selected images?")
-        alert.informativeText = String(format: L("%d app copies will move to recoverable Trash. %d original files stay in place; only their history entries are removed."), snapshot.appCopies, snapshot.originals)
-        alert.addButton(withTitle: snapshot.appCopies > 0 ? L("Move app copies to Trash") : L("Remove history entries"))
-        alert.addButton(withTitle: L("Cancel"))
-        line.trashSelection(snapshot, confirmed: alert.runModal() == .alertFirstButtonReturn)
-        focusLine()
     }
 
     private static func toggleLaunchAtLogin() {
@@ -2111,6 +1544,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     override func endPreviewPanelControl(_ panel: QLPreviewPanel!) {
         QuickLook.shared.release(panel)
+        DispatchQueue.main.async { [weak self] in if self?.previewWindow == nil { self?.focusPanel() } }
     }
 
 }

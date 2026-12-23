@@ -19,6 +19,9 @@ import AppKit
     var kind: LibraryKind? { record?.kind }
     var pinned: Bool { record?.favorite == true }
     var hasCurrentItem: Bool { ids.contains(currentID) }
+    /// An edited item can leave the search results and still be shown.
+    var isPresentable: Bool { hasCurrentItem || record.map { $0.deletedAt == nil && keptID == $0.id } == true }
+    private var keptID: UUID?
     var position: String { let ids = ids; return "\((ids.firstIndex(of: currentID) ?? -1) + 1) / \(ids.count)" }
 
     @discardableResult func move(_ delta: Int) -> Bool {
@@ -32,6 +35,13 @@ import AppKit
     @discardableResult func moveToBoundary(last: Bool) -> Bool {
         guard let id = last ? ids.last : ids.first else { return false }
         show(id); return true
+    }
+    /// Something else changed the item: stay on it while it still exists,
+    /// otherwise show the row that took its place.
+    func keepOrAdvance() {
+        if hasCurrentItem { selectCurrent() }
+        else if let record, record.deletedAt == nil, record.onShelf { keptID = currentID }
+        else { showNearest(lastIndex) }
     }
     @discardableResult func removeCurrent() -> Bool {
         guard hasCurrentItem else { return false }
@@ -49,8 +59,10 @@ import AppKit
         }
     }
     func togglePin(then done: @escaping () -> Void) {
+        let wasListed = hasCurrentItem
         do { try model.store.toggleFavorite([currentID]) } catch { model.notice = error.localizedDescription }
-        reconcile(then: done)
+        // An edited item outside the search results keeps its place on screen.
+        if wasListed { reconcile(then: done) } else { keptID = currentID; model.whenSettled(done) }
     }
     func toggleFavorites(then done: @escaping () -> Void) { model.togglePinnedOnly(); reconcile(then: done) }
     @discardableResult func copy() -> Bool { model.copy([currentID]) }

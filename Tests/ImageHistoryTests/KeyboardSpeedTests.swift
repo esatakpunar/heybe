@@ -115,13 +115,7 @@ import XCTest
         let edited = try XCTUnwrap(store.captureText("Synthetic original text"))
         let neighbor = try XCTUnwrap(store.captureText("Synthetic matching neighbor"))
         let unrelated = try XCTUnwrap(store.captureText("Unrelated untouched note"))
-        var copiedTexts = [String]()
-        let line = Line(defaults: f.defaults, inbox: f.inbox, now: { f.date }, breeze: false,
-            copyImage: { _ in }, copyText: { copiedTexts.append($0) }, library: store)
-        line.setPresentation(.all, requestFocus: false)
-        line.beginShelfSearch(.texts); line.updateShelfSearch("synthetic", for: .texts)
-        wait { !line.shelfSearchIsSearching && line.texts.displayEntries.count == 2 }
-        line.finishShelfSearchEditing(.texts, selectFirst: false)
+        let line = Line(defaults: f.defaults, inbox: f.inbox, now: { f.date }, breeze: false, library: store)
         let board = NSPasteboard(name: .init("local.clipboardline.edited-preview-paste.\(UUID())"))
         defer { board.releaseGlobally() }
         board.clearContents()
@@ -138,7 +132,9 @@ import XCTest
         let app = AppDelegate(line: line, watchesFiles: false, copyPasteboard: board, directPaste: coordinator)
         // No applicationDidFinishLaunching: this test creates no hotkeys,
         // clipboard watchers, status items or global event monitors.
-        app.showTextPreview(edited.id)
+        let model = try XCTUnwrap(app.panelModel)
+        model.setQuery("synthetic"); settle(model); XCTAssertEqual(model.rows.count, 2)
+        app.showPanelPreview(edited.id)
         let preview = try XCTUnwrap(app.textPreview), panel = try XCTUnwrap(app.previewWindow)
         defer { coordinator.cancel(); panel.close() }
         let draft = "Edited draft moved outside the current query"
@@ -147,8 +143,7 @@ import XCTest
         XCTAssertTrue(preview.routeKey(key(36, flags: .command)))
         XCTAssertFalse(preview.isEditing)
         XCTAssertTrue(sent.isEmpty, "The first Command-Return saves the editor without pasting")
-        wait { !line.shelfSearchIsSearching && !line.texts.displayEntries.contains { $0.id == edited.id } }
-        XCTAssertEqual(line.texts.displayEntries.map(\.id), [neighbor.id])
+        settle(model); XCTAssertEqual(model.rows.map(\.id), [neighbor.id])
         XCTAssertFalse(app.previewSession?.hasCurrentItem ?? true)
         XCTAssertEqual(app.previewSession?.currentID, edited.id)
         XCTAssertTrue(app.previewWindow === panel); XCTAssertTrue(panel.isVisible)
@@ -156,8 +151,8 @@ import XCTest
         XCTAssertEqual(try store.item(edited.id)?.text, draft)
 
         XCTAssertTrue(preview.routeKey(key(8, flags: .command, text: "c")))
-        XCTAssertEqual(copiedTexts, [draft], "Copy acts on the saved text still displayed, never its search-result neighbor")
-        XCTAssertEqual(line.texts.copiedIDs, [edited.id])
+        XCTAssertEqual(board.string(forType: .string), draft, "Copy acts on the saved text still displayed, never its search-result neighbor")
+        XCTAssertEqual(try store.item(neighbor.id)?.lastCopiedAt, neighbor.lastCopiedAt)
         XCTAssertTrue(panel.isVisible)
         XCTAssertTrue(preview.routeKey(key(36, flags: .command)))
         wait { sent.count == 1 }

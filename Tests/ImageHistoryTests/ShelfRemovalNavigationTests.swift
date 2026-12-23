@@ -183,47 +183,4 @@ import XCTest
         XCTAssertEqual(line.presentation, .all)
     }
 
-    func testPreviewCommandBoundariesKeepPanelAndRespectTextEditing() throws {
-        _ = NSApplication.shared
-        let f = try SyntheticFixture(); defer { f.cleanup() }
-        let store = try LibraryStore(defaults: f.defaults, inbox: f.inbox, now: { f.date })
-        try populate(store, fixture: f)
-        let line = line(f, store: store)
-        search(line)
-        let app = AppDelegate(line: line, watchesFiles: false)
-        app.showPreview(line.displayItems[1].id)
-        let panel = try XCTUnwrap(app.preview?.window as? ActionPreviewPanel)
-        defer { panel.close() }
-        for shelf in Shelf.allCases {
-            if shelf != .images { XCTAssertTrue(panel.onKey?(key(125)) ?? false) }
-            let values = ids(line, shelf)
-            XCTAssertEqual(app.previewSession?.shelf, shelf)
-            XCTAssertTrue(panel.onKey?(key(124, .command)) ?? false)
-            XCTAssertEqual(app.previewSession?.currentID, values.last)
-            XCTAssertTrue(panel.onKey?(key(123, .command)) ?? false)
-            XCTAssertEqual(app.previewSession?.currentID, values.first)
-            XCTAssertEqual(focused(line, shelf), values.first)
-            let currentWindow: NSWindow? = shelf == .images ? app.preview?.window : shelf == .texts ? app.textPreview?.window : app.linkPreview?.window
-            XCTAssertTrue(currentWindow === panel); XCTAssertTrue(panel.isVisible)
-            if shelf == .texts {
-                let text = try XCTUnwrap(app.textPreview)
-                text.beginEditing(); text.textView.string = "removalmatch Edited boundary note İstanbul 🌍"
-                text.textDidChange(Notification(name: NSText.didChangeNotification))
-                XCTAssertFalse(panel.onKey?(key(124, .command)) ?? false)
-                XCTAssertFalse(panel.onKey?(key(123, .command)) ?? false)
-                XCTAssertEqual(app.previewSession?.currentID, values.first)
-                XCTAssertTrue(text.isEditing)
-                XCTAssertTrue(panel.onKey?(key(36, .command)) ?? false)
-                XCTAssertFalse(text.isEditing)
-                XCTAssertTrue(panel.onKey?(key(124, .command)) ?? false)
-                XCTAssertEqual(app.previewSession?.currentID, values.last)
-                XCTAssertEqual(try store.item(values[0])?.text, "removalmatch Edited boundary note İstanbul 🌍")
-            }
-        }
-        try line.keyboardBindings.set([KeyShortcut(keyCode: 115, modifiers: controlKey, keyLabel: "Home")], for: .first)
-        XCTAssertFalse(panel.onKey?(key(123, .command)) ?? false)
-        XCTAssertTrue(panel.onKey?(key(115, .control)) ?? false)
-        XCTAssertEqual(app.previewSession?.currentID, line.links.displayEntries.first?.id)
-        XCTAssertTrue(app.linkPreview?.window === panel)
-    }
 }

@@ -554,35 +554,7 @@ import XCTest
         XCTAssertEqual(f.events, [f.targetPID]); XCTAssertEqual(f.writes.count, 1)
     }
 
-    func testPasteDismissalBlocksPointerReopenUntilMenuBarExit() throws {
-        let data = try SyntheticFixture(); defer { data.cleanup() }
-        let line = Line(defaults: data.defaults, inbox: data.inbox, now: { data.date }, breeze: false,
-            copyImage: { _ in }, copyText: { _ in })
-        let f = DirectPasteFixture(), service = DirectPasteCoordinator(environment: f.environment)
-        f.ownsKeyboardFocusOverride = false
-        let app = AppDelegate(line: line, watchesFiles: false, directPaste: service,
-            ownsKeyboardFocus: { f.ownsKeyboardFocusOverride == true })
-        app.capturePasteTarget()
-        XCTAssertTrue(app.pointerRevealIsAllowed(inMenuBar: true))
-        f.ownsKeyboardFocusOverride = true
-        f.onDismiss = {
-            app.dismissBrowsingForPaste()
-            f.ownsKeyboardFocusOverride = false
-            XCTAssertFalse(app.pointerRevealIsAllowed(inMenuBar: true))
-        }
-        f.onPause = {
-            // This is the same production gate consulted on every mouse timer
-            // tick, including while the coordinator restores the editor.
-            XCTAssertFalse(app.pointerRevealIsAllowed(inMenuBar: true))
-        }
-        XCTAssertEqual(paste(service, fixture: f), .pasted)
-        XCTAssertEqual(f.activated, [f.targetPID]); XCTAssertEqual(f.events, [f.targetPID])
-        XCTAssertFalse(app.pointerRevealIsAllowed(inMenuBar: true), "A resting pointer must not reopen after completion")
-        XCTAssertFalse(app.pointerRevealIsAllowed(inMenuBar: false), "Leaving clears suppression without opening the shelf")
-        XCTAssertTrue(app.pointerRevealIsAllowed(inMenuBar: true), "A fresh entry can start the normal reveal dwell")
-    }
-
-    func testShelfMouseReentryRefreshesTargetBeforeLibraryActionTakesFocus() throws {
+    func testPanelMouseReentryRefreshesTargetBeforeLibraryActionTakesFocus() throws {
         let data = try SyntheticFixture(); defer { data.cleanup() }
         let line = Line(defaults: data.defaults, inbox: data.inbox, now: { data.date }, breeze: false,
             copyImage: { _ in }, copyText: { _ in })
@@ -592,12 +564,12 @@ import XCTest
             ownsKeyboardFocus: { f.ownsKeyboardFocusOverride == true })
         app.capturePasteTarget()
 
-        // The line remains visible while a different field in the same app is
+        // The panel remains visible while a different field in the same app is
         // selected. The workspace PID does not change, so activation cannot
-        // refresh this capture for the upcoming shelf -> Library action.
+        // refresh this capture for the upcoming panel -> Library action.
         let latest = NSObject()
         f.currentField = .init(identity: latest, editable: true, secure: false)
-        let panel = LinePanel(content: NSView())
+        let panel = QuickPanelWindow(model: QuickPanelModel(store: try LibraryStore(defaults: data.defaults, inbox: data.inbox)))
         panel.onBeforeMouseKeyFocus = {
             XCTAssertFalse(f.ownsKeyboardFocusOverride == true)
             app.capturePasteTarget()
@@ -606,7 +578,7 @@ import XCTest
             windowNumber: 0, context: nil, eventNumber: 1, clickCount: 1, pressure: 1)!
         // sendEvent invokes this boundary before search focus, child controls
         // and super. Do not post events or show a window in this regression.
-        panel.prepareForMouseKeyFocus(click, isFocused: false)
+        panel.sendEvent(click)
         XCTAssertEqual(f.fieldReads, 2)
         f.ownsKeyboardFocusOverride = true
         f.currentField = .init(identity: NSObject(), editable: false, secure: false)
@@ -618,7 +590,7 @@ import XCTest
         XCTAssertEqual(f.events, [f.targetPID]); XCTAssertEqual(f.writes.count, 1)
     }
 
-    func testShelfMouseCapturePreservesOwnHandoffsAndIgnoresNonEntryEvents() throws {
+    func testPanelMouseCapturePreservesOwnHandoffsAndIgnoresNonEntryEvents() throws {
         let data = try SyntheticFixture(); defer { data.cleanup() }
         let line = Line(defaults: data.defaults, inbox: data.inbox, now: { data.date }, breeze: false,
             copyImage: { _ in }, copyText: { _ in })
@@ -629,7 +601,7 @@ import XCTest
         app.capturePasteTarget()
         f.ownsKeyboardFocusOverride = true
         f.currentField = .init(identity: NSObject(), editable: false, secure: false)
-        let panel = LinePanel(content: NSView())
+        let panel = QuickPanelWindow(model: QuickPanelModel(store: try LibraryStore(defaults: data.defaults, inbox: data.inbox)))
         var entries = 0
         panel.onBeforeMouseKeyFocus = { entries += 1; app.capturePasteTarget() }
         func mouse(_ type: NSEvent.EventType) -> NSEvent {
@@ -638,14 +610,13 @@ import XCTest
         }
         let key = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .command, timestamp: 0,
             windowNumber: 0, context: nil, characters: "\r", charactersIgnoringModifiers: "\r", isARepeat: false, keyCode: 36)!
-        panel.prepareForMouseKeyFocus(key, isFocused: false)
-        panel.prepareForMouseKeyFocus(mouse(.leftMouseUp), isFocused: false)
-        panel.prepareForMouseKeyFocus(mouse(.rightMouseDown), isFocused: false)
-        panel.prepareForMouseKeyFocus(mouse(.leftMouseDown), isFocused: true)
+        panel.sendEvent(key)
+        panel.sendEvent(mouse(.leftMouseUp))
+        panel.sendEvent(mouse(.rightMouseDown))
         XCTAssertEqual(entries, 0)
-        // An own-preview -> shelf mouse handoff runs the boundary, but our
+        // An own-preview -> panel mouse handoff runs the boundary, but our
         // existing key window protects the original external field capture.
-        panel.prepareForMouseKeyFocus(mouse(.leftMouseDown), isFocused: false)
+        panel.sendEvent(mouse(.leftMouseDown))
         XCTAssertEqual(entries, 1); XCTAssertEqual(f.fieldReads, 1)
         f.onDismiss = { f.ownsKeyboardFocusOverride = false }
         f.onPause = { f.currentField = .init(identity: f.field, editable: true, secure: false) }

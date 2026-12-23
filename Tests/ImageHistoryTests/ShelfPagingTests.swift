@@ -214,46 +214,6 @@ import XCTest
         XCTAssertEqual(bindings.action(for: key(124, .option), in: .line), .nextPage)
     }
 
-    func testPreviewPagesKeepOneWindowAndNativeTextWordNavigationWhileEditing() throws {
-        _ = NSApplication.shared
-        resetLayout(); let f = try SyntheticFixture(); defer { f.cleanup(); resetLayout() }
-        let store = try LibraryStore(defaults: f.defaults, inbox: f.inbox, now: { f.date })
-        try populate(f, store: store, count: 14)
-        let line = line(f, store: store, width: 720), app = AppDelegate(line: line, watchesFiles: false)
-        var sharedWindow: NSWindow?
-        defer { app.previewWindow?.close() }
-        for shelf in Shelf.allCases {
-            scroll(line, shelf, to: 0)
-            let values = ids(line, shelf)
-            switch shelf {
-            case .images: app.showPreview(values[1])
-            case .texts: app.showTextPreview(values[1])
-            case .links: app.showLinkPreview(values[1])
-            }
-            let panel = try XCTUnwrap(app.previewWindow)
-            if let sharedWindow { XCTAssertTrue(panel === sharedWindow) } else { sharedWindow = panel }
-            XCTAssertTrue(panel.onKey?(key(124, .option)) ?? false)
-            XCTAssertEqual(app.previewSession?.currentID, values[5]); XCTAssertEqual(focus(line, shelf), values[5])
-            XCTAssertEqual(line.quickSelectionIDs, Array(values[4..<8]))
-            XCTAssertTrue(app.previewWindow === panel); XCTAssertTrue(panel.isVisible)
-            XCTAssertTrue(panel.onKey?(key(123, .option)) ?? false)
-            XCTAssertEqual(app.previewSession?.currentID, values[1]); XCTAssertTrue(app.previewWindow === panel)
-            if shelf == .texts {
-                let text = try XCTUnwrap(app.textPreview)
-                text.beginEditing(); text.textView.string = "pagingmatch edited text İstanbul"
-                text.textDidChange(Notification(name: NSText.didChangeNotification, object: text.textView))
-                XCTAssertFalse(panel.onKey?(key(123, .option)) ?? false)
-                XCTAssertFalse(panel.onKey?(key(124, .option)) ?? false)
-                XCTAssertTrue(text.isEditing); XCTAssertEqual(app.previewSession?.currentID, values[1])
-                XCTAssertTrue(panel.onKey?(key(36, .command)) ?? false)
-                XCTAssertFalse(text.isEditing)
-                XCTAssertTrue(panel.onKey?(key(124, .option)) ?? false)
-                XCTAssertEqual(app.previewSession?.currentID, values[5]); XCTAssertTrue(app.previewWindow === panel)
-                XCTAssertEqual(try store.item(values[1])?.text, "pagingmatch edited text İstanbul")
-            }
-        }
-    }
-
     func testEmptyAndSingleItemRowsDoNotWrapAndCommandArrowBoundariesStillWork() throws {
         resetLayout(); let f = try SyntheticFixture(); defer { f.cleanup(); resetLayout() }
         let store = try LibraryStore(defaults: f.defaults, inbox: f.inbox, now: { f.date })

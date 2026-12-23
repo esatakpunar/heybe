@@ -14,6 +14,9 @@ import XCTest
         let board = NSPasteboard(name: .init("action-bar-routing-\(UUID())"))
         return (fixture, store, line, AppDelegate(line: line, watchesFiles: false, copyPasteboard: board))
     }
+    private func loaded(_ delegate: AppDelegate) -> QuickPanelModel {
+        let model = delegate.panelModel!; model.reset(); settle(model); return model
+    }
     private func run(_ action: KeyboardAction, palette: CommandPalette) throws {
         let index = try XCTUnwrap(palette.visibleCommands.firstIndex { $0.id == action.rawValue })
         XCTAssertTrue(palette.visibleCommands[index].isEnabled)
@@ -88,48 +91,47 @@ import XCTest
         ((view as? NSTextField).map { [$0.stringValue] } ?? []) + view.subviews.flatMap(texts)
     }
 
-    func testShelfButtonOriginWinsOverKeySettingsAndKeepsCapturedPinTarget() throws {
+    func testPanelOriginWinsOverKeySettingsAndKeepsCapturedPinTarget() throws {
         let (f, store, line, delegate) = try setup(); defer { f.cleanup() }
         _ = line.texts.add("Captured pin target"); _ = line.texts.add("Different selection")
         let original = line.texts.entries[1].id, different = line.texts.entries[0].id
-        line.focusShelf(.texts, requestFocus: false); line.texts.select(original, width: 1000)
+        let model = loaded(delegate); model.select(original)
         delegate.showSettings()
         defer { delegate.commandPalette?.window.close(); delegate.settingsController?.window?.close() }
-        delegate.showCommands(origin: .line)
+        delegate.showCommands(origin: .panel)
         let palette = try XCTUnwrap(delegate.commandPalette)
-        line.texts.select(different, width: 1000)
+        model.select(different)
         try run(.pin, palette: palette)
         XCTAssertEqual(try store.item(original)?.favorite, true)
         XCTAssertEqual(try store.item(different)?.favorite, false)
     }
 
-    func testTakeDownUsesCapturedIDsAndAdvancesFromCapturedFocusAfterSelectionChanges() throws {
+    func testRemoveUsesCapturedIDsAndAdvancesFromCapturedFocusAfterSelectionChanges() throws {
         let (f, store, line, delegate) = try setup(); defer { f.cleanup() }
         for value in ["Oldest", "Middle", "Newest"] { _ = line.texts.add(value) }
-        line.focusShelf(.texts, requestFocus: false)
-        let ordered = line.texts.displayEntries.map(\.id), target = ordered[0], replacement = ordered[2]
-        line.texts.select(target, width: 1000)
-        delegate.showCommands(origin: .line)
+        let model = loaded(delegate)
+        let ordered = model.rows.map(\.id), target = ordered[0], replacement = ordered[2]
+        model.select(target)
+        delegate.showCommands(origin: .panel)
         defer { delegate.commandPalette?.window.close() }
         let palette = try XCTUnwrap(delegate.commandPalette)
-        line.texts.select(replacement, width: 1000)
+        model.select(replacement)
         try run(.removeFromLine, palette: palette)
         XCTAssertEqual(try store.item(target)?.onShelf, false)
         XCTAssertEqual(try store.item(replacement)?.onShelf, true)
-        XCTAssertEqual(line.texts.focusedID, ordered[1])
-        line.undoShelfRemoval()
+        XCTAssertEqual(model.focusedID, ordered[1])
+        model.undoRemoval()
         XCTAssertEqual(try store.item(target)?.onShelf, true)
     }
 
     func testPreviewActionUsesFocusedItemWithinMultiSelection() throws {
         let (f, _, line, delegate) = try setup(); defer { f.cleanup() }
         for value in ["First", "Second", "Third"] { _ = line.texts.add(value) }
-        line.focusShelf(.texts, requestFocus: false)
-        line.texts.selectAll()
-        let focused = line.texts.entries.last!.id
-        line.texts.select(focused, extending: true, width: 1000)
-        XCTAssertTrue(line.texts.selectedIDs.count > 1)
-        delegate.showCommands(origin: .line)
+        let model = loaded(delegate)
+        model.move(2, extending: true)
+        let focused = try XCTUnwrap(model.rows.last?.id)
+        XCTAssertEqual(model.focusedID, focused); XCTAssertEqual(model.selectedIDs.count, 3)
+        delegate.showCommands(origin: .panel)
         defer { delegate.commandPalette?.window.close(); delegate.previewWindow?.close() }
         try run(.preview, palette: XCTUnwrap(delegate.commandPalette))
         XCTAssertEqual(delegate.previewSession?.currentID, focused)
@@ -143,11 +145,11 @@ import XCTest
         let delegate = AppDelegate(line: line, watchesFiles: false, copyPasteboard: board)
         let otherCopiedAt = try store.item(different)?.lastCopiedAt
         f.date.addTimeInterval(5)
-        line.focusShelf(.texts, requestFocus: false); line.texts.select(original, width: 1000)
-        delegate.showCommands(origin: .line)
+        let model = loaded(delegate); model.select(original)
+        delegate.showCommands(origin: .panel)
         defer { delegate.commandPalette?.window.close() }
         let palette = try XCTUnwrap(delegate.commandPalette)
-        line.texts.select(different, width: 1000)
+        model.select(different)
         try run(.copy, palette: palette)
         XCTAssertEqual(board.string(forType: .string), "Captured clipboard text")
         XCTAssertEqual(try store.item(original)?.lastCopiedAt, f.date)

@@ -151,6 +151,8 @@ import Combine
         } else { selectedIDs.insert(id); focusedID = id }
         anchorID = focusedID
     }
+    /// Follows a batch rename without giving up the selection it works through.
+    func focus(_ id: UUID) { if index(of: id) != nil { focusedID = id } }
     func move(_ delta: Int, extending: Bool = false) {
         guard let current = index(of: focusedID) else { return }
         if let pending = owed { owed = (pending.delta + delta, extending); return }
@@ -186,8 +188,8 @@ import Combine
         guard !ids.isEmpty else { return }
         perform { try store.toggleFavorite(ids) }
     }
-    func removeFromList() {
-        let ids = actionIDs, removed = Set(ids)
+    func removeFromList(_ ids: [UUID]? = nil) {
+        let ids = ids ?? actionIDs, removed = Set(ids)
         guard let last = rows.lastIndex(where: { removed.contains($0.id) }) else { return }
         let next = rows[(last + 1)...].first?.id ?? rows[..<last].last { !removed.contains($0.id) }?.id
         guard perform({ try store.removeFromShelf(ids) }) else { return }

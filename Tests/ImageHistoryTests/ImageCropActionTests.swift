@@ -37,7 +37,7 @@ import XCTest
         let bindings = KeyboardBindings(defaults: fixture.defaults)
         var context = ActionBarCatalog.Context()
         context.selectedCount = 1; context.kind = .image; context.hasFile = true
-        for origin in [ActionBarCatalog.Origin.line, .shelfPreview, .library, .libraryPreview] {
+        for origin in [ActionBarCatalog.Origin.panel, .panelPreview, .library, .libraryPreview] {
             context.origin = origin
             XCTAssertTrue(try crop(context: context, bindings: bindings).isEnabled)
         }
@@ -63,11 +63,11 @@ import XCTest
         let bindings = KeyboardBindings(defaults: fixture.defaults)
         var context = ActionBarCatalog.Context()
         context.selectedCount = 1; context.kind = .image; context.hasFile = true
-        for origin in [ActionBarCatalog.Origin.line] {
+        for origin in [ActionBarCatalog.Origin.panel] {
             context.origin = origin
             XCTAssertEqual(try crop(context: context, bindings: bindings).keyHint, "Space → C")
         }
-        for origin in [ActionBarCatalog.Origin.shelfPreview, .libraryPreview, .library] {
+        for origin in [ActionBarCatalog.Origin.panelPreview, .libraryPreview, .library] {
             context.origin = origin
             XCTAssertEqual(try crop(context: context, bindings: bindings).keyHint, "C")
             context.isMarkupEditing = true
@@ -76,8 +76,8 @@ import XCTest
         }
         try bindings.set([KeyShortcut(keyCode: 8, modifiers: controlKey | optionKey, keyLabel: "C")], for: .cropImage)
         try bindings.set([KeyShortcut(keyCode: 49, modifiers: controlKey | optionKey, keyLabel: "Space")], for: .preview)
-        context.origin = .line
-        XCTAssertEqual(try crop(context: context, bindings: bindings).keyHint, "⌃⌥Space → ⌃⌥C")
+        context.origin = .panel
+        XCTAssertEqual(try crop(context: context, bindings: bindings).keyHint, "Space → ⌃⌥C")
         try bindings.set([], for: .cropImage)
         XCTAssertEqual(try crop(context: context, bindings: bindings).keyHint, "")
     }
@@ -109,7 +109,7 @@ import XCTest
         XCTAssertEqual(bindings.title(.cropImage, in: .imagePreview), "C")
         XCTAssertTrue(bindings.effectiveShortcuts(.cropImage, in: .imageMarkup).isEmpty)
         var context = ActionBarCatalog.Context()
-        context.origin = .shelfPreview; context.kind = .image; context.selectedCount = 1; context.hasFile = true; context.isMarkupEditing = true
+        context.origin = .panelPreview; context.kind = .image; context.selectedCount = 1; context.hasFile = true; context.isMarkupEditing = true
         XCTAssertEqual(try crop(context: context, bindings: bindings).keyHint, "", "An overridden key must not be advertised as Crop")
         XCTAssertEqual(bindings.title(.markupPen, in: .imageMarkup), "C")
     }

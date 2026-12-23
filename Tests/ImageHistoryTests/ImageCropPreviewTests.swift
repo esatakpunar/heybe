@@ -121,17 +121,17 @@ import XCTest
         XCTAssertNil(preview.document.crop); XCTAssertNotNil(saved); XCTAssertTrue(saved?.isEmpty == true)
         XCTAssertFalse(preview.isCropping); XCTAssertFalse(preview.isMarkupEditing)
     }
-    func testActionBarCropOpensCapturedShelfImageDirectly() throws {
+    func testActionBarCropOpensCapturedPanelImageDirectly() throws {
         _ = NSApplication.shared
         let fixture = try SyntheticFixture(); defer { fixture.cleanup() }
         let store = try LibraryStore(defaults: fixture.defaults, inbox: fixture.inbox, now: { fixture.date })
         let line = Line(defaults: fixture.defaults, inbox: fixture.inbox, now: { fixture.date }, breeze: false,
             copyImage: { _ in }, copyText: { _ in }, library: store)
         let id = try XCTUnwrap(line.hang(image(fixture), quietly: true))
-        line.select(id)
         let delegate = AppDelegate(line: line, watchesFiles: false)
         defer { delegate.commandPalette?.window.close(); delegate.preview?.requestClose() }
-        delegate.showCommands(origin: .line)
+        let model = try XCTUnwrap(delegate.panelModel); model.reset(); settle(model); XCTAssertEqual(model.focusedID, id)
+        delegate.showCommands(origin: .panel)
         let palette = try XCTUnwrap(delegate.commandPalette)
         let index = try XCTUnwrap(palette.visibleCommands.firstIndex { $0.id == KeyboardAction.cropImage.rawValue })
         XCTAssertTrue(palette.visibleCommands[index].isEnabled)

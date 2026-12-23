@@ -144,43 +144,6 @@ import XCTest
         XCTAssertTrue(canvas.mouseDownCanMoveWindow)
     }
 
-    func testShelfMOpensFocusedPhotoAndMarkerDragPersistsAfterEscape() throws {
-        _ = NSApplication.shared
-        let f = try SyntheticFixture(); defer { f.cleanup() }
-        let store = try LibraryStore(defaults: f.defaults, inbox: f.inbox, now: { f.date })
-        let record = try store.captureImage(image(f))
-        let line = Line(defaults: f.defaults, inbox: f.inbox, now: { f.date }, breeze: false,
-                        copyImage: { _ in }, copyText: { _ in }, library: store)
-        line.setPresentation(.images, requestFocus: false); line.revealed = true
-        let app = AppDelegate(line: line, watchesFiles: false)
-        // The same preview entry point used by the shelf's long-press action.
-        line.onImageMarkupRequested = { id in app.showPreview(id); app.preview?.beginMarkup() }
-        defer { app.preview?.requestClose() }
-        let keyboard = LineKeyboard(line: line, onCopy: { _ in }, onPreview: { app.showPreview($0) }, onClose: {})
-        XCTAssertEqual(line.focusedID, record.id)
-        XCTAssertTrue(keyboard.handle(key(46, text: "m")))
-        let preview = try XCTUnwrap(app.preview, "M must open markup directly from the shelf")
-        XCTAssertTrue(preview.isMarkupEditing)
-        XCTAssertTrue(preview.routeKey(key(4, text: "h")))
-        let canvas = preview.canvas, bounds = preview.canvas.bounds
-        let start = NSPoint(x: bounds.width * 0.2, y: bounds.height * 0.4)
-        let end = NSPoint(x: bounds.width * 0.8, y: bounds.height * 0.6)
-        let root = try XCTUnwrap(preview.window.contentView)
-        XCTAssertTrue(root.hitTest(root.convert(start, from: canvas)) === canvas,
-                      "The image canvas must receive drags through its overlay")
-        preview.window.sendEvent(mouse(.leftMouseDown, in: canvas, at: start))
-        preview.window.sendEvent(mouse(.leftMouseDragged, in: canvas, at: end))
-        preview.window.sendEvent(mouse(.leftMouseUp, in: canvas, at: end))
-        let mark = try XCTUnwrap(preview.document.elements.first)
-        XCTAssertEqual(mark.tool, .marker); XCTAssertTrue(mark.points.count >= 2)
-        let document = preview.document
-        XCTAssertTrue(preview.routeKey(key(53)))
-        XCTAssertFalse(preview.isMarkupEditing)
-        XCTAssertEqual(try store.item(record.id)?.imageMarkup, document)
-        preview.requestClose(); app.showPreview(record.id)
-        XCTAssertEqual(app.preview?.document, document)
-    }
-
     func testMouseDrawingToolsStoreNormalizedGeometryAndConstrainedShapes() throws {
         try withCanvas { canvas in
             var changes = 0; canvas.onChange = { changes += 1 }
@@ -324,17 +287,17 @@ import XCTest
         _ = NSApplication.shared
         let f = try SyntheticFixture(); defer { f.cleanup() }
         let store = try LibraryStore(defaults: f.defaults, inbox: f.inbox, now: { f.date })
-        let record = try store.captureImage(image(f)); var copies = [URL]()
-        let line = Line(defaults: f.defaults, inbox: f.inbox, now: { f.date }, breeze: false, copyImage: { copies.append($0) }, copyText: { _ in }, library: store)
+        let record = try store.captureImage(image(f))
+        let line = Line(defaults: f.defaults, inbox: f.inbox, now: { f.date }, breeze: false, library: store)
         let board = NSPasteboard(name: .init("markup-copy-\(UUID())")); defer { board.releaseGlobally() }
         let app = AppDelegate(line: line, watchesFiles: false, copyPasteboard: board)
-        app.showPreview(record.id); let preview = try XCTUnwrap(app.preview)
+        app.openPreview(record.id); let preview = try XCTUnwrap(app.preview)
         defer { preview.requestClose() }
         stroke(preview); let document = preview.document
         XCTAssertTrue(preview.hasUnsavedMarkup); XCTAssertNil(try store.item(record.id)?.imageMarkup)
         XCTAssertTrue(preview.routeKey(key(36)))
         let saved = try XCTUnwrap(store.item(record.id)), url = try XCTUnwrap(saved.fileURL)
-        XCTAssertEqual(saved.imageMarkup, document); XCTAssertEqual(copies, [url])
+        XCTAssertEqual(saved.imageMarkup, document); XCTAssertEqual(board.string(forType: .fileURL), url.absoluteString)
         XCTAssertFalse(preview.hasUnsavedMarkup); XCTAssertTrue(preview.isMarkupEditing)
         XCTAssertEqual(preview.document, document); XCTAssertTrue(preview.canvas.canUndo)
         preview.canvas.undoMarkup(); XCTAssertTrue(preview.document.isEmpty)
@@ -348,16 +311,15 @@ import XCTest
         let store = try LibraryStore(defaults: f.defaults, inbox: f.inbox, now: { f.date })
         _ = try store.captureImage(image(f)); f.date += 1
         let record = try store.captureImage(image(f)); _ = try store.captureText("Another shelf")
-        var copies = 0
-        let line = Line(defaults: f.defaults, inbox: f.inbox, now: { f.date }, breeze: false, copyImage: { _ in copies += 1 }, copyText: { _ in }, library: store)
-        line.setPresentation(.all, requestFocus: false)
+        let line = Line(defaults: f.defaults, inbox: f.inbox, now: { f.date }, breeze: false, library: store)
         let board = NSPasteboard(name: .init("markup-failed-save-\(UUID())")); defer { board.releaseGlobally() }
         let app = AppDelegate(line: line, watchesFiles: false, copyPasteboard: board)
-        app.showPreview(record.id); let preview = try XCTUnwrap(app.preview), panel = preview.window
+        app.openPreview(record.id); let preview = try XCTUnwrap(app.preview), panel = preview.window
         let realSave = preview.onSaveMarkup; defer { preview.onSaveMarkup = realSave; preview.requestClose() }
         stroke(preview); let draft = preview.document
         preview.onSaveMarkup = { _ in false }
-        XCTAssertTrue(preview.routeKey(key(36))); XCTAssertEqual(copies, 0)
+        let count = board.changeCount
+        XCTAssertTrue(preview.routeKey(key(36))); XCTAssertEqual(board.changeCount, count)
         XCTAssertTrue(preview.routeKey(key(124))); XCTAssertEqual(app.previewSession?.currentID, record.id)
         XCTAssertTrue(preview.routeKey(key(125))); XCTAssertTrue(app.preview === preview)
         preview.controls.onMove(1); XCTAssertEqual(app.previewSession?.currentID, record.id)
@@ -370,22 +332,21 @@ import XCTest
         preview.requestClose(); XCTAssertFalse(panel.isVisible)
     }
 
-    func testCrossShelfPanelNavigationFlushesAndRestoresSavedMarkup() throws {
+    func testCrossKindNavigationFlushesAndRestoresSavedMarkup() throws {
         _ = NSApplication.shared
         let f = try SyntheticFixture(); defer { f.cleanup() }
         let store = try LibraryStore(defaults: f.defaults, inbox: f.inbox, now: { f.date })
-        let record = try store.captureImage(image(f)); _ = try store.captureText("Text destination")
+        let record = try store.captureImage(image(f)); f.date += 1; _ = try store.captureText("Text destination")
         let line = Line(defaults: f.defaults, inbox: f.inbox, now: { f.date }, breeze: false, copyImage: { _ in }, copyText: { _ in }, library: store)
-        line.setPresentation(.both, requestFocus: false)
         let board = NSPasteboard(name: .init("markup-cross-shelf-\(UUID())")); defer { board.releaseGlobally() }
         let app = AppDelegate(line: line, watchesFiles: false, copyPasteboard: board)
-        app.showPreview(record.id); let preview = try XCTUnwrap(app.preview), panel = try XCTUnwrap(preview.window as? ActionPreviewPanel)
+        app.openPreview(record.id); let preview = try XCTUnwrap(app.preview), panel = try XCTUnwrap(preview.window as? ActionPreviewPanel)
         defer { panel.close() }
         stroke(preview, tool: .arrow); let document = preview.document, number = panel.windowNumber
-        XCTAssertTrue(panel.onKey?(key(125)) ?? false)
+        XCTAssertTrue(panel.onKey?(key(126)) ?? false)
         XCTAssertEqual(try store.item(record.id)?.imageMarkup, document)
         XCTAssertTrue(app.textPreview?.window === panel); XCTAssertEqual(panel.windowNumber, number); XCTAssertTrue(panel.isVisible)
-        XCTAssertTrue(panel.onKey?(key(126)) ?? false)
+        XCTAssertTrue(panel.onKey?(key(125)) ?? false)
         let reopened = try XCTUnwrap(app.preview)
         XCTAssertTrue(reopened.window === panel); XCTAssertEqual(reopened.document, document)
         XCTAssertFalse(reopened.hasUnsavedMarkup); XCTAssertFalse(reopened.isMarkupEditing)
@@ -402,12 +363,12 @@ import XCTest
         let line = Line(defaults: f.defaults, inbox: f.inbox, now: { f.date }, breeze: false, copyImage: { _ in }, copyText: { _ in }, library: store)
         let board = NSPasteboard(name: .init("markup-close-text-\(UUID())")); defer { board.releaseGlobally() }
         let app = AppDelegate(line: line, watchesFiles: false, copyPasteboard: board)
-        app.showPreview(record.id); let preview = try XCTUnwrap(app.preview)
+        app.openPreview(record.id); let preview = try XCTUnwrap(app.preview)
         preview.beginMarkup(); preview.canvas.setTool(.text); click(preview.canvas, at: NSPoint(x: 50, y: 50))
         try XCTUnwrap(preview.canvas.textEditor).string = "Kapanırken kaydet ✓"
         preview.controls.onClose(); XCTAssertNil(app.preview); XCTAssertNil(app.previewSession)
         let saved = try XCTUnwrap(store.item(record.id)); XCTAssertEqual(saved.imageMarkup?.elements.first?.text, "Kapanırken kaydet ✓")
-        app.showPreview(record.id); let reopened = try XCTUnwrap(app.preview); defer { reopened.requestClose() }
+        app.openPreview(record.id); let reopened = try XCTUnwrap(app.preview); defer { reopened.requestClose() }
         XCTAssertEqual(reopened.document, saved.imageMarkup)
         reopened.beginMarkup(); reopened.canvas.clearMarkup(); XCTAssertTrue(reopened.finishMarkup())
         XCTAssertNil(try store.item(record.id)?.imageMarkup)
@@ -496,7 +457,7 @@ import XCTest
         XCTAssertEqual(try store.item(record.id)?.imageMarkup, draft); XCTAssertTrue(board.changeCount > count)
     }
 
-    func testOpeningShelfAfterLibraryFlushesAndClosesOldPreviewForSameItem() throws {
+    func testOpeningPanelPreviewAfterLibraryFlushesAndClosesOldPreviewForSameItem() throws {
         _ = NSApplication.shared
         let f = try SyntheticFixture(); defer { f.cleanup() }
         let store = try LibraryStore(defaults: f.defaults, inbox: f.inbox, now: { f.date })
@@ -510,7 +471,7 @@ import XCTest
         library.model.onPreview?(record.id)
         let oldWindow = try XCTUnwrap(library.previewWindow), canvas = try libraryStroke(library), draft = canvas.document
         XCTAssertNil(try store.item(record.id)?.imageMarkup)
-        app.showPreview(record.id)
+        app.openPreview(record.id)
         XCTAssertEqual(try store.item(record.id)?.imageMarkup, draft)
         XCTAssertFalse(oldWindow.isVisible); XCTAssertNil(library.previewWindow)
         let shelfPreview = try XCTUnwrap(app.preview)

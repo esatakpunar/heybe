@@ -10,9 +10,9 @@ struct StatusSummary: Equatable {
         count == 0 ? L("The line is empty") : String(format: L("%d images · %d texts · %d links on the line"), images, texts, links)
     }
     @MainActor init(line: Line) {
-        images = line.presentation.shelves.contains(.images) ? line.liveCount : 0
-        texts = line.presentation.shelves.contains(.texts) ? line.texts.entries.count : 0
-        links = line.presentation.shelves.contains(.links) ? line.links.entries.count : 0
+        images = line.liveCount
+        texts = line.texts.entries.count
+        links = line.links.entries.count
     }
     init(images: Int, texts: Int, links: Int) { self.images = max(0, images); self.texts = max(0, texts); self.links = max(0, links) }
     func image(symbol: NSImage) -> NSImage {

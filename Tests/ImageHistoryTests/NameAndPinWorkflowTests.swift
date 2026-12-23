@@ -161,35 +161,29 @@ import XCTest
         XCTAssertEqual(requested.last, model.ids)
         XCTAssertEqual(try store.records(try XCTUnwrap(requested.last)).map(\.kind), [.text, .text])
     }
-    func testShelfBatchNamingAdvancesFocusInSamePanelAndEscapeKeepsRemainingUnchanged() throws {
+    func testPanelBatchNamingAdvancesFocusInSameWindowAndEscapeKeepsRemainingUnchanged() throws {
         _ = NSApplication.shared
         let f = try SyntheticFixture(); defer { f.cleanup() }
         let store = try LibraryStore(defaults: f.defaults, inbox: f.inbox, now: { f.date })
         try populate(f, store: store)
-        let line = line(f, store: store), app = AppDelegate(line: line, watchesFiles: false)
-        let keyboard = LineKeyboard(line: line, onCopy: { _ in }, onPreview: { _ in }, onClose: {})
-        // Avoid starting application-wide clipboard watchers or global hotkeys.
-        line.onNameAndPinBatchRequested = { [weak app] in app?.showNameAndPin($0) }
-        defer { app.nameAndPinPicker?.window.close(); line.onNameAndPinBatchRequested = nil }
-        for shelf in Shelf.allCases {
-            line.focusShelf(shelf, requestFocus: false); line.selectAllActive()
-            let expected = line.activeActionIDs, before = try store.records(expected)
-            XCTAssertTrue(keyboard.handle(key()))
-            let picker = try XCTUnwrap(app.nameAndPinPicker)
-            XCTAssertEqual(picker.orderedIDs, expected); XCTAssertEqual(picker.id, expected[0])
-            XCTAssertEqual(line.focusedActionID, expected[0]); XCTAssertEqual(line.activeActionIDs, expected)
-            picker.nameField.stringValue = "Batch \(shelf.rawValue) first"
-            XCTAssertTrue(picker.handle(key(36, flags: [], text: "")))
-            XCTAssertTrue(app.nameAndPinPicker === picker, "Enter must keep the same panel open for the next item")
-            XCTAssertEqual(picker.id, expected[1]); XCTAssertEqual(line.focusedActionID, expected[1])
-            XCTAssertEqual(line.activeActionIDs, expected, "Advancing focus must preserve the batch selection")
-            XCTAssertEqual(try store.item(expected[0])?.title, "Batch \(shelf.rawValue) first")
-            XCTAssertTrue(try store.item(expected[0])?.favorite == true)
-            picker.nameField.stringValue = "Uncommitted next name"
-            XCTAssertTrue(picker.handle(key(53, flags: [], text: "")))
-            XCTAssertNil(app.nameAndPinPicker)
-            XCTAssertEqual(try store.item(expected[1]), before[1], "Escape must leave unvisited and unfinished targets unchanged")
-        }
+        let app = AppDelegate(line: line(f, store: store), watchesFiles: false), model = try XCTUnwrap(app.panelModel)
+        defer { app.nameAndPinPicker?.window.close() }
+        model.reset(); settle(model); model.move(2, extending: true)
+        let expected = model.actionIDs, before = try store.records(expected)
+        XCTAssertEqual(expected.count, 3); XCTAssertEqual(Set(before.map(\.kind)).count, 3)
+        app.showNameAndPin(expected)
+        let picker = try XCTUnwrap(app.nameAndPinPicker)
+        XCTAssertEqual(picker.orderedIDs, expected); XCTAssertEqual(picker.id, expected[0])
+        picker.nameField.stringValue = "Batch first"
+        XCTAssertTrue(picker.handle(key(36, flags: [], text: ""))); settle(model)
+        XCTAssertTrue(app.nameAndPinPicker === picker, "Enter must keep the same window open for the next item")
+        XCTAssertEqual(picker.id, expected[1]); XCTAssertEqual(model.focusedID, expected[1])
+        XCTAssertEqual(model.actionIDs, expected, "Advancing focus must preserve the batch selection")
+        XCTAssertEqual(try store.item(expected[0])?.title, "Batch first"); XCTAssertEqual(try store.item(expected[0])?.favorite, true)
+        picker.nameField.stringValue = "Uncommitted next name"
+        XCTAssertTrue(picker.handle(key(53, flags: [], text: "")))
+        XCTAssertNil(app.nameAndPinPicker)
+        XCTAssertEqual(try store.item(expected[1]), before[1], "Escape must leave unvisited and unfinished targets unchanged")
     }
     func testLibraryBatchNamingKeepsCapturedQueueWhenPinningChangesScope() throws {
         _ = NSApplication.shared
@@ -221,19 +215,14 @@ import XCTest
         XCTAssertTrue(try store.item(snapshot[0])?.favorite == true)
         XCTAssertTrue(try store.item(snapshot[1])?.favorite == true)
     }
-    func testShelfPreviewsOpenNamingForDisplayedItemAndPreservePreviewOnCancel() throws {
+    func testPanelPreviewsOpenNamingForDisplayedItemAndPreservePreviewOnCancel() throws {
         _ = NSApplication.shared
         let f = try SyntheticFixture(); defer { f.cleanup() }
         let store = try LibraryStore(defaults: f.defaults, inbox: f.inbox, now: { f.date })
         try populate(f, store: store)
         let line = line(f, store: store), app = AppDelegate(line: line, watchesFiles: false)
-        for shelf in Shelf.allCases {
-            let id: UUID
-            switch shelf {
-            case .images: id = try XCTUnwrap(line.displayItems.first?.id); app.showPreview(id)
-            case .texts: id = try XCTUnwrap(line.texts.displayEntries.first?.id); app.showTextPreview(id)
-            case .links: id = try XCTUnwrap(line.links.displayEntries.first?.id); app.showLinkPreview(id)
-            }
+        for kind in [LibraryKind.image, .text, .link] {
+            let id = try XCTUnwrap(store.queryIDs(LibraryQuery(scope: .shelf, kind: kind)).first); app.openPreview(id)
             let panel = try XCTUnwrap(app.previewWindow)
             XCTAssertTrue(panel.onKey?(key()) ?? false)
             let picker = try XCTUnwrap(app.nameAndPinPicker)
@@ -251,7 +240,7 @@ import XCTest
         let store = try LibraryStore(defaults: f.defaults, inbox: f.inbox, now: { f.date })
         let note = try XCTUnwrap(store.captureText("synthetic draft"))
         let line = line(f, store: store), app = AppDelegate(line: line, watchesFiles: false)
-        app.showTextPreview(note.id)
+        app.openPreview(note.id)
         let preview = try XCTUnwrap(app.textPreview)
         defer { app.nameAndPinPicker?.window.close(); preview.window.close() }
         preview.beginEditing(); preview.textView.string = "synthetic edited content"

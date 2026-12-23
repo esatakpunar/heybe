@@ -65,39 +65,6 @@ import XCTest
         XCTAssertTrue(keyboard.handle(key(3, flags: [.command, .shift], text: "f")))
         XCTAssertFalse(line.texts.favoritesOnly); XCTAssertTrue(line.favoritesOnly)
     }
-    func testImagePreviewNavigationCopiesOnlyCurrentItemAndClampsAtEnds() throws {
-        let f = try SyntheticFixture(); defer { f.cleanup() }
-        var copied: [URL] = []
-        let line = Line(defaults: f.defaults, inbox: f.inbox, breeze: false, moveToTrash: fixtureTrash(f.folder), copyImage: { copied.append($0) })
-        for _ in 0..<3 { line.hang(try f.image(), quietly: true) }
-        line.selectAll()
-        let session = ShelfPreviewSession(line: line, shelf: .images, id: line.items[0].id)
-        XCTAssertTrue(session.move(1)); XCTAssertEqual(session.currentID, line.items[1].id)
-        session.copy(); XCTAssertEqual(copied, [line.items[1].url])
-        XCTAssertTrue(session.move(50)); XCTAssertEqual(session.currentID, line.items[2].id)
-        XCTAssertTrue(session.move(-50)); XCTAssertEqual(session.currentID, line.items[0].id)
-        XCTAssertTrue(session.togglePin()); XCTAssertTrue(session.pinned)
-    }
-    func testTextPreviewNavigationSavesAndCopiesCurrentEditedNote() throws {
-        let f = try SyntheticFixture(); defer { f.cleanup() }
-        var copied: [String] = []
-        let line = Line(defaults: f.defaults, inbox: f.inbox, breeze: false, copyText: { copied.append($0) })
-        line.texts.add("first"); line.texts.add("second"); line.texts.selectAll()
-        let session = ShelfPreviewSession(line: line, shelf: .texts, id: line.texts.entries[0].id)
-        XCTAssertTrue(session.move(1)); XCTAssertTrue(session.saveText("edited first")); session.copy()
-        XCTAssertEqual(copied, ["edited first"]); XCTAssertEqual(session.text, "edited first")
-        XCTAssertTrue(session.togglePin()); XCTAssertTrue(session.pinned)
-    }
-    func testUnpinningInFilteredPreviewMovesToNeighborOrReportsEmpty() throws {
-        let f = try SyntheticFixture(); defer { f.cleanup() }
-        let line = f.line(); line.texts.add("one"); line.texts.add("two")
-        for entry in line.texts.entries { line.texts.togglePin(entry.id) }
-        line.texts.setFavoritesOnly(true)
-        let last = line.texts.entries[1].id
-        let session = ShelfPreviewSession(line: line, shelf: .texts, id: line.texts.entries[0].id)
-        XCTAssertTrue(session.togglePin()); XCTAssertEqual(session.currentID, last)
-        XCTAssertFalse(session.togglePin()); XCTAssertTrue(line.texts.displayEntries.isEmpty)
-    }
     func testBorderlessTextPreviewSeparatesBrowsingAndEditingKeysAndFlushesEdits() throws {
         _ = NSApplication.shared
         let preview = TextPreview(text: "original")

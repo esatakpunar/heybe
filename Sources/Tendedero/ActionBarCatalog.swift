@@ -29,15 +29,15 @@ enum ActionBarMenuAction: String, CaseIterable {
     case grid, list, toggleSidebar, toggleInspector, toggleFullscreen, filters, clearFilters
     case sortNewest, sortOldest, sortTitle, sortTitleDescending, sortCopied, sortRelevance
     case searchAll, searchText, searchVisual, daysAny, days7, days30
-    case refreshLink, openFile, quickLook, revealFile, saveToDesktop, takeDownLeft, takeDownRight, trimVideo
+    case refreshLink, openFile, quickLook, revealFile, saveToDesktop, trimVideo
     case resetZoom, markupUndo, markupRedo, markupDelete, markupClear, markupSave, markupFinish, markupStyles
     case toggleLine, copyLatestImage, openScreenshotsFolder, checkUpdates, installUpdate, upstreamReleases, quit
 }
 
 @MainActor enum ActionBarCatalog {
-    enum Origin { case line, shelfPreview, library, libraryPreview, application }
+    enum Origin { case panel, panelPreview, library, libraryPreview, application }
     struct Context {
-        var origin: Origin = .line
+        var origin: Origin = .panel
         var selectedCount = 0
         var kind: LibraryKind?
         var hasFile = false
@@ -56,13 +56,12 @@ enum ActionBarMenuAction: String, CaseIterable {
         var isTextEditing = false
         var inInbox = false
         var activeFavorites = false
-        var lineRevealed = false
+        var panelOpen = false
         var libraryAvailable = true
         var canCheckUpdates = false
         var canInstallUpdate = false
         var globalToggleHint = ""
         var copyLatestHint = ""
-        var visibleShelves = Set<Shelf>()
         var libraryScope: LibraryQuery.Scope = .saved
         var collections = [LibraryCollection]()
         var tags = [LibraryTag]()
@@ -76,11 +75,9 @@ enum ActionBarMenuAction: String, CaseIterable {
         var librarySearchMode: LibraryQuery.SearchMode = .all
         var libraryDays: Int?
         var hasLibraryFilters = false
-        var canTakeDownLeft = false
-        var canTakeDownRight = false
 
         var isLibrary: Bool { origin == .library || origin == .libraryPreview }
-        var isPreview: Bool { origin == .shelfPreview || origin == .libraryPreview }
+        var isPreview: Bool { origin == .panelPreview || origin == .libraryPreview }
         var hasSelection: Bool { selectedCount > 0 }
         var singleSelection: Bool { selectedCount == 1 }
         var isImage: Bool { singleSelection && kind == .image && hasFile && !isRecording && !isDeleted }
@@ -101,11 +98,15 @@ enum ActionBarMenuAction: String, CaseIterable {
             let built = folderPath(folder, foldersByID); paths[folder.id] = built; return built
         }
         var result = [Entry]()
+        // Rows, filters and numbers have their own keys in the panel; actions
+        // that only made sense with several shelves are gone.
+        let retired: [KeyboardAction] = [.toggleShelves, .toggleImages, .toggleTexts, .toggleLinks, .switchShelf,
+            .select1, .select2, .select3, .select4, .select5, .select6, .select7, .select8, .select9]
         // Frequently used operations lead the unfiltered list. Every other
         // browsing shortcut remains discoverable, including navigation.
         let leading: [KeyboardAction] = [.searchShelf, .library, .copy, .paste, .preview, .pin, .pinToFolder, .nameAndPin,
             .tag, .cropImage, .markupMarker, .markup, .editText, .copyImageText, .pinnedOnly]
-        let keyboard = leading + KeyboardAction.allCases.filter { ![.commandPalette, .newNote, .newFolder].contains($0) && !leading.contains($0) }
+        let keyboard = leading + KeyboardAction.allCases.filter { !([.commandPalette, .newNote, .newFolder] + retired).contains($0) && !leading.contains($0) }
         for action in keyboard {
             let availability = keyboardAvailability(action, c)
             let metadata = keyboardMetadata(action)
@@ -122,7 +123,7 @@ enum ActionBarMenuAction: String, CaseIterable {
             let metadata = menuMetadata(action)
             let semantic = ActionBarAction.menu(action)
             var title = metadata.title
-            if action == .toggleLine { title = c.lineRevealed ? L("Hide line") : L("Show line") }
+            if action == .toggleLine { title = c.panelOpen ? L("Hide line") : L("Show line") }
             if action == .toggleInspector { title = c.libraryInspectorVisible ? L("Hide details") : L("Show details") }
             result.append(Entry(action: semantic, command: .init(id: semantic.id, title: title,
                 keyHint: action == .newNote ? bindings.title(.newNote, in: .library) : action == .newFolder ? bindings.title(.newFolder, in: .library) : menuHint(action, c), systemImage: metadata.symbol,
@@ -180,10 +181,12 @@ enum ActionBarMenuAction: String, CaseIterable {
         let selected = c.hasSelection && !c.isDeleted
         let browsing = c.origin != .application
         func require(_ enabled: Bool, _ reason: String) -> (Bool, String) { (enabled, enabled ? "" : reason) }
+        let gridOnly: Set<KeyboardAction> = [.previous, .next, .previousPage, .nextPage, .extendPrevious, .extendNext, .selectAll]
+        if c.origin == .panel, gridOnly.contains(action) { return (false, L("Available in Library")) }
         switch action {
         case .library, .search, .allTypes, .images, .texts, .links:
             return require(c.libraryAvailable, L("Library unavailable"))
-        case .searchShelf, .toggleShelves, .toggleImages, .toggleTexts, .toggleLinks: return (true, "")
+        case .searchShelf: return (true, "")
         case .copy: return require(c.hasSelection, L("Select an item first")) // Trash items can be copied
         case .paste, .preview, .pin, .pinToFolder, .nameAndPin, .tag:
             if action == .paste && c.isTextEditing { return (false, L("Finish editing first")) }
@@ -201,17 +204,15 @@ enum ActionBarMenuAction: String, CaseIterable {
         case .undoTrash: return require(c.isLibrary && c.canUndoLibraryTrash, c.isLibrary ? L("Nothing to undo") : L("Available in Library"))
         case .focusNextPane, .focusPreviousPane: return require(c.origin == .library, L("Available in Library"))
         case .newNote, .newFolder: return require(c.libraryAvailable, L("Library unavailable"))
-        case .close: return require(browsing && (c.lineRevealed || c.isLibrary || c.isPreview), L("Open a shelf or Library first"))
-        case .switchShelf: return require(c.origin == .line, L("Available on the shelves"))
+        case .close: return require(browsing && (c.panelOpen || c.isLibrary || c.isPreview), L("Open a shelf or Library first"))
         case .selectAll: return require(browsing && !c.isPreview && c.hasItems, c.isPreview ? L("Available on the shelves or in Library") : L("No items in this view"))
-        case .select1, .select2, .select3, .select4, .select5, .select6, .select7, .select8, .select9:
-            return require(c.origin == .line && c.hasItems, L("Available on the shelves"))
         case .first, .last, .previousPage, .nextPage:
             return require(browsing && c.hasItems, L("No items in this view"))
         case .extendPrevious, .extendNext, .extendUp, .extendDown:
             return require(browsing && !c.isPreview && c.hasItems, c.isPreview ? L("Available on the shelves or in Library") : L("No items in this view"))
         case .previous, .next, .up, .down: return require(browsing && c.hasItems, L("No items in this view"))
-        case .commandPalette: return (false, "")
+        case .commandPalette, .toggleShelves, .toggleImages, .toggleTexts, .toggleLinks, .switchShelf,
+             .select1, .select2, .select3, .select4, .select5, .select6, .select7, .select8, .select9: return (false, "")
         }
     }
 
@@ -224,47 +225,62 @@ enum ActionBarMenuAction: String, CaseIterable {
         case .editText, .finishEditing: return L("Text preview")
         case .allTypes, .images, .texts, .links, .focusNextPane, .focusPreviousPane, .undoTrash, .newNote, .newFolder: return L("Library")
         case .first, .last, .previousPage, .nextPage: return c.isLibrary ? L("Library") : L("On the line")
-        case .toggleShelves, .toggleImages, .toggleTexts, .toggleLinks, .switchShelf, .select1, .select2, .select3, .select4, .select5, .select6, .select7, .select8, .select9,
-             .removeFromLine, .undoRemoveFromLine: return L("On the line")
+        case .removeFromLine, .undoRemoveFromLine: return L("On the line")
         default: return c.selectedCount > 1 ? String(format: L("%d selected"), c.selectedCount) : c.isLibrary ? L("Library") : c.isPreview ? L("Preview") : L("On the line")
         }
     }
 
+    /// The panel's keys are fixed (see QuickPanelKey), so they are named here.
+    private static func panelHint(_ action: KeyboardAction) -> String {
+        switch action {
+        case .copy: "⌘C"
+        case .paste: "⌘↩"
+        case .preview: "Space / ⌘Y"
+        case .pin: "⌘P"
+        case .pinnedOnly: "⇧⌘F"
+        case .removeFromLine: "⌘⌫"
+        case .undoRemoveFromLine: "⌘Z"
+        case .library: "⌘L"
+        case .open: "⌘O"
+        case .close: "Esc"
+        case .up: "↑"
+        case .down: "↓"
+        case .extendUp: "⇧↑"
+        case .extendDown: "⇧↓"
+        default: ""
+        }
+    }
+
     private static func keyboardHint(_ action: KeyboardAction, _ c: Context, _ bindings: KeyboardBindings) -> String {
-        let context = browsingContext(c)
         // These rows explicitly identify Library as their destination, even
-        // when choosing one opens it from a shelf or preview.
+        // when choosing one opens it from the panel or a preview.
         if action == .searchShelf, c.isLibrary { return bindings.title(.search, in: .library) }
         if [.search, .allTypes, .images, .texts, .links].contains(action) { return bindings.title(action, in: .library) }
+        // Settings and the status menu have no list of their own. Their rows
+        // teach the panel's keys without enabling selection-dependent commands.
+        let inPanel = c.origin == .panel || c.origin == .application
+        // An item opens in its preview first, where the remappable keys work.
+        let opened = inPanel ? "Space" : bindings.title(.preview, in: .library)
         let tools: [KeyboardAction] = [.markupSelect, .markupPen, .markupMarker, .markupRectangle, .markupEllipse, .markupArrow, .markupLine, .markupText]
-        if action == .cropImage {
+        if action == .cropImage || action == .markup {
             if c.origin == .library { return bindings.title(action, in: .library) }
-            let hint = bindings.title(.cropImage, in: c.isMarkupEditing ? .imageMarkup : .imagePreview)
-            return c.isPreview ? hint : sequence([context.map { bindings.title(.preview, in: $0) } ?? "", hint])
-        }
-        if action == .markup {
-            if context == .line { return bindings.title(action, in: .line) }
-            if c.origin == .library { return bindings.title(action, in: .library) }
-            let hint = bindings.title(.markup, in: c.isMarkupEditing ? .imageMarkup : .imagePreview)
-            return c.isPreview ? hint : sequence([context.map { bindings.title(.preview, in: $0) } ?? "", hint])
+            let hint = bindings.title(action, in: c.isMarkupEditing ? .imageMarkup : .imagePreview)
+            return c.isPreview ? hint : sequence([opened, hint])
         }
         if tools.contains(action) {
             let tool = bindings.title(action, in: .imageMarkup)
             if c.isMarkupEditing { return tool }
-            let prefix = c.isPreview || context == .line ? [] : [context.map { bindings.title(.preview, in: $0) } ?? ""]
-            return sequence(prefix + [bindings.title(.markup, in: .imagePreview), tool])
+            return sequence((c.isPreview ? [] : [opened]) + [bindings.title(.markup, in: .imagePreview), tool])
         }
         if action == .editText && !c.isPreview {
             if c.origin == .library { return bindings.title(action, in: .library) }
-            return sequence([context.map { bindings.title(.preview, in: $0) } ?? "", bindings.title(.editText, in: .textPreview)])
+            return sequence([opened, bindings.title(.editText, in: .textPreview)])
         }
-        if action == .open && !c.isLibrary && !c.isPreview {
-            return sequence([context.map { bindings.title(.preview, in: $0) } ?? "", bindings.title(.open, in: .linkPreview)])
-        }
+        if inPanel { return panelHint(action) }
         // TextPreview checks Finish editing explicitly before normal browsing
         // dispatch; Command-Return consequently finishes instead of pasting.
         if action == .finishEditing { return c.isTextEditing ? bindings.title(action) : "" }
-        guard let context else { return "" }
+        let context = browsingContext(c)
         var shortcuts = bindings.effectiveShortcuts(action, in: context)
         if c.isTextEditing {
             guard action == .pin || action == .pinnedOnly else { return "" }
@@ -283,16 +299,9 @@ enum ActionBarMenuAction: String, CaseIterable {
         var seen = Set<String>()
         return shortcuts.map(\.title).filter { seen.insert($0).inserted }.joined(separator: " / ")
     }
-    private static func browsingContext(_ c: Context) -> KeyboardContext? {
-        switch c.origin {
-        case .line: return .line
-        case .library: return .library
-        case .shelfPreview, .libraryPreview: return c.kind == .text ? .textPreview : c.kind == .link ? .linkPreview : .imagePreview
-        // Settings and the status menu have no browsing surface. Their rows
-        // teach the explicitly labeled "On the line" keys without enabling
-        // selection-dependent commands or claiming those keys edit Settings.
-        case .application: return .line
-        }
+    private static func browsingContext(_ c: Context) -> KeyboardContext {
+        guard c.isPreview else { return .library }
+        return c.kind == .text ? .textPreview : c.kind == .link ? .linkPreview : .imagePreview
     }
     private static func sequence(_ values: [String]) -> String {
         guard values.allSatisfy({ !$0.isEmpty }) else { return "" }
@@ -303,9 +312,6 @@ enum ActionBarMenuAction: String, CaseIterable {
         switch action {
         case .pin: c.allPinned && c.hasSelection
         case .pinnedOnly: c.activeFavorites
-        case .toggleImages: c.visibleShelves.contains(.images)
-        case .toggleTexts: c.visibleShelves.contains(.texts)
-        case .toggleLinks: c.visibleShelves.contains(.links)
         case .markup: c.isMarkupEditing
         case .allTypes: c.isLibrary && c.libraryKind == nil
         case .images: c.isLibrary && c.libraryKind == .image
@@ -407,10 +413,6 @@ enum ActionBarMenuAction: String, CaseIterable {
         case .refreshLink: return require(c.isLink, L("Select a link first"))
         case .openFile, .quickLook, .revealFile: return require(c.singleSelection && c.kind == .image && c.hasFile, L("Select one image first"))
         case .saveToDesktop: return require(!c.isLibrary && c.singleSelection && c.kind == .image && c.inInbox && !c.isDeleted, L("Select an image in the screenshots inbox first"))
-        case .takeDownLeft, .takeDownRight:
-            let canTakeDown = action == .takeDownLeft ? c.canTakeDownLeft : c.canTakeDownRight
-            let reason = c.isLibrary ? L("Available on the shelves") : !(c.singleSelection && c.kind == .image) ? L("Select one image first") : action == .takeDownLeft ? L("No items to the left") : L("No items to the right")
-            return require(!c.isLibrary && c.singleSelection && c.kind == .image && canTakeDown, reason)
         case .trimVideo: return require(c.singleSelection && c.kind == .image && c.hasFile && c.isRecording && !c.isDeleted, L("Select a video first"))
         case .resetZoom, .markupStyles: return require(c.isImage, L("Select one image first"))
         case .markupUndo: return require((c.isMarkupEditing || (c.isPreview && c.isImage)) && c.canUndoMarkup, L("Nothing to undo"))
@@ -521,8 +523,6 @@ enum ActionBarMenuAction: String, CaseIterable {
         case .quickLook: return (L("Quick Look"), L("Selected item"), "eye", ["quick look", "preview", "hızlı bakış", "önizleme"])
         case .revealFile: return (L("Show in Finder"), L("Selected item"), "folder", ["finder", "reveal", "file", "dosya", "göster"])
         case .saveToDesktop: return (L("Save to Desktop"), L("Selected item"), "desktopcomputer", ["save", "desktop", "kaydet", "masaüstü"])
-        case .takeDownLeft: return (L("Take down everything to the left"), L("Selected item"), "arrow.left.to.line", ["remove", "left", "take down", "kaldır", "sol", "askıdan indir"])
-        case .takeDownRight: return (L("Take down everything to the right"), L("Selected item"), "arrow.right.to.line", ["remove", "right", "take down", "kaldır", "sağ", "askıdan indir"])
         case .trimVideo: return (L("Trim video"), L("Selected item"), "scissors", ["trim", "video", "recording", "cut", "kırp", "kes", "kayıt"])
         case .resetZoom: return (L("Reset zoom"), markup, "arrow.counterclockwise", ["reset", "zoom", "fit", "sıfırla", "yakınlaştır", "sığdır"])
         case .markupUndo: return (L("Undo") + " · " + L("Image markup"), markup, "arrow.uturn.backward", ["undo", "markup", "annotation", "geri al", "işaretleme"])

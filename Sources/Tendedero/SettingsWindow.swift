@@ -38,7 +38,6 @@ final class SettingsModel: ObservableObject {
     var recordContextShortcut: (KeyboardAction) -> Void = { _ in }
     var openLibrary: () -> Void = {}
     var setScreenshots: (Bool) -> Void = { _ in }
-    var refreshVisibility: () -> Void = {}
     var addFolder: () -> Void = {}
     var removeFolder: (URL) -> Void = { _ in }
     var changeToggleShortcut: () -> Void = {}
@@ -237,11 +236,6 @@ private struct SettingsView: View {
                 Button(L("Open library"), action: model.openLibrary).disabled(line.library == nil)
                 Text(L("Favorites, folders and tags keep items permanently. Other copies follow your history setting.")).font(.caption).foregroundStyle(.secondary)
             } header: { Text(L("Library")) }
-            Section(L("Bring the line down")) {
-                Toggle(L("When the pointer rests in the menu bar"), isOn: model.binding(get: { AppDelegate.opensFromMenuBar }, set: { AppDelegate.opensFromMenuBar = $0 }))
-                Toggle(L("When something new hangs"), isOn: model.binding(get: { AppDelegate.peeksAtNew }, set: { AppDelegate.peeksAtNew = $0 }))
-                Toggle(L("Over full screen apps"), isOn: model.binding(get: { FullScreen.showLineOver }, set: { FullScreen.showLineOver = $0; model.refreshVisibility() }))
-            }
             Section {
                 Toggle(L("Sounds"), isOn: model.binding(get: { line.soundOn }, set: { line.soundOn = $0 }))
                 Toggle(L("Open at login"), isOn: model.binding(get: { model.opensAtLogin }, set: { _ in model.changeLogin() }))
