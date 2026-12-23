@@ -4,17 +4,17 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <channel>
         <title>Heybe</title>
         <item>
-            <title>0.3.0</title>
-            <pubDate>Wed, 23 Dec 2026 21:07:14 +0300</pubDate>
+            <title>0.4.0</title>
+            <pubDate>Wed, 23 Dec 2026 21:37:41 +0300</pubDate>
             <link>https://esatakpunar.github.io/heybe/</link>
             <sparkle:fullReleaseNotesLink>https://github.com/esatakpunar/heybe/releases</sparkle:fullReleaseNotesLink>
-            <sparkle:version>1139</sparkle:version>
-            <sparkle:shortVersionString>0.3.0</sparkle:shortVersionString>
+            <sparkle:version>1144</sparkle:version>
+            <sparkle:shortVersionString>0.4.0</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <enclosure url="https://github.com/esatakpunar/heybe/releases/download/v0.3.0/Heybe-0.3.0.zip" length="5034060" type="application/octet-stream" sparkle:edSignature="nDA1OJ9Gz4hi81wPV3tgeqflI9araksYqGWEAyxQG3Vq0QgfLqav5a8+RmTFGP47CxUH1j58c2UtFBq+Di9bAw=="></enclosure>
+            <enclosure url="https://github.com/esatakpunar/heybe/releases/download/v0.4.0/Heybe-0.4.0.zip" length="5209061" type="application/octet-stream" sparkle:edSignature="Hs+teMSx4UvY8fsckrqa4g8W4/AfE7zhYsgkY+ERDxIUBkm9j5LG679kWCbGWh7Y1fuK/CBd6qztWM3VBXmHCA=="></enclosure>
         </item>
     </channel>
 </rss><!-- sparkle-signatures:
-edSignature: IFpHzKE33FN3+g9jcJ+1Nl/nhyXwp1sb0/f6N1sP9wfPesqq2AoZJWEy59t6ySa04vMMUZ0r68Zn0RWt4HczAA==
+edSignature: 5uRl9b6OVWK0VLXntiQ25Hyr6o5voZQujOWJRZM4V8cdSm0pjXhMfc9kd0iqg8Oe463BS3Ed7HnvungzgPEPDg==
 length: 1219
 -->
