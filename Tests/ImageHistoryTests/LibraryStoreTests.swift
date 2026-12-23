@@ -362,12 +362,12 @@ import XCTest
         while result == nil && Date() < deadline { RunLoop.current.run(until: Date().addingTimeInterval(0.01)) }
         XCTAssertEqual(result?.first?.id, first.first?.id)
     }
-    func testRecapturedLinkMovesLeftAndRenewsTemporaryCaptureWithoutResettingOriginalDate() throws {
+    func testRecapturedLinkMovesToFrontAndRenewsTemporaryCapture() throws {
         let f = try SyntheticFixture(); defer { f.cleanup() }; let library = try store(f)
         let first = try library.captureLink(URL(string: "https://example.com/first")!)
         f.date.addTimeInterval(1); let second = try library.captureLink(URL(string: "https://example.com/second")!)
         f.date.addTimeInterval(31 * 86400); let recaptured = try library.captureLink(first.linkURL!)
-        XCTAssertEqual(recaptured.id, first.id); XCTAssertEqual(recaptured.createdAt, first.createdAt)
+        XCTAssertEqual(recaptured.id, first.id); XCTAssertEqual(recaptured.createdAt, f.date)
         XCTAssertEqual(try library.shelfItems(.link).first?.id, first.id)
         try library.prune(); XCTAssertNil(try library.item(first.id)?.deletedAt); XCTAssertTrue(try library.item(second.id)?.deletedAt != nil)
         f.date.addTimeInterval(31 * 86400); try library.prune(); XCTAssertTrue(try library.item(first.id)?.deletedAt != nil)

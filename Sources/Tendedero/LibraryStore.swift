@@ -661,7 +661,7 @@ extension String {
                 }
             }
             if var item = existing {
-                item.onShelf = true; item.updatedAt = date; item.lastCopiedAt = orderedDate; item.lastCapturedAt = date; item.captureRevision = UUID()
+                item.onShelf = true; item.createdAt = orderedDate; item.updatedAt = date; item.lastCopiedAt = orderedDate; item.lastCapturedAt = date; item.captureRevision = UUID()
                 // Copying a link again asks for its preview again, so a failed attempt does not hold the retry back for an hour.
                 if item.metadataState == "failed" { item.metadataAttemptedAt = nil }
                 try put(item)
