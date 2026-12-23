@@ -1,11 +1,7 @@
 name: Windows application
 on:
+  # Heybe does not change the Windows edition, so this runs by hand only.
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['windows/**', 'Sources/**', 'Tests/**', 'contracts/**', 'scripts/check-cross-platform-parity.py', 'scripts/test-cross-platform-parity.py', '.github/workflows/macos.yml', '.github/workflows/windows.yml']
-  pull_request:
-    paths: ['windows/**', 'Sources/**', 'Tests/**', 'contracts/**', 'scripts/check-cross-platform-parity.py', 'scripts/test-cross-platform-parity.py', '.github/workflows/macos.yml', '.github/workflows/windows.yml']
 permissions:
   contents: read
 jobs:

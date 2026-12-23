@@ -8,7 +8,7 @@ Mac it replaces the hanging shelves with one centered list panel. Design:
 
 The fork is Mac-first. `windows/` is the original Windows edition and stays
 unchanged until it gets its own design. A Mac feature does not need a Windows
-counterpart.
+counterpart. The Windows workflow on GitHub runs only when started by hand.
 
 `contracts/shelf-behavior.json` describes the original shelves. Its Mac half is
 retired: only the Windows suite still executes it. Do not edit it to match the
