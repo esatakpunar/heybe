@@ -191,6 +191,7 @@ import Combine
         guard let last = rows.lastIndex(where: { removed.contains($0.id) }) else { return }
         let next = rows[(last + 1)...].first?.id ?? rows[..<last].last { !removed.contains($0.id) }?.id
         guard perform({ try store.removeFromShelf(ids) }) else { return }
+        rows.removeAll { removed.contains($0.id) }
         selectOnly(next)
     }
     func undoRemoval() {
