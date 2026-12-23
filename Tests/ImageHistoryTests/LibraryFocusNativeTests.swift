@@ -182,6 +182,34 @@ import XCTest
         }
     }
 
+    /// Every Library window restores the last saved frame, so a test that narrowed
+    /// one decides how the next opens. Below about 1000 points AppKit collapses the
+    /// search field to an icon, and expanding it drops the focus for a moment.
+    private func present(_ controller: LibraryWindowController, width: CGFloat) throws {
+        let window = try XCTUnwrap(controller.window)
+        window.setFrame(NSRect(x: 40, y: 40, width: width, height: 700), display: false)
+        controller.present()
+        XCTAssertEqual(window.frame.width, width)
+    }
+    func testSearchKeepsTheKeyboardAfterExpandingInANarrowWindow() throws {
+        _ = NSApplication.shared
+        let fixture = try SyntheticFixture(); defer { fixture.cleanup() }
+        let store = try library(fixture, count: 1)
+        let controller = LibraryWindowController(store: store,
+            line: Line(defaults: fixture.defaults, inbox: fixture.inbox, library: store))
+        let model = controller.model
+        let window = try XCTUnwrap(controller.window), search = controller.toolbarController.searchField
+        defer {
+            window.endEditing(for: nil); window.makeFirstResponder(nil)
+            controller.close(); window.contentViewController = nil
+        }
+        try present(controller, width: window.minSize.width)
+        wait { !model.loading && window.firstResponder is NSCollectionView && search.frame.width < 100 }
+        XCTAssertTrue(window.performKeyEquivalent(with: key(45, "n", [.command])))
+        XCTAssertTrue(window.performKeyEquivalent(with: key(3, "f", [.command])))
+        wait { !model.loading && model.ids.count == 2 && search.frame.width > 150 && isEditing(search, in: window) }
+    }
+
     func testExplicitSearchOrSidebarEntrySupersedesPendingResultFocus() throws {
         _ = NSApplication.shared
         for destination in ["command-search", "pane-search", "pane-sidebar"] {
@@ -198,11 +226,11 @@ import XCTest
             // Exercise toolbar search through normal window presentation;
             // a hidden window has a different field-editor lifecycle.
             // The later query completion must preserve the new editor focus.
-            controller.present()
+            try present(controller, width: 1260)
             wait {
                 window.contentView?.layoutSubtreeIfNeeded()
                 return window.isVisible && !model.loading &&
-                    !model.contentFocusPending && model.ids.count == 1 && window.firstResponder is NSCollectionView
+                    !model.contentFocusPending && model.ids.count == 1 && window.firstResponder is NSCollectionView && search.frame.width > 150
             }
             model.onSearchFocus?(); XCTAssertTrue(isEditing(search, in: window))
             model.search = "Keyboard fixture"
@@ -234,10 +262,10 @@ import XCTest
                 window.endEditing(for: nil); window.makeFirstResponder(nil)
                 controller.close(); window.contentViewController = nil
             }
-            controller.present()
+            try present(controller, width: 1260)
             wait {
                 window.contentView?.layoutSubtreeIfNeeded()
-                return window.isVisible && !model.loading && model.ids.count == 1 && window.firstResponder is NSCollectionView
+                return window.isVisible && !model.loading && model.ids.count == 1 && window.firstResponder is NSCollectionView && search.frame.width > 150
             }
             let original = try XCTUnwrap(model.focusedID)
             XCTAssertTrue(window.performKeyEquivalent(with: key(45, "n", [.command])))
