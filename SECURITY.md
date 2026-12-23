@@ -9,8 +9,8 @@ We evaluate reports against the latest published build.
 ### Trust boundaries
 
 - The source code is public. Heybe's releases from 0.2.0 on are signed with the project's own self-signed certificate, not an Apple Developer ID, and are not notarized. The update feed and each update carry a separate signature; the app pins that key and the feed address and rejects anything else. A source commit alone is not an application update.
-- Self-built **Heybe** is a separate application with a different bundle identifier and storage folder. Its updater is disabled. It cannot impersonate an official signed release or reuse the official application's frozen credential helper.
-- Neither source builds nor official public updates need a GitHub token. Release-signing keys, signing profiles, Keychain material, user data and rollback backups must never be committed or included in an issue or pull request.
+- A copy of Heybe you build yourself is ad-hoc signed and its updater is disabled.
+- Neither source builds nor updates need a GitHub token. Release-signing keys, signing profiles, Keychain material, user data and rollback backups must never be committed or included in an issue or pull request.
 - Clipboard history can contain confidential material. File permissions are a local access restriction, not encryption, a password vault or protection from processes running as the same user.
 - Optional link enrichment makes network requests. macOS metadata uses HTTPS, validates every DNS answer, and connects to a validated numeric public address while verifying TLS against the original hostname and system trust. Every redirect and thumbnail goes through the same checks; reserved/private addresses, credentials and known secret query parameters are rejected. HTML is parsed as bounded text without executing scripts or loading a web view. The community Dev builder defaults this feature to off; enable it explicitly only if you want these requests.
 - Opening a link, exporting a file, and pasting into another application cross application boundaries. The receiving application determines which formats it accepts.
@@ -24,7 +24,7 @@ Güvenlik sorunlarını, varsa public reponun **Security → Report a vulnerabil
 Raporlar en son yayımlanan sürüme göre değerlendirilir.
 
 - Resmî macOS paketleri ve güncelleme akışı imzalıdır. Kaynak kod commit'i tek başına uygulama güncellemesi değildir.
-- Kendiniz derlediğiniz **Heybe**, farklı uygulama kimliği ve veri klasörü kullanır. Güncelleyicisi kapalıdır; resmî imzanın veya kimlik bilgisi yardımcısının yerini alamaz.
+- Kendiniz derlediğiniz Heybe ad-hoc imzalıdır ve güncelleyicisi kapalıdır.
 - Public güncellemeler ve kaynak koddan derleme GitHub tokenı istemez. İmza anahtarlarını, Keychain verilerini, kişisel geçmişi ve yedekleri Git'e veya hata raporlarına eklemeyin.
 - Pano geçmişi hassas bilgi içerebilir. Yerel dosya izinleri şifreleme değildir; aynı kullanıcıyla çalışan diğer süreçlere karşı bir parola kasası sağlamaz.
 - İsteğe bağlı link önizlemesi ağ isteği yapar. macOS, HTTPS kullanır; DNS cevaplarını denetler ve TLS'i özgün alan adı ile sistem güven zincirine göre doğrulayarak denetlenmiş sayısal public IP'ye bağlanır. Yönlendirmeler ve thumbnail'ler de aynı kontrollerden geçer; özel/rezerve adresler, kimlik bilgileri ve bilinen hassas sorgu alanları reddedilir. HTML sınırlı metin olarak işlenir; JavaScript veya web görünümü çalıştırılmaz. Community Dev derlemesinde özellik varsayılan olarak kapalıdır; bu istekleri istiyorsanız kendiniz açın.

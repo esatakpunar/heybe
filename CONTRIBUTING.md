@@ -35,7 +35,7 @@ Running `swift run` directly is not the packaged development workflow: it lacks 
 - Use synthetic clipboard text, generated images and temporary directories in tests. Do not commit real clipboard contents, screenshots of accounts, library databases, API keys, private URLs, crash logs with personal paths, or signing material.
 - Add a focused regression test for a meaningful behavior fix. Run the affected tests and the broader relevant checks; distinguish source tests from a real native UI journey.
 - Keep the English string keys and translations consistent. Document new shortcuts and test interaction with text editing and modifier keys.
-- Preserve dependency versions, attribution and complete license notices. Do not replace the official release trust key, frozen helper, certificate, bundle identifier or update configuration in order to distribute a community build.
+- Preserve dependency versions, attribution and complete license notices. Do not replace the official release trust key, certificate, bundle identifier or update configuration in order to distribute a community build.
 - Do not open a pull request with secrets in its history. Remove sensitive material before publishing and follow [SECURITY.md](SECURITY.md) if it was exposed.
 
 ### How pull requests are reviewed

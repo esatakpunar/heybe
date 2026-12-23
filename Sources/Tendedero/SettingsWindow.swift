@@ -137,7 +137,7 @@ final class SettingsWindowController: NSWindowController {
         model.refresh()
         NSApp.activate(ignoringOtherApps: true)
         showWindow(nil); window?.makeKeyAndOrderFront(nil)
-        if model.section == .updates { model.updates.refreshWhenUpdatesAreShown() }
+        if model.section == .updates { model.updates.refresh() }
     }
 }
 
@@ -398,33 +398,35 @@ private struct SettingsView: View {
 @MainActor
 private struct AppUpdatesView: View {
     @ObservedObject var updates: AppUpdateController
-    @State private var token = ""
     var body: some View {
-        if updates.usesPublicUpdates {
-            Section {
-                HStack(spacing: 16) {
-                    Image(nsImage: AppIdentity.icon(filled: true, side: 44)).foregroundStyle(.tint)
-                    VStack(alignment: .leading, spacing: 5) {
-                        Text(AppIdentity.name).font(.title3.bold())
-                        Text("\(AppIdentity.version) · \(AppIdentity.build)").font(.caption).foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                    if updates.availableVersion != nil {
-                        Label(L("Update available"), systemImage: "arrow.down.circle.fill")
-                            .font(.caption.weight(.medium)).foregroundStyle(.tint)
-                    }
-                }.padding(.vertical, 8)
+        if updates.isConfigured { channel } else {
+            Section(L("App updates")) {
+                Text(L("This copy was built from source and does not update itself.")).foregroundStyle(.secondary)
+                Button(L("See releases on GitHub…")) { NSWorkspace.shared.open(updates.releaseNotesURL) }
             }
+        }
+    }
+    @ViewBuilder private var channel: some View {
+        Section {
+            HStack(spacing: 16) {
+                Image(nsImage: AppIdentity.icon(filled: true, side: 44)).foregroundStyle(.tint)
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(AppIdentity.name).font(.title3.bold())
+                    Text("\(AppIdentity.version) · \(AppIdentity.build)").font(.caption).foregroundStyle(.secondary)
+                }
+                Spacer()
+                if updates.availableVersion != nil {
+                    Label(L("Update available"), systemImage: "arrow.down.circle.fill")
+                        .font(.caption.weight(.medium)).foregroundStyle(.tint)
+                }
+            }.padding(.vertical, 8)
         }
         Section(L("App updates")) {
             Toggle(L("Automatically check for updates"), isOn: Binding(
                 get: { updates.automaticChecksEnabled },
                 set: { updates.setAutomaticChecksEnabled($0) }
             ))
-            .disabled(!updates.isConfigured)
-            Text(updates.usesPublicUpdates
-                ? L("Checks at launch and every hour. You choose when to download and install.")
-                : L("Checks at launch, every 12 hours and when you open About. Installation starts only when you choose."))
+            Text(L("Checks at launch and every hour. You choose when to download and install."))
                 .font(.caption).foregroundStyle(.secondary)
             Text(L("New versions also appear in the menu bar. macOS may ask to allow notifications."))
                 .font(.caption).foregroundStyle(.secondary)
@@ -436,46 +438,21 @@ private struct AppUpdatesView: View {
             if let error = updates.error {
                 Text(error).font(.caption).foregroundStyle(.red).textSelection(.enabled)
             }
-            if updates.busy {
-                if let value = updates.progress { ProgressView(value: value) }
-                else { ProgressView().controlSize(.small) }
-            }
+            if updates.busy { ProgressView().controlSize(.small) }
             HStack {
-                if updates.usesPublicUpdates {
-                    Button(updates.availableVersion == nil ? L("Check for updates…") : L("Update…")) {
-                        if let build = updates.availableBuild { updates.installAvailableUpdate(expectedBuild: build) }
-                        else { updates.manualCheck() }
-                    }
-                        .buttonStyle(.borderedProminent)
-                    if let url = updates.releaseNotesURL { Link(L("Release notes"), destination: url) }
-                } else {
-                    Button(L("Check for updates…"), action: updates.manualCheck)
-                    if let update = updates.available {
-                        Button(L("Install and reopen"), action: updates.downloadAndInstall).buttonStyle(.borderedProminent)
-                        Link(L("Release notes"), destination: update.releaseURL)
-                    }
+                Button(updates.availableVersion == nil ? L("Check for updates…") : L("Update…")) {
+                    if let build = updates.availableBuild { updates.installAvailableUpdate(expectedBuild: build) }
+                    else { updates.manualCheck() }
                 }
-            }.disabled(!updates.isConfigured || updates.busy)
+                .buttonStyle(.borderedProminent)
+                Link(L("Release notes"), destination: updates.releaseNotesURL)
+            }.disabled(updates.busy)
             Text(L("Updates are downloaded only when you choose Install. Your history and settings stay on this Mac."))
                 .font(.caption).foregroundStyle(.secondary)
-        }.onAppear { updates.refreshWhenUpdatesAreShown() }
-        if updates.usesPublicUpdates {
-            Section {
-                Label(L("Signed updates · No account or token needed"), systemImage: "checkmark.shield")
-                    .font(.caption).foregroundStyle(.secondary)
-            }
-        } else { Section(L("GitHub access")) {
-            Text(L("For a private repository, create a fine-grained token for this repository with Contents: Read-only. The token is stored in this Mac’s Keychain."))
+        }.onAppear { updates.refresh() }
+        Section {
+            Label(L("Signed updates · No account or token needed"), systemImage: "checkmark.shield")
                 .font(.caption).foregroundStyle(.secondary)
-            Button(L("Authorize saved token…"), action: updates.authorizeSavedToken)
-            Text(L("macOS may ask once for access to a previously saved token. App updates keep this authorization."))
-                .font(.caption).foregroundStyle(.secondary)
-            SecureField(L("GitHub access token"), text: $token).textFieldStyle(.roundedBorder)
-            HStack {
-                Button(L("Save token")) { updates.saveToken(token); token = "" }.disabled(token.isEmpty)
-                Button(L("Disconnect GitHub"), action: updates.disconnect)
-                if updates.hasSavedToken { Label(L("Token saved"), systemImage: "checkmark.shield") .font(.caption).foregroundStyle(.secondary) }
-            }
-        }.disabled(!updates.isConfigured || updates.busy) }
+        }
     }
 }

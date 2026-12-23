@@ -86,7 +86,43 @@ final class PublicUpdateChannelTests: HistoryTestCase {
         XCTAssertEqual(defaults.persistentDomain(forName: suite)! as NSDictionary, before)
     }
 
+    func testShowingTheUpdatesPageChecksAtMostOnceAMinute() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        for (lastAttempt, refreshes) in [(nil, true), (0, false), (-59, false), (-60, true), (600, true)] as [(TimeInterval?, Bool)] {
+            XCTAssertEqual(AutomaticUpdateSchedule.shouldRefreshWhenShown(now: now, lastAttempt: lastAttempt.map(now.addingTimeInterval)), refreshes, "\(lastAttempt ?? .nan)")
+        }
+    }
+
+    /// The UI harness and copies built from source must never check or install.
+    @MainActor
+    func testControllerWithoutTheSignedChannelDoesNothing() {
+        let suite = "synthetic-unconfigured-updates-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        for controller in [AppUpdateController(enabled: false, defaults: defaults, info: info), AppUpdateController(defaults: defaults, info: [:])] {
+            let status = controller.status
+            XCTAssertFalse(controller.isConfigured)
+            controller.startAutomaticChecks(); controller.manualCheck(); controller.refresh()
+            controller.setAutomaticChecksEnabled(true); controller.installAvailableUpdate(expectedBuild: 5)
+            XCTAssertEqual(controller.status, status); XCTAssertNil(controller.error)
+            XCTAssertFalse(controller.busy); XCTAssertFalse(controller.automaticChecksEnabled)
+        }
+        XCTAssertNil(defaults.persistentDomain(forName: suite), "Nothing is saved")
+    }
+
 #if canImport(Sparkle)
+    @MainActor
+    func testASignedBuildUsesHeybesChannelAndKeepsTheSavedChoice() {
+        let suite = "synthetic-configured-updates-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let controller = AppUpdateController(defaults: defaults, info: info)
+        XCTAssertTrue(controller.isConfigured); XCTAssertTrue(controller.automaticChecksEnabled)
+        controller.setAutomaticChecksEnabled(false)
+        XCTAssertFalse(AppUpdateController(defaults: defaults, info: info).automaticChecksEnabled)
+        XCTAssertEqual(controller.releaseNotesURL, AppDelegate.updatesURL)
+    }
+
     @MainActor
     func testNativeDriverValuesReachControllerBeforeTheNextRunLoopTurn() {
         let suite = "synthetic-native-state-\(UUID().uuidString)"
@@ -94,10 +130,9 @@ final class PublicUpdateChannelTests: HistoryTestCase {
         defer { defaults.removePersistentDomain(forName: suite) }
         let previousCheck = Date(timeIntervalSince1970: 1_750_000_000)
         defaults.set(previousCheck, forKey: AutomaticUpdateSchedule.lastSuccessfulCheckKey)
-        let credentials = UpdateCredentialStore(load: { nil }, save: { _ in }, remove: {})
-        let controller = AppUpdateController(enabled: false, credentials: credentials, defaults: defaults)
+        let controller = AppUpdateController(enabled: false, defaults: defaults)
         let driver = SparkleUpdateDriver(defaults: defaults, info: info)!
-        controller.observeNativeState(driver.states)
+        controller.observe(driver.states)
         XCTAssertEqual(controller.lastSuccessfulCheck, previousCheck)
         XCTAssertTrue(controller.automaticChecksEnabled)
 
@@ -111,7 +146,7 @@ final class PublicUpdateChannelTests: HistoryTestCase {
         XCTAssertEqual(controller.error, driver.error)
         XCTAssertNotNil(controller.error)
         XCTAssertFalse(controller.busy)
-        XCTAssertNil(defaults.object(forKey: AutomaticUpdateSchedule.lastAttemptKey), "No updater or credential operation starts")
+        XCTAssertNil(defaults.object(forKey: AutomaticUpdateSchedule.lastAttemptKey), "No update check starts")
     }
 
     @MainActor
@@ -119,15 +154,14 @@ final class PublicUpdateChannelTests: HistoryTestCase {
         let suite = "synthetic-native-check-result-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }
-        let credentials = UpdateCredentialStore(load: { nil }, save: { _ in }, remove: {})
-        let controller = AppUpdateController(enabled: false, credentials: credentials, defaults: defaults)
+        let controller = AppUpdateController(enabled: false, defaults: defaults)
         let previousCheck = Date(timeIntervalSince1970: 1_750_000_000)
         let freshCheck = previousCheck.addingTimeInterval(120)
         let states = CurrentValueSubject<SparkleUpdateDriver.State, Never>(.init(
             status: "Checking for updates…", error: nil, availableVersion: nil,
             availableBuild: nil, busy: true, lastSuccessfulCheck: previousCheck,
             automaticChecksEnabled: true))
-        controller.observeNativeState(states.eraseToAnyPublisher())
+        controller.observe(states.eraseToAnyPublisher())
         XCTAssertTrue(controller.busy)
 
         states.send(.init(status: "You are up to date.", error: nil, availableVersion: nil,

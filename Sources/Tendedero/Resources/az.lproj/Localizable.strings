@@ -287,67 +287,17 @@
 
 // Manual in-app updates.
 "App updates" = "Tətbiq yeniləmələri";
-"Check for an update when you are ready." = "Hazır olduqda yeniləməni yoxlayın.";
 "Check for updates…" = "Yeniləmələri yoxla…";
 "Checking for updates…" = "Yeniləmələr yoxlanılır…";
-"Disconnect GitHub" = "GitHub bağlantısını kəs";
 "Downloading update…" = "Yeniləmə endirilir…";
-"Enter a valid GitHub access token." = "Etibarlı GitHub giriş tokeni daxil edin.";
-"For a private repository, create a fine-grained token for this repository with Contents: Read-only. The token is stored in this Mac’s Keychain." = "Şəxsi repo üçün bu repoya aid incə tənzimlənmiş token yaradın və Contents: Read-only icazəsi verin. Token bu Mac-ın Keychain-ində saxlanılır.";
-"GitHub access" = "GitHub girişi";
-"GitHub access token" = "GitHub giriş tokeni";
-"GitHub could not access the private repository. Add a token with Contents: Read-only access to this repository." = "GitHub şəxsi repoya daxil ola bilmədi. Bu repoya Contents: Read-only giriş icazəsi olan token əlavə edin.";
-"GitHub could not complete the update request. Try again later." = "GitHub yeniləmə sorğusunu tamamlaya bilmədi. Bir az sonra yenidən sınayın.";
-"GitHub token removed from this Mac." = "GitHub tokeni bu Mac-dan silindi.";
-"GitHub token saved in Keychain." = "GitHub tokeni Keychain-də saxlanıldı.";
 "Install and reopen" = "Quraşdır və yenidən aç";
-"Quit the app to finish installing the update." = "Yeniləmənin quraşdırılmasını tamamlamaq üçün tətbiqdən çıxın.";
 "Release notes" = "Buraxılış qeydləri";
-"Save token" = "Tokeni saxla";
 "Save your open edits before installing the update." = "Yeniləməni quraşdırmazdan əvvəl açıq redaktələrinizi saxlayın.";
-"The GitHub token could not be accessed in Keychain." = "GitHub tokeninə Keychain-də daxil olmaq mümkün olmadı.";
-"The update download has an unexpected size." = "Yeniləmə yükləməsinin ölçüsü gözlənilməzdir.";
-"The update was not installed." = "Yeniləmə quraşdırılmadı.";
-"Token saved" = "Token saxlanıldı";
 "Update check could not be completed." = "Yeniləmə yoxlamasını tamamlamaq mümkün olmadı.";
-"Updates are available in the installed review app." = "Quraşdırılmış nəzərdən keçirmə tətbiqində yeniləmələr mövcuddur.";
 "Updates are downloaded only when you choose Install. Your history and settings stay on this Mac." = "Yeniləmələr yalnız Quraşdır seçdiyinizdə endirilir. Tarixçəniz və ayarlarınız bu Mac-da qalır.";
 "Verifying update…" = "Yeniləmə yoxlanılır…";
 "Version %@ is ready to install." = "%@ versiyası quraşdırılmağa hazırdır.";
 "You are up to date." = "Tətbiqiniz güncəldir.";
-"The update repository is invalid." = "Yeniləmə reposu yararsızdır.";
-"The release contains an invalid download address." = "Buraxılışda yararsız yükləmə ünvanı var.";
-"The update manifest is malformed." = "Yeniləmə manifesti zədəlidir.";
-"The update manifest signature is invalid." = "Yeniləmə manifestinin imzası yararsızdır.";
-"The update manifest contains invalid release information." = "Yeniləmə manifestində yararsız buraxılış məlumatı var.";
-"The update belongs to another repository." = "Yeniləmə başqa repoya aiddir.";
-"The update is not newer than the installed application." = "Yeniləmə quraşdırılmış tətbiqdən daha yeni deyil.";
-"The update archive exceeds the download limit." = "Yeniləmə arxivi yükləmə limitini aşır.";
-"The update has no application information." = "Yeniləmədə tətbiq məlumatı yoxdur.";
-"The update belongs to another application." = "Yeniləmə başqa tətbiqə aiddir.";
-"The update executable is invalid." = "Yeniləmənin icra faylı yararsızdır.";
-"The update staging directory is not private." = "Yeniləmənin hazırlıq qovluğu şəxsi deyil.";
-"The update is missing a supported architecture." = "Yeniləmədə dəstəklənən arxitektura yoxdur.";
-"The application signature is missing." = "Tətbiqin imzası yoxdur.";
-"The application signature is invalid." = "Tətbiqin imzası yararsızdır.";
-"The signing certificate could not be read." = "İmza sertifikatı oxuna bilmədi.";
-"An ad-hoc or unrelated application cannot install updates." = "Müvəqqəti imzalı və ya əlaqəsiz tətbiq yeniləmə quraşdıra bilməz.";
-"The application identity is missing." = "Tətbiqin kimliyi yoxdur.";
-"The application identity could not be read." = "Tətbiqin kimliyi oxuna bilmədi.";
-"The application identity is empty." = "Tətbiqin kimliyi boşdur.";
-"The installed build is invalid." = "Quraşdırılmış versiyanın quruluş nömrəsi yararsızdır.";
-"The downloaded version does not match the release." = "Yüklənmiş versiya buraxılışla uyğun gəlmir.";
-"This update needs a newer version of macOS." = "Bu yeniləmə macOS-un daha yeni versiyasını tələb edir.";
-"The update changed the trusted application identity." = "Yeniləmə etibarlı tətbiq kimliyini dəyişdi.";
-"The update is not signed by the installed application's publisher." = "Yeniləmə quraşdırılmış tətbiqin nəşriyyatçısı tərəfindən imzalanmayıb.";
-"The installed architectures have different signing identities." = "Quraşdırılmış arxitekturaların imza kimlikləri fərqlidir.";
-"The update download is incomplete." = "Yeniləmənin yüklənməsi tamamlanmayıb.";
-"The update download failed its integrity check." = "Yeniləmənin yüklənməsi bütövlük yoxlamasından keçmədi.";
-"The update staging directory is already in use." = "Yeniləmənin hazırlıq qovluğu artıq istifadədədir.";
-"The update archive could not be opened." = "Yeniləmə arxivi açıla bilmədi.";
-"The installed application path is unsafe." = "Quraşdırılmış tətbiqin yolu təhlükəlidir.";
-"Move the app to a writable Applications folder before updating." = "Yeniləməzdən əvvəl tətbiqi yazıla bilən Applications qovluğuna köçür.";
-"The update installer is missing." = "Yeniləmə quraşdırıcısı yoxdur.";
 
 /* Image markup additions. */
 "Annotation color" = "İşarə rəngi";
@@ -381,12 +331,9 @@
 "Very large" = "Çox böyük";
 
 "Annotation text size" = "İşarə mətninin ölçüsü";
-"Authorize saved token…" = "Saxlanmış tokenə icazə ver…";
-"macOS may ask once for access to a previously saved token. App updates keep this authorization." = "macOS saxlanmış tokenə giriş üçün bir dəfə icazə istəyə bilər. Tətbiq yeniləmələri bu icazəni qoruyur.";
 
 /* Automatic update checks. */
 "Automatically check for updates" = "Yeniləmələri avtomatik yoxla";
-"Checks at launch, every 12 hours and when you open About. Installation starts only when you choose." = "Açılışda, hər 12 saatdan bir və Haqqında bölməsini açanda yoxlayır. Quraşdırma yalnız siz seçəndə başlayır.";
 "Update available" = "Yeniləmə mövcuddur";
 "Heybe %@ is ready to install." = "Heybe %@ quraşdırılmağa hazırdır.";
 "Install update…" = "Yeniləməni quraşdır…";
@@ -513,3 +460,4 @@
 "Pixelate" = "Pikselləşdir";
 "Edit image" = "Şəkli redaktə et";
 "Paste text from image" = "Şəkildəki mətni yapışdır";
+"This copy was built from source and does not update itself." = "Bu nüsxə mənbə koddan yığılıb və özünü yeniləmir.";

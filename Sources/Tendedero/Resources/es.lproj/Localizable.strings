@@ -287,67 +287,17 @@
 
 // Manual in-app updates.
 "App updates" = "Actualizaciones de la app";
-"Check for an update when you are ready." = "Busca actualizaciones cuando quieras.";
 "Check for updates…" = "Buscar actualizaciones…";
 "Checking for updates…" = "Buscando actualizaciones…";
-"Disconnect GitHub" = "Desconectar GitHub";
 "Downloading update…" = "Descargando actualización…";
-"Enter a valid GitHub access token." = "Introduce un token de acceso de GitHub válido.";
-"For a private repository, create a fine-grained token for this repository with Contents: Read-only. The token is stored in this Mac’s Keychain." = "Para un repositorio privado, crea un token de acceso con permisos detallados para este repositorio y el permiso Contents: Read-only. El token se guarda en el Keychain de este Mac.";
-"GitHub access" = "Acceso a GitHub";
-"GitHub access token" = "Token de acceso de GitHub";
-"GitHub could not access the private repository. Add a token with Contents: Read-only access to this repository." = "GitHub no pudo acceder al repositorio privado. Añade un token con permiso Contents: Read-only para este repositorio.";
-"GitHub could not complete the update request. Try again later." = "GitHub no pudo completar la solicitud de actualización. Inténtalo de nuevo más tarde.";
-"GitHub token removed from this Mac." = "Se eliminó el token de GitHub de este Mac.";
-"GitHub token saved in Keychain." = "Token de GitHub guardado en Keychain.";
 "Install and reopen" = "Instalar y volver a abrir";
-"Quit the app to finish installing the update." = "Cierra la app para terminar de instalar la actualización.";
 "Release notes" = "Notas de la versión";
-"Save token" = "Guardar token";
 "Save your open edits before installing the update." = "Guarda las ediciones abiertas antes de instalar la actualización.";
-"The GitHub token could not be accessed in Keychain." = "No se pudo acceder al token de GitHub en Keychain.";
-"The update download has an unexpected size." = "La descarga de la actualización tiene un tamaño inesperado.";
-"The update was not installed." = "No se instaló la actualización.";
-"Token saved" = "Token guardado";
 "Update check could not be completed." = "No se pudo completar la búsqueda de actualizaciones.";
-"Updates are available in the installed review app." = "Hay actualizaciones disponibles en la app de revisión instalada.";
 "Updates are downloaded only when you choose Install. Your history and settings stay on this Mac." = "Las actualizaciones solo se descargan cuando eliges Instalar. El historial y la configuración permanecen en este Mac.";
 "Verifying update…" = "Verificando actualización…";
 "Version %@ is ready to install." = "La versión %@ está lista para instalar.";
 "You are up to date." = "Tienes la última versión.";
-"The update repository is invalid." = "El repositorio de actualizaciones no es válido.";
-"The release contains an invalid download address." = "La versión contiene una dirección de descarga no válida.";
-"The update manifest is malformed." = "El manifiesto de la actualización tiene un formato incorrecto.";
-"The update manifest signature is invalid." = "La firma del manifiesto de la actualización no es válida.";
-"The update manifest contains invalid release information." = "El manifiesto de la actualización contiene información de versión no válida.";
-"The update belongs to another repository." = "La actualización pertenece a otro repositorio.";
-"The update is not newer than the installed application." = "La actualización no es más reciente que la aplicación instalada.";
-"The update archive exceeds the download limit." = "El archivo de la actualización supera el límite de descarga.";
-"The update has no application information." = "La actualización no incluye información de la aplicación.";
-"The update belongs to another application." = "La actualización pertenece a otra aplicación.";
-"The update executable is invalid." = "El ejecutable de la actualización no es válido.";
-"The update staging directory is not private." = "La carpeta de preparación de la actualización no es privada.";
-"The update is missing a supported architecture." = "A la actualización le falta una arquitectura compatible.";
-"The application signature is missing." = "Falta la firma de la aplicación.";
-"The application signature is invalid." = "La firma de la aplicación no es válida.";
-"The signing certificate could not be read." = "No se pudo leer el certificado de firma.";
-"An ad-hoc or unrelated application cannot install updates." = "Una aplicación con firma ad hoc o sin relación no puede instalar actualizaciones.";
-"The application identity is missing." = "Falta la identidad de la aplicación.";
-"The application identity could not be read." = "No se pudo leer la identidad de la aplicación.";
-"The application identity is empty." = "La identidad de la aplicación está vacía.";
-"The installed build is invalid." = "La compilación instalada no es válida.";
-"The downloaded version does not match the release." = "La versión descargada no coincide con la publicada.";
-"This update needs a newer version of macOS." = "Esta actualización requiere una versión más reciente de macOS.";
-"The update changed the trusted application identity." = "La actualización cambió la identidad de confianza de la aplicación.";
-"The update is not signed by the installed application's publisher." = "La actualización no está firmada por el editor de la aplicación instalada.";
-"The installed architectures have different signing identities." = "Las arquitecturas instaladas tienen identidades de firma distintas.";
-"The update download is incomplete." = "La descarga de la actualización está incompleta.";
-"The update download failed its integrity check." = "La descarga de la actualización no superó la comprobación de integridad.";
-"The update staging directory is already in use." = "La carpeta de preparación de la actualización ya está en uso.";
-"The update archive could not be opened." = "No se pudo abrir el archivo de la actualización.";
-"The installed application path is unsafe." = "La ruta de la aplicación instalada no es segura.";
-"Move the app to a writable Applications folder before updating." = "Mueve la aplicación a una carpeta Aplicaciones con permiso de escritura antes de actualizar.";
-"The update installer is missing." = "Falta el instalador de la actualización.";
 
 /* Image markup additions. */
 "Annotation color" = "Color de anotación";
@@ -381,12 +331,9 @@
 "Very large" = "Muy grande";
 
 "Annotation text size" = "Tamaño del texto de anotación";
-"Authorize saved token…" = "Autorizar token guardado…";
-"macOS may ask once for access to a previously saved token. App updates keep this authorization." = "macOS puede pedir permiso una vez para acceder a un token guardado. Las actualizaciones conservan esta autorización.";
 
 /* Automatic update checks. */
 "Automatically check for updates" = "Buscar actualizaciones automáticamente";
-"Checks at launch, every 12 hours and when you open About. Installation starts only when you choose." = "Busca actualizaciones al iniciar, cada 12 horas y al abrir Acerca de. La instalación solo comienza cuando lo eliges.";
 "Update available" = "Actualización disponible";
 "Heybe %@ is ready to install." = "Heybe %@ está listo para instalar.";
 "Install update…" = "Instalar actualización…";
@@ -513,3 +460,4 @@
 "Pixelate" = "Pixelar";
 "Edit image" = "Editar imagen";
 "Paste text from image" = "Pegar texto de la imagen";
+"This copy was built from source and does not update itself." = "Esta copia se compiló desde el código fuente y no se actualiza sola.";

@@ -75,9 +75,6 @@ def audit(root):
                         if key in seen_offsets:
                             continue
                         seen_offsets.add(key)
-                    if (rule == 'url-userinfo' and name == 'Tests/ImageHistoryTests/AppUpdateControllerTests.swift' and
-                        match.group() == b'https://user' + b':password@'):
-                        continue  # Exact synthetic credential-rejection test, never a real credential.
                     if (rule, line) not in seen:
                         seen.add((rule, line))
                         findings.append({'file': name, 'line': line, 'rule': rule})

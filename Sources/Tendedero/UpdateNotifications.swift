@@ -2,7 +2,7 @@ import Foundation
 import UserNotifications
 
 /// Notifications carry only a build number. An action must still pass through
-/// the controller's verified candidate and the existing signed installer.
+/// the update Sparkle verified.
 @MainActor
 final class UpdateNotifications: NSObject, UNUserNotificationCenterDelegate {
     nonisolated static let category = "local.clipboardline.update"
@@ -15,9 +15,13 @@ final class UpdateNotifications: NSObject, UNUserNotificationCenterDelegate {
     private var enabled = false
     var onResponse: ((Response) -> Void)?
 
+    /// SwiftPM and the isolated UI harness must never request system consent.
+    static func isAvailable(in bundleIdentifier: String?) -> Bool {
+        bundleIdentifier == PublicUpdateChannel.bundleIdentifier
+    }
+
     func start() {
-        // SwiftPM and the isolated UI harness must never request system consent.
-        guard Bundle.main.bundleIdentifier == "local.clipboardline.review" else { return }
+        guard Self.isAvailable(in: Bundle.main.bundleIdentifier) else { return }
         let center = UNUserNotificationCenter.current()
         self.center = center
         center.delegate = self
@@ -44,34 +48,24 @@ final class UpdateNotifications: NSObject, UNUserNotificationCenterDelegate {
         if !value { delivery?.cancel(); delivery = nil }
     }
 
-    func announce(_ update: AppUpdateController.AvailableUpdate, completion: @escaping (Bool) -> Void) {
-        announce(version: update.manifest.version, build: update.manifest.build, completion: completion)
-    }
-
-    func announce(version: String, build: Int, completion: @escaping (Bool) -> Void) {
-        guard enabled, let center else { completion(false); return }
+    func announce(version: String, build: Int) {
+        guard enabled, let center else { return }
         delivery?.cancel()
         let request = Self.request(version: version, build: build)
         delivery = Task { [weak self] in
-            var acknowledged = false
-            defer { completion(acknowledged) }
             let settings = await center.notificationSettings()
             guard let self, self.enabled, !Task.isCancelled else { return }
             var allowed = settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional
             if settings.authorizationStatus == .notDetermined {
                 allowed = (try? await center.requestAuthorization(options: [.alert])) ?? false
             }
-            guard self.enabled, !Task.isCancelled else { return }
-            guard allowed else { acknowledged = true; return }
-            // Denied or unavailable system notifications leave the persistent
-            // menu/About action available, without repeatedly requesting consent.
+            // Without permission the menu bar and Settings still show the update.
+            guard allowed, self.enabled, !Task.isCancelled else { return }
             do { try await center.add(request) } catch { return }
             if !self.enabled || Task.isCancelled {
                 center.removeDeliveredNotifications(withIdentifiers: [request.identifier])
                 center.removePendingNotificationRequests(withIdentifiers: [request.identifier])
-                return
             }
-            acknowledged = true
         }
     }
 

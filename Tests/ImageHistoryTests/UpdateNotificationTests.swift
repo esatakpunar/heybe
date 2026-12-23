@@ -15,6 +15,13 @@ final class UpdateNotificationTests: XCTestCase {
         XCTAssertNil(request.content.sound)
     }
 
+    @MainActor func testHeybeAnnouncesUpdatesAndTestProcessesNeverDo() {
+        XCTAssertTrue(UpdateNotifications.isAvailable(in: "io.github.esatakpunar.heybe"))
+        for other in ["local.clipboardline.review", "local.clipboardline.uitests", "com.apple.dt.xctest.tool", nil] {
+            XCTAssertFalse(UpdateNotifications.isAvailable(in: other), other ?? "no identifier")
+        }
+    }
+
     func testOnlyMatchingUpdateNotificationActionsReachTheController() {
         let category = UpdateNotifications.category, id = "clipboardline.update.40"
         XCTAssertEqual(UpdateNotifications.response(identifier: id, category: category,

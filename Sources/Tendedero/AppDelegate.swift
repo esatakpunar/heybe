@@ -543,12 +543,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             case .install(let build): self.appUpdates.installAvailableUpdate(expectedBuild: build)
             }
         }
-        appUpdates.onAutomaticUpdateAvailable = { [weak self] update, completion in
-            guard let self else { completion(false); return }
-            self.updateNotifications.announce(update, completion: completion)
-        }
-        appUpdates.onPublicUpdateAvailable = { [weak self] version, build in
-            self?.updateNotifications.announce(version: version, build: build) { _ in }
+        appUpdates.onUpdateAvailable = { [weak self] version, build in
+            self?.updateNotifications.announce(version: version, build: build)
         }
         appUpdates.$automaticChecksEnabled.sink { [weak self] enabled in
             self?.updateNotifications.setEnabled(enabled)
@@ -558,7 +554,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }.store(in: &cancellables)
         updateWakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated { self?.appUpdates.recheckAutomaticUpdatesAfterWake() }
+                MainActor.assumeIsolated { self?.appUpdates.refresh() }
             }
         appUpdates.startAutomaticChecks()
     }

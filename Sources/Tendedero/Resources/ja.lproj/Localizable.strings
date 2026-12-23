@@ -287,67 +287,17 @@
 
 // Manual in-app updates.
 "App updates" = "アプリのアップデート";
-"Check for an update when you are ready." = "準備ができたらアップデートを確認してください。";
 "Check for updates…" = "アップデートを確認…";
 "Checking for updates…" = "アップデートを確認中…";
-"Disconnect GitHub" = "GitHubの接続を解除";
 "Downloading update…" = "アップデートをダウンロード中…";
-"Enter a valid GitHub access token." = "有効なGitHubアクセストークンを入力してください。";
-"For a private repository, create a fine-grained token for this repository with Contents: Read-only. The token is stored in this Mac’s Keychain." = "非公開リポジトリの場合、このリポジトリ用にContents: Read-only権限のきめ細かなトークンを作成してください。トークンはこのMacのKeychainに保存されます。";
-"GitHub access" = "GitHubへのアクセス";
-"GitHub access token" = "GitHubアクセストークン";
-"GitHub could not access the private repository. Add a token with Contents: Read-only access to this repository." = "GitHubが非公開リポジトリにアクセスできませんでした。このリポジトリへのContents: Read-onlyアクセス権を持つトークンを追加してください。";
-"GitHub could not complete the update request. Try again later." = "GitHubがアップデート要求を完了できませんでした。時間をおいてもう一度お試しください。";
-"GitHub token removed from this Mac." = "このMacからGitHubトークンを削除しました。";
-"GitHub token saved in Keychain." = "GitHubトークンをKeychainに保存しました。";
 "Install and reopen" = "インストールして再度開く";
-"Quit the app to finish installing the update." = "アップデートのインストールを完了するには、アプリを終了してください。";
 "Release notes" = "リリースノート";
-"Save token" = "トークンを保存";
 "Save your open edits before installing the update." = "アップデートをインストールする前に、編集中の内容を保存してください。";
-"The GitHub token could not be accessed in Keychain." = "Keychain内のGitHubトークンにアクセスできませんでした。";
-"The update download has an unexpected size." = "アップデートのダウンロードサイズが想定と異なります。";
-"The update was not installed." = "アップデートはインストールされませんでした。";
-"Token saved" = "トークンを保存しました";
 "Update check could not be completed." = "アップデートを確認できませんでした。";
-"Updates are available in the installed review app." = "インストール済みのレビュー用アプリでアップデートを利用できます。";
 "Updates are downloaded only when you choose Install. Your history and settings stay on this Mac." = "「インストール」を選んだ場合のみアップデートがダウンロードされます。履歴と設定はこのMacに保持されます。";
 "Verifying update…" = "アップデートを検証中…";
 "Version %@ is ready to install." = "バージョン%@をインストールできます。";
 "You are up to date." = "最新バージョンです。";
-"The update repository is invalid." = "アップデートのリポジトリが無効です。";
-"The release contains an invalid download address." = "リリースに無効なダウンロードアドレスが含まれています。";
-"The update manifest is malformed." = "アップデートのマニフェストの形式が正しくありません。";
-"The update manifest signature is invalid." = "アップデートのマニフェストの署名が無効です。";
-"The update manifest contains invalid release information." = "アップデートのマニフェストに無効なリリース情報が含まれています。";
-"The update belongs to another repository." = "このアップデートは別のリポジトリのものです。";
-"The update is not newer than the installed application." = "このアップデートは、インストール済みのアプリより新しくありません。";
-"The update archive exceeds the download limit." = "アップデートのアーカイブがダウンロード上限を超えています。";
-"The update has no application information." = "アップデートにアプリ情報がありません。";
-"The update belongs to another application." = "このアップデートは別のアプリのものです。";
-"The update executable is invalid." = "アップデートの実行ファイルが無効です。";
-"The update staging directory is not private." = "アップデートの作業用フォルダがプライベートではありません。";
-"The update is missing a supported architecture." = "アップデートに対応するアーキテクチャが含まれていません。";
-"The application signature is missing." = "アプリの署名がありません。";
-"The application signature is invalid." = "アプリの署名が無効です。";
-"The signing certificate could not be read." = "署名用の証明書を読み取れませんでした。";
-"An ad-hoc or unrelated application cannot install updates." = "アドホック署名のアプリや無関係なアプリは、アップデートをインストールできません。";
-"The application identity is missing." = "アプリのIDがありません。";
-"The application identity could not be read." = "アプリのIDを読み取れませんでした。";
-"The application identity is empty." = "アプリのIDが空です。";
-"The installed build is invalid." = "インストール済みのビルドが無効です。";
-"The downloaded version does not match the release." = "ダウンロードしたバージョンがリリースと一致しません。";
-"This update needs a newer version of macOS." = "このアップデートには、より新しいバージョンのmacOSが必要です。";
-"The update changed the trusted application identity." = "アップデートにより、信頼されているアプリのIDが変更されました。";
-"The update is not signed by the installed application's publisher." = "アップデートが、インストール済みのアプリの発行元によって署名されていません。";
-"The installed architectures have different signing identities." = "インストール済みのアーキテクチャの署名IDが一致しません。";
-"The update download is incomplete." = "アップデートのダウンロードが完了していません。";
-"The update download failed its integrity check." = "アップデートのダウンロードが整合性チェックに失敗しました。";
-"The update staging directory is already in use." = "アップデートの作業用フォルダはすでに使用されています。";
-"The update archive could not be opened." = "アップデートのアーカイブを開けませんでした。";
-"The installed application path is unsafe." = "インストール済みのアプリの場所が安全ではありません。";
-"Move the app to a writable Applications folder before updating." = "アップデートする前に、アプリを書き込み可能な「アプリケーション」フォルダに移動してください。";
-"The update installer is missing." = "アップデートのインストーラが見つかりません。";
 
 /* Image markup additions. */
 "Annotation color" = "注釈の色";
@@ -381,12 +331,9 @@
 "Very large" = "特大";
 
 "Annotation text size" = "注釈テキストのサイズ";
-"Authorize saved token…" = "保存済みトークンを承認…";
-"macOS may ask once for access to a previously saved token. App updates keep this authorization." = "保存済みトークンへのアクセス時に、macOSが一度だけ承認を求める場合があります。アプリの更新後も承認は維持されます。";
 
 /* Automatic update checks. */
 "Automatically check for updates" = "アップデートを自動的に確認";
-"Checks at launch, every 12 hours and when you open About. Installation starts only when you choose." = "起動時、12時間ごと、「このアプリについて」を開いたときに確認します。インストールは選択したときにのみ開始します。";
 "Update available" = "アップデートがあります";
 "Heybe %@ is ready to install." = "Heybe %@をインストールできます。";
 "Install update…" = "アップデートをインストール…";
@@ -513,3 +460,4 @@
 "Pixelate" = "モザイク";
 "Edit image" = "画像を編集";
 "Paste text from image" = "画像のテキストを貼り付け";
+"This copy was built from source and does not update itself." = "このコピーはソースからビルドされたもので、自動では更新されません。";

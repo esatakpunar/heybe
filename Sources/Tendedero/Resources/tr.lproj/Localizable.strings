@@ -287,67 +287,17 @@
 
 // Manual in-app updates.
 "App updates" = "Uygulama güncellemeleri";
-"Check for an update when you are ready." = "Hazır olduğunda güncellemeleri kontrol edebilirsin.";
 "Check for updates…" = "Güncellemeleri kontrol et…";
 "Checking for updates…" = "Güncellemeler kontrol ediliyor…";
-"Disconnect GitHub" = "GitHub bağlantısını kes";
 "Downloading update…" = "Güncelleme indiriliyor…";
-"Enter a valid GitHub access token." = "Geçerli bir GitHub erişim anahtarı gir.";
-"For a private repository, create a fine-grained token for this repository with Contents: Read-only. The token is stored in this Mac’s Keychain." = "Özel repo için yalnızca bu repoya Contents: Read-only izni olan bir fine-grained erişim anahtarı oluştur. Anahtar bu Mac’in Anahtar Zinciri’nde saklanır.";
-"GitHub access" = "GitHub erişimi";
-"GitHub access token" = "GitHub erişim anahtarı";
-"GitHub could not access the private repository. Add a token with Contents: Read-only access to this repository." = "GitHub özel repoya erişemedi. Yalnızca bu repoya Contents: Read-only izni olan bir erişim anahtarı ekle.";
-"GitHub could not complete the update request. Try again later." = "GitHub güncelleme isteğini tamamlayamadı. Daha sonra tekrar dene.";
-"GitHub token removed from this Mac." = "GitHub erişim anahtarı bu Mac’ten kaldırıldı.";
-"GitHub token saved in Keychain." = "GitHub erişim anahtarı Anahtar Zinciri’ne kaydedildi.";
 "Install and reopen" = "Yükle ve yeniden aç";
-"Quit the app to finish installing the update." = "Güncellemeyi tamamlamak için uygulamadan çık.";
 "Release notes" = "Sürüm notları";
-"Save token" = "Anahtarı kaydet";
 "Save your open edits before installing the update." = "Güncellemeyi yüklemeden önce açık düzenlemelerini kaydet.";
-"The GitHub token could not be accessed in Keychain." = "Anahtar Zinciri’ndeki GitHub erişim anahtarına ulaşılamadı.";
-"The update download has an unexpected size." = "İndirilen güncellemenin boyutu beklenenle eşleşmiyor.";
-"The update was not installed." = "Güncelleme yüklenmedi.";
-"Token saved" = "Anahtar kaydedildi";
 "Update check could not be completed." = "Güncelleme kontrolü tamamlanamadı.";
-"Updates are available in the installed review app." = "Güncellemeler kurulu Review uygulamasından kullanılabilir.";
 "Updates are downloaded only when you choose Install. Your history and settings stay on this Mac." = "Güncellemeler yalnızca Yükle dediğinde indirilir. Geçmişin ve ayarların bu Mac’te korunur.";
 "Verifying update…" = "Güncelleme doğrulanıyor…";
 "Version %@ is ready to install." = "%@ sürümü yüklemeye hazır.";
 "You are up to date." = "Güncel sürümü kullanıyorsun.";
-"The update repository is invalid." = "Güncelleme reposu geçersiz.";
-"The release contains an invalid download address." = "Sürüm, geçersiz bir indirme adresi içeriyor.";
-"The update manifest is malformed." = "Güncelleme manifestosu bozuk.";
-"The update manifest signature is invalid." = "Güncelleme manifestosunun imzası geçersiz.";
-"The update manifest contains invalid release information." = "Güncelleme manifestosu geçersiz sürüm bilgisi içeriyor.";
-"The update belongs to another repository." = "Güncelleme başka bir repoya ait.";
-"The update is not newer than the installed application." = "Güncelleme, kurulu uygulamadan daha yeni değil.";
-"The update archive exceeds the download limit." = "Güncelleme arşivi indirme sınırını aşıyor.";
-"The update has no application information." = "Güncellemede uygulama bilgisi yok.";
-"The update belongs to another application." = "Güncelleme başka bir uygulamaya ait.";
-"The update executable is invalid." = "Güncellemenin çalıştırılabilir dosyası geçersiz.";
-"The update staging directory is not private." = "Güncelleme hazırlık klasörü özel değil.";
-"The update is missing a supported architecture." = "Güncellemede desteklenen bir mimari eksik.";
-"The application signature is missing." = "Uygulamanın imzası eksik.";
-"The application signature is invalid." = "Uygulamanın imzası geçersiz.";
-"The signing certificate could not be read." = "İmzalama sertifikası okunamadı.";
-"An ad-hoc or unrelated application cannot install updates." = "Geçici imzalı veya ilgisiz bir uygulama güncelleme yükleyemez.";
-"The application identity is missing." = "Uygulamanın kimliği eksik.";
-"The application identity could not be read." = "Uygulamanın kimliği okunamadı.";
-"The application identity is empty." = "Uygulamanın kimliği boş.";
-"The installed build is invalid." = "Kurulu sürümün yapı numarası geçersiz.";
-"The downloaded version does not match the release." = "İndirilen sürüm, yayımlanan sürümle eşleşmiyor.";
-"This update needs a newer version of macOS." = "Bu güncelleme için macOS’un daha yeni bir sürümü gerekiyor.";
-"The update changed the trusted application identity." = "Güncelleme, güvenilen uygulama kimliğini değiştirdi.";
-"The update is not signed by the installed application's publisher." = "Güncelleme, kurulu uygulamanın yayıncısı tarafından imzalanmamış.";
-"The installed architectures have different signing identities." = "Kurulu mimarilerin imza kimlikleri birbirinden farklı.";
-"The update download is incomplete." = "Güncelleme indirmesi eksik.";
-"The update download failed its integrity check." = "Güncelleme indirmesi bütünlük denetiminden geçemedi.";
-"The update staging directory is already in use." = "Güncelleme hazırlık klasörü zaten kullanımda.";
-"The update archive could not be opened." = "Güncelleme arşivi açılamadı.";
-"The installed application path is unsafe." = "Kurulu uygulamanın konumu güvenli değil.";
-"Move the app to a writable Applications folder before updating." = "Güncellemeden önce uygulamayı yazılabilir bir Uygulamalar klasörüne taşı.";
-"The update installer is missing." = "Güncelleme yükleyicisi bulunamadı.";
 
 /* Image markup additions. */
 "Annotation color" = "İşaret rengi";
@@ -381,12 +331,9 @@
 "Very large" = "Çok büyük";
 
 "Annotation text size" = "İşaret metni boyutu";
-"Authorize saved token…" = "Kayıtlı tokenı yetkilendir…";
-"macOS may ask once for access to a previously saved token. App updates keep this authorization." = "macOS, önceden kaydedilmiş tokena erişmek için bir kez onay isteyebilir. Uygulama güncellemeleri bu yetkiyi korur.";
 
 /* Automatic update checks. */
 "Automatically check for updates" = "Güncellemeleri otomatik kontrol et";
-"Checks at launch, every 12 hours and when you open About. Installation starts only when you choose." = "Açılışta, 12 saatte bir ve Hakkında ekranını açtığında kontrol eder. Yükleme yalnızca sen seçtiğinde başlar.";
 "Update available" = "Güncelleme var";
 "Heybe %@ is ready to install." = "Heybe %@ yüklemeye hazır.";
 "Install update…" = "Güncellemeyi yükle…";
@@ -513,3 +460,4 @@
 "Pixelate" = "Pikselleştir";
 "Edit image" = "Görseli düzenle";
 "Paste text from image" = "Görseldeki metni yapıştır";
+"This copy was built from source and does not update itself." = "Bu kopya kaynak koddan derlendi ve kendini güncellemez.";

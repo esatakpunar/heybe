@@ -1,7 +1,7 @@
 import Foundation
 
 /// Heybe's own anonymous channel. It is selected by the signed application, never
-/// by a remote feed, preferences or a saved private GitHub connection.
+/// by a remote feed or preferences.
 struct PublicUpdateChannel: Equatable {
     static let bundleIdentifier = "io.github.esatakpunar.heybe"
     static let repository = "esatakpunar/heybe"
