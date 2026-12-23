@@ -550,3 +550,8 @@
 "Empty Trash…" = "清倒废纸篓…";
 "They cannot be restored. Copies the app made go to the Mac’s Trash; original files elsewhere stay where they are." = "这些项目将无法恢复。App 创建的副本会移到 Mac 的废纸篓；其他位置的原始文件保持不变。";
 "Trash is empty" = "废纸篓为空";
+"Clipboard history" = "剪贴板历史";
+"Search clipboard history…" = "搜索剪贴板历史…";
+"Nothing copied yet" = "尚未复制任何内容";
+"Collect text" = "收集文本";
+"Collect images" = "收集图片";

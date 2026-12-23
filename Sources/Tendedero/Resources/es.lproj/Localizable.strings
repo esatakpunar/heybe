@@ -550,3 +550,8 @@
 "Empty Trash…" = "Vaciar la papelera…";
 "They cannot be restored. Copies the app made go to the Mac’s Trash; original files elsewhere stay where they are." = "No se podrán recuperar. Las copias que hizo la app van a la Papelera del Mac; los archivos originales de otras ubicaciones se quedan donde están.";
 "Trash is empty" = "La papelera está vacía";
+"Clipboard history" = "Historial del portapapeles";
+"Search clipboard history…" = "Buscar en el historial…";
+"Nothing copied yet" = "Aún no has copiado nada";
+"Collect text" = "Guardar textos";
+"Collect images" = "Guardar imágenes";

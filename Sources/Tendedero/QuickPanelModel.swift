@@ -16,6 +16,8 @@ import Combine
     @Published private(set) var isLoading = false
     @Published var notice: String?
     var onVisibleLinks: (([UUID]) -> Void)?
+    /// Reported by the view while scrolling; ⌘1–⌘9 count from here.
+    var firstVisibleID: UUID?
 
     let store: LibraryStore
     let pasteboard: NSPasteboard

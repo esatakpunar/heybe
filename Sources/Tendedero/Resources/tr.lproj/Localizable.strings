@@ -550,3 +550,8 @@
 "Empty Trash…" = "Çöp Kutusu’nu boşalt…";
 "They cannot be restored. Copies the app made go to the Mac’s Trash; original files elsewhere stay where they are." = "Geri getirilemezler. Uygulamanın yaptığı kopyalar Mac’in Çöp Sepeti’ne gider; başka yerlerdeki orijinal dosyalar yerinde kalır.";
 "Trash is empty" = "Çöp Kutusu boş";
+"Clipboard history" = "Pano geçmişi";
+"Search clipboard history…" = "Pano geçmişinde ara…";
+"Nothing copied yet" = "Henüz kopyalanan bir şey yok";
+"Collect text" = "Metinleri topla";
+"Collect images" = "Görselleri topla";

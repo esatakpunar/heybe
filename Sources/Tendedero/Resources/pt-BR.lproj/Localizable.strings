@@ -550,3 +550,8 @@
 "Empty Trash…" = "Esvaziar Lixeira…";
 "They cannot be restored. Copies the app made go to the Mac’s Trash; original files elsewhere stay where they are." = "Eles não poderão ser restaurados. As cópias feitas pelo app vão para o Lixo do Mac; os arquivos originais em outros locais continuam onde estão.";
 "Trash is empty" = "A Lixeira está vazia";
+"Clipboard history" = "Histórico da área de transferência";
+"Search clipboard history…" = "Buscar no histórico…";
+"Nothing copied yet" = "Nada copiado ainda";
+"Collect text" = "Coletar textos";
+"Collect images" = "Coletar imagens";

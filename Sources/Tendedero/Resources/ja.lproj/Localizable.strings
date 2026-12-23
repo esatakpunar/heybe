@@ -550,3 +550,8 @@
 "Empty Trash…" = "ゴミ箱を空にする…";
 "They cannot be restored. Copies the app made go to the Mac’s Trash; original files elsewhere stay where they are." = "元に戻すことはできません。アプリが作成したコピーはMacのゴミ箱に移動し、ほかの場所にある元のファイルはそのまま残ります。";
 "Trash is empty" = "ゴミ箱は空です";
+"Clipboard history" = "クリップボード履歴";
+"Search clipboard history…" = "クリップボード履歴を検索…";
+"Nothing copied yet" = "まだ何もコピーしていません";
+"Collect text" = "テキストを保存する";
+"Collect images" = "画像を保存する";

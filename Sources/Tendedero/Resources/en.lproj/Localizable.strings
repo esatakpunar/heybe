@@ -550,3 +550,8 @@
 "Empty Trash…" = "Empty Trash…";
 "They cannot be restored. Copies the app made go to the Mac’s Trash; original files elsewhere stay where they are." = "They cannot be restored. Copies the app made go to the Mac’s Trash; original files elsewhere stay where they are.";
 "Trash is empty" = "Trash is empty";
+"Clipboard history" = "Clipboard history";
+"Search clipboard history…" = "Search clipboard history…";
+"Nothing copied yet" = "Nothing copied yet";
+"Collect text" = "Collect text";
+"Collect images" = "Collect images";

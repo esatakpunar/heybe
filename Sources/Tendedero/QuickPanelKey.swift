@@ -1,0 +1,54 @@
+import AppKit
+
+enum QuickPanelCommand: Equatable {
+    case move(Int, extending: Bool), filter(Int), copyAndClose, copy, paste, copySlot(Int)
+    case preview, pin, pinnedOnly, remove, undo, library, settings, actions, openLink, cancel
+}
+
+struct QuickPanelKeyState {
+    var queryIsEmpty: Bool
+    var hasTextSelection: Bool
+    /// An input method owns every key while it composes text.
+    var isComposing: Bool
+}
+
+/// The panel's fixed keys. Anything that returns nil belongs to the search field.
+enum QuickPanelKey {
+    private static let digits: [UInt16] = [18, 19, 20, 21, 23, 22, 26, 28, 25]
+
+    static func command(for event: NSEvent, state: QuickPanelKeyState) -> QuickPanelCommand? {
+        guard event.type == .keyDown, !state.isComposing else { return nil }
+        let flags = event.modifierFlags.intersection([.command, .option, .control, .shift])
+        switch (event.keyCode, flags) {
+        case (126, []): return .move(-1, extending: false)
+        case (125, []): return .move(1, extending: false)
+        case (126, .shift): return .move(-1, extending: true)
+        case (125, .shift): return .move(1, extending: true)
+        case (48, []): return .filter(1)
+        case (48, .shift): return .filter(-1)
+        case (36, []), (76, []): return .copyAndClose
+        case (36, .command), (76, .command): return .paste
+        case (51, .command): return .remove
+        case (53, []): return .cancel
+        case (49, []): return state.queryIsEmpty ? .preview : nil
+        default: break
+        }
+        // Letters and punctuation follow the typed character: the comma key,
+        // for one, sits elsewhere on a Turkish keyboard.
+        let character = event.charactersIgnoringModifiers?.lowercased()
+        if flags == [.command, .shift] { return character == "f" ? .pinnedOnly : nil }
+        guard flags == .command else { return nil }
+        if let slot = digits.firstIndex(of: event.keyCode) { return .copySlot(slot) }
+        switch character {
+        case "c": return state.hasTextSelection ? nil : .copy
+        case "z": return state.queryIsEmpty ? .undo : nil
+        case "y": return .preview
+        case "p": return .pin
+        case "l": return .library
+        case ",": return .settings
+        case "k": return .actions
+        case "o": return .openLink
+        default: return nil
+        }
+    }
+}

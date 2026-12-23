@@ -550,3 +550,8 @@
 "Empty Trash…" = "휴지통 비우기…";
 "They cannot be restored. Copies the app made go to the Mac’s Trash; original files elsewhere stay where they are." = "복구할 수 없습니다. 앱이 만든 사본은 Mac의 휴지통으로 이동하고, 다른 위치의 원본 파일은 그대로 유지됩니다.";
 "Trash is empty" = "휴지통이 비어 있습니다";
+"Clipboard history" = "클립보드 기록";
+"Search clipboard history…" = "클립보드 기록 검색…";
+"Nothing copied yet" = "아직 복사한 항목이 없습니다";
+"Collect text" = "텍스트 수집";
+"Collect images" = "이미지 수집";

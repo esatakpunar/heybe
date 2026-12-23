@@ -550,3 +550,8 @@
 "Empty Trash…" = "Zibil qutusunu boşalt…";
 "They cannot be restored. Copies the app made go to the Mac’s Trash; original files elsewhere stay where they are." = "Onları bərpa etmək olmaz. Tətbiqin yaratdığı nüsxələr Mac-in Zibil qutusuna gedir; başqa yerlərdəki orijinal fayllar yerində qalır.";
 "Trash is empty" = "Zibil qutusu boşdur";
+"Clipboard history" = "Mübadilə buferi tarixçəsi";
+"Search clipboard history…" = "Bufer tarixçəsində axtar…";
+"Nothing copied yet" = "Hələ heç nə kopyalanmayıb";
+"Collect text" = "Mətnləri topla";
+"Collect images" = "Şəkilləri topla";
