@@ -69,7 +69,7 @@
 "Last 30 days" = "Son 30 gün";
 "Last 7 days" = "Son 7 gün";
 "Last copied" = "Son kopyalanan";
-"Let ClipBoardLine handle your screenshots?" = "Ekran görüntülerini ClipBoardLine yönetsin mi?";
+"Let Heybe handle your screenshots?" = "Ekran görüntülerini Heybe yönetsin mi?";
 "Library" = "Kütüphane";
 "Library could not be opened. Existing history is kept; capture is paused." = "Kütüphane açılamadı. Mevcut geçmiş korundu; yakalama duraklatıldı.";
 "Library could not be saved or opened" = "Kütüphane kaydedilemedi veya açılamadı";
@@ -84,7 +84,7 @@
 "Loading…" = "Yükleniyor…";
 "Medium" = "Orta";
 "Move %d items to recoverable Trash?" = "%d içerik geri alınabilir Çöp’e taşınsın mı?";
-"Move ClipBoardLine to the Applications folder and try again." = "ClipBoardLine'ı Uygulamalar klasörüne taşıyın ve tekrar deneyin.";
+"Move Heybe to the Applications folder and try again." = "Heybe'yi Uygulamalar klasörüne taşıyın ve tekrar deneyin.";
 "Move to Trash" = "Çöp Kutusu'na taşı";
 "Move to Trash…" = "Çöp Kutusu’na taşı…";
 "Move to folder" = "Klasöre taşı";
@@ -135,7 +135,7 @@
 "Save to library" = "Kütüphaneye kaydet";
 "Screenshots" = "Ekran görüntüleri";
 "Screenshots go straight to the history and skip the Desktop. Your macOS screenshot settings are restored when the app quits." = "Ekran görüntüleri doğrudan geçmişe eklenir, masaüstüne birikmez. Uygulama kapandığında macOS ekran görüntüsü ayarlarınız geri yüklenir.";
-"Screenshots will go straight to the history, without the floating thumbnail, and will not pile up on your Desktop. Drag one to a folder to keep a copy there. You can turn this off in Settings, and your settings come back when ClipBoardLine quits." = "Ekran görüntüleri, yüzen küçük resim olmadan doğrudan geçmişe eklenir ve masaüstünüzde birikmez. Bir kopyasını saklamak için klasöre sürükleyin. Ayarlar’dan kapatabilirsiniz; ClipBoardLine kapandığında önceki ekran görüntüsü ayarlarınız geri yüklenir.";
+"Screenshots will go straight to the history, without the floating thumbnail, and will not pile up on your Desktop. Drag one to a folder to keep a copy there. You can turn this off in Settings, and your settings come back when Heybe quits." = "Ekran görüntüleri, yüzen küçük resim olmadan doğrudan geçmişe eklenir ve masaüstünüzde birikmez. Bir kopyasını saklamak için klasöre sürükleyin. Ayarlar’dan kapatabilirsiniz; Heybe kapandığında önceki ekran görüntüsü ayarlarınız geri yüklenir.";
 "Search this view" = "Bu görünümde ara";
 "Select an item to view its details" = "Ayrıntıları görmek için bir içerik seçin";
 "Selected files could not be read; nothing was copied" = "Seçili dosyalar okunamadı; hiçbir şey kopyalanmadı";
@@ -388,7 +388,7 @@
 "Automatically check for updates" = "Güncellemeleri otomatik kontrol et";
 "Checks at launch, every 12 hours and when you open About. Installation starts only when you choose." = "Açılışta, 12 saatte bir ve Hakkında ekranını açtığında kontrol eder. Yükleme yalnızca sen seçtiğinde başlar.";
 "Update available" = "Güncelleme var";
-"ClipboardLine %@ is ready to install." = "ClipboardLine %@ yüklemeye hazır.";
+"Heybe %@ is ready to install." = "Heybe %@ yüklemeye hazır.";
 "Install update…" = "Güncellemeyi yükle…";
 "New versions also appear in the menu bar. macOS may ask to allow notifications." = "Yeni sürümler menü çubuğunda da görünür. macOS bildirim izni isteyebilir.";
 

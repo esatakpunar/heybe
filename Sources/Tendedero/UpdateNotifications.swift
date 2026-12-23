@@ -78,7 +78,7 @@ final class UpdateNotifications: NSObject, UNUserNotificationCenterDelegate {
     static func request(version: String, build: Int) -> UNNotificationRequest {
         let content = UNMutableNotificationContent()
         content.title = L("Update available")
-        content.body = String(format: L("ClipboardLine %@ is ready to install."), version)
+        content.body = String(format: L("Heybe %@ is ready to install."), version)
         content.categoryIdentifier = category
         content.userInfo = ["build": build]
         return UNNotificationRequest(identifier: identifierPrefix + String(build), content: content, trigger: nil)

@@ -6,9 +6,9 @@ cd "$ROOT"
 CONFIG="${1:-release}"
 case "$CONFIG" in debug|release) ;; *) echo "Usage: bash scripts/build-community.sh [debug|release]" >&2; exit 2 ;; esac
 case "${CLIPBOARDLINE_BUNDLE_MODELS:-0}" in 0|1) ;; *) echo "CLIPBOARDLINE_BUNDLE_MODELS must be 0 or 1" >&2; exit 2 ;; esac
-test -f Sources/Tendedero/main.swift || { echo "Run from a complete ClipBoardLine source checkout" >&2; exit 1; }
+test -f Sources/Tendedero/main.swift || { echo "Run from a complete Heybe source checkout" >&2; exit 1; }
 OUT="$ROOT/.build/community"
-APP="$ROOT/build/ClipBoardLine Dev.app"
+APP="$ROOT/build/Heybe.app"
 FRAMEWORK="$ROOT/.build/artifacts/sparkle/Sparkle/Sparkle.xcframework/macos-arm64_x86_64/Sparkle.framework"
 mkdir -p "$OUT/Sources" "$OUT/ModuleCache" "$ROOT/build"
 if [ -L "$APP" ] || [ -L "$OUT/Sources" ]; then
@@ -31,15 +31,14 @@ for source in sorted((root / 'Sources/Tendedero').glob('*.swift')):
         previous = '"Tendedero/Screenshots"'
         if text.count(previous) != 1:
             raise SystemExit('Review the development-only storage namespace before building')
-        text = text.replace(previous, '"ClipBoardLine Dev/Screenshots"')
+        text = text.replace(previous, '"Heybe/Screenshots"')
     if source.name == 'LinkMetadataService.swift':
         previous = 'UserDefaults.standard.object(forKey: "linkMetadataEnabled") as? Bool ?? true'
         if text.count(previous) != 1:
             raise SystemExit('Review the development-only link-preview default before building')
         text = text.replace(previous, 'UserDefaults.standard.object(forKey: "linkMetadataEnabled") as? Bool ?? false')
-    text = text.replace('Tendedero', 'ClipBoardLine')
-    text = text.replace('"tshirt"', '"doc.on.clipboard"').replace('"tshirt.fill"', '"doc.on.clipboard.fill"')
-    text = text.replace('"local.clipboardline.recovery"', '"org.clipboardline.community.recovery"')
+    text = text.replace('Tendedero', 'Heybe')
+    text = text.replace('"local.clipboardline.recovery"', '"local.heybe.recovery"')
     (out / 'Sources' / source.name).write_text(text)
 PY
 OPT=(-O)
@@ -48,7 +47,7 @@ swiftc "${OPT[@]}" -swift-version 5 -sdk "$SDK" -target "$ARCH-apple-macosx14.0"
   -file-prefix-map "$ROOT=." -module-cache-path "$OUT/ModuleCache" \
   -F "$(dirname "$FRAMEWORK")" -framework Sparkle \
   -Xlinker -rpath -Xlinker @executable_path/../Frameworks \
-  "$OUT"/Sources/*.swift -o "$OUT/ClipBoardLine"
+  "$OUT"/Sources/*.swift -o "$OUT/Heybe"
 
 # Refuse an unrelated target. The builder never installs or launches anything.
 if [ -e "$APP" ]; then
@@ -58,14 +57,14 @@ app = pathlib.Path(sys.argv[1])
 if app.is_symlink() or not app.is_dir():
     raise SystemExit('The development output is not a normal application directory')
 info = plistlib.loads((app / 'Contents/Info.plist').read_bytes())
-if info.get('CFBundleIdentifier') != 'org.clipboardline.community':
+if info.get('CFBundleIdentifier') != 'local.heybe':
     raise SystemExit('Refusing to replace a different application')
 PY
 fi
-STAGE="$OUT/ClipBoardLine Dev.app"
+STAGE="$OUT/Heybe.app"
 rm -rf "$STAGE"
 mkdir -p "$STAGE/Contents/MacOS" "$STAGE/Contents/Resources" "$STAGE/Contents/Frameworks"
-cp "$OUT/ClipBoardLine" "$STAGE/Contents/MacOS/ClipBoardLine"
+cp "$OUT/Heybe" "$STAGE/Contents/MacOS/Heybe"
 ditto "$FRAMEWORK" "$STAGE/Contents/Frameworks/Sparkle.framework"
 cp "$ROOT/.build/artifacts/sparkle/Sparkle/LICENSE" "$STAGE/Contents/Resources/LICENSE-Sparkle.txt"
 cp "$ROOT/LICENSE" "$STAGE/Contents/Resources/LICENSE.txt"
@@ -84,26 +83,26 @@ for kind, path in [(b'ic09', out / 'icon512.png'), (b'ic10', out / 'icon.png')]:
     data = path.read_bytes()
     records.append(kind + struct.pack('>I', len(data) + 8) + data)
 body = b''.join(records)
-(app / 'Contents/Resources/ClipBoardLine.icns').write_bytes(b'icns' + struct.pack('>I', len(body) + 8) + body)
+(app / 'Contents/Resources/Heybe.icns').write_bytes(b'icns' + struct.pack('>I', len(body) + 8) + body)
 languages = []
 for folder in sorted((root / 'Sources/Tendedero/Resources').glob('*.lproj')):
     languages.append(folder.stem)
     destination = app / 'Contents/Resources' / folder.name
     destination.mkdir()
-    (destination / 'Localizable.strings').write_text((folder / 'Localizable.strings').read_text().replace('Tendedero', 'ClipBoardLine'))
+    (destination / 'Localizable.strings').write_text((folder / 'Localizable.strings').read_text().replace('Tendedero', 'Heybe'))
 info = {
-    'CFBundleName': 'ClipBoardLine Dev', 'CFBundleDisplayName': 'ClipBoardLine Dev',
-    'CFBundleIdentifier': 'org.clipboardline.community', 'CFBundleExecutable': 'ClipBoardLine',
-    'CFBundleIconFile': 'ClipBoardLine', 'CFBundlePackageType': 'APPL',
+    'CFBundleName': 'Heybe', 'CFBundleDisplayName': 'Heybe',
+    'CFBundleIdentifier': 'local.heybe', 'CFBundleExecutable': 'Heybe',
+    'CFBundleIconFile': 'Heybe', 'CFBundlePackageType': 'APPL',
     'CFBundleShortVersionString': '0.0.0', 'CFBundleVersion': '1',
     'CFBundleDevelopmentRegion': 'en', 'CFBundleLocalizations': languages,
     'LSMinimumSystemVersion': '14.0', 'LSUIElement': True, 'NSHighResolutionCapable': True,
     'SUEnableAutomaticChecks': False, 'SUAutomaticallyUpdate': False, 'SUAllowsAutomaticUpdates': False,
     'UTExportedTypeDeclarations': [{'UTTypeIdentifier': 'local.clipboardline.library-id',
         'UTTypeConformsTo': ['public.data'], 'UTTypeDescription': 'Library item identifier'}],
-    'NSDesktopFolderUsageDescription': 'ClipBoardLine Dev watches the screenshot folder you choose.',
-    'NSDocumentsFolderUsageDescription': 'ClipBoardLine Dev watches only image folders you choose.',
-    'NSDownloadsFolderUsageDescription': 'ClipBoardLine Dev watches only image folders you choose.'
+    'NSDesktopFolderUsageDescription': 'Heybe watches the screenshot folder you choose.',
+    'NSDocumentsFolderUsageDescription': 'Heybe watches only image folders you choose.',
+    'NSDownloadsFolderUsageDescription': 'Heybe watches only image folders you choose.'
 }
 # No official feed, update key, credential helper or private signing profile is
 # embedded. Both installed updater paths reject this development bundle ID.

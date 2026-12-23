@@ -90,7 +90,7 @@ struct PublicLinkConnectionPlan: Equatable, Sendable {
     var certificateHostname: String { destination.hostname }
     var request: Data {
         Data(("GET \(destination.requestTarget) HTTP/1.1\r\nHost: \(destination.hostname)\r\n" +
-              "User-Agent: ClipBoardLine LinkPreview\r\nAccept: text/html,application/xhtml+xml,application/json,image/*\r\n" +
+              "User-Agent: Heybe LinkPreview\r\nAccept: text/html,application/xhtml+xml,application/json,image/*\r\n" +
               "Accept-Encoding: identity\r\nConnection: close\r\n\r\n").utf8)
     }
     init(destination: PublicLinkDestination, address: PublicLinkAddress) throws {

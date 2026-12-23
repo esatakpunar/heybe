@@ -69,7 +69,7 @@
 "Last 30 days" = "Last 30 days";
 "Last 7 days" = "Last 7 days";
 "Last copied" = "Last copied";
-"Let ClipBoardLine handle your screenshots?" = "Let ClipBoardLine handle your screenshots?";
+"Let Heybe handle your screenshots?" = "Let Heybe handle your screenshots?";
 "Library" = "Library";
 "Library could not be opened. Existing history is kept; capture is paused." = "Library could not be opened. Existing history is kept; capture is paused.";
 "Library could not be saved or opened" = "Library could not be saved or opened";
@@ -84,7 +84,7 @@
 "Loading…" = "Loading…";
 "Medium" = "Medium";
 "Move %d items to recoverable Trash?" = "Move %d items to recoverable Trash?";
-"Move ClipBoardLine to the Applications folder and try again." = "Move ClipBoardLine to the Applications folder and try again.";
+"Move Heybe to the Applications folder and try again." = "Move Heybe to the Applications folder and try again.";
 "Move to Trash" = "Move to Trash";
 "Move to Trash…" = "Move to Trash…";
 "Move to folder" = "Move to folder";
@@ -135,7 +135,7 @@
 "Save to library" = "Save to library";
 "Screenshots" = "Screenshots";
 "Screenshots go straight to the history and skip the Desktop. Your macOS screenshot settings are restored when the app quits." = "Screenshots go straight to the history and skip the Desktop. Your macOS screenshot settings are restored when the app quits.";
-"Screenshots will go straight to the history, without the floating thumbnail, and will not pile up on your Desktop. Drag one to a folder to keep a copy there. You can turn this off in Settings, and your settings come back when ClipBoardLine quits." = "Screenshots will go straight to the history, without the floating thumbnail, and will not pile up on your Desktop. Drag one to a folder to keep a copy there. You can turn this off in Settings, and your settings come back when ClipBoardLine quits.";
+"Screenshots will go straight to the history, without the floating thumbnail, and will not pile up on your Desktop. Drag one to a folder to keep a copy there. You can turn this off in Settings, and your settings come back when Heybe quits." = "Screenshots will go straight to the history, without the floating thumbnail, and will not pile up on your Desktop. Drag one to a folder to keep a copy there. You can turn this off in Settings, and your settings come back when Heybe quits.";
 "Search this view" = "Search this view";
 "Select an item to view its details" = "Select an item to view its details";
 "Selected files could not be read; nothing was copied" = "Selected files could not be read; nothing was copied";
@@ -388,7 +388,7 @@
 "Automatically check for updates" = "Automatically check for updates";
 "Checks at launch, every 12 hours and when you open About. Installation starts only when you choose." = "Checks at launch, every 12 hours and when you open About. Installation starts only when you choose.";
 "Update available" = "Update available";
-"ClipboardLine %@ is ready to install." = "ClipboardLine %@ is ready to install.";
+"Heybe %@ is ready to install." = "Heybe %@ is ready to install.";
 "Install update…" = "Install update…";
 "New versions also appear in the menu bar. macOS may ask to allow notifications." = "New versions also appear in the menu bar. macOS may ask to allow notifications.";
 

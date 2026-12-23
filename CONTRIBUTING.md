@@ -2,7 +2,7 @@
 
 ## English
 
-This public repository is a reviewed source snapshot of the independent ClipBoardLine project. Work in a branch and submit a pull request with the concrete problem, resulting behavior and relevant validation. Keep changes scoped; preserve keyboard navigation, editable previews, retention, recoverable deletion and privacy choices when changing adjacent features.
+Heybe is an independent fork of ClipBoardLine. Work in a branch and submit a pull request with the concrete problem, resulting behavior and relevant validation. Keep changes scoped; preserve keyboard navigation, editable previews, retention, recoverable deletion and privacy choices when changing adjacent features.
 
 ### macOS development
 
@@ -18,7 +18,7 @@ swift scripts/check-strings.swift
 bash scripts/build-community.sh
 ```
 
-The last command creates `build/ClipBoardLine Dev.app` for your Mac's architecture. It does not install or launch it. The development app is ad-hoc signed, uses bundle identifier `org.clipboardline.community`, and stores history separately at `~/Library/Application Support/ClipBoardLine Dev/Screenshots/`. Link enrichment defaults to off in this build. Official in-app updates are deliberately unavailable in this separate build. Download the signed official application from the [public releases](https://github.com/orkunisitmak/clipboardline-app/releases) if you want that update channel.
+The last command creates `build/Heybe.app` for your Mac's architecture. It does not install or launch it. The development app is ad-hoc signed, uses bundle identifier `local.heybe`, and stores history separately at `~/Library/Application Support/Heybe/Screenshots/`. Link enrichment defaults to off in this build. There are no in-app updates yet.
 
 Optional semantic image search models can be bundled explicitly:
 
@@ -53,9 +53,9 @@ This project is maintained by one person, with automated help. To keep reviews f
 
 ## Türkçe
 
-Bu public repo, bağımsız ClipBoardLine projesinin incelenmiş kaynak kod kopyasıdır. Bir dalda çalışıp sorunu, yeni davranışı ve doğrulamayı anlatan PR açın. Klavye akışını, düzenlenebilir önizlemeleri, geçmiş sürelerini, geri alınabilir silmeyi ve gizlilik tercihlerini koruyun.
+Heybe, ClipBoardLine'ın bağımsız bir fork'udur. Bir dalda çalışıp sorunu, yeni davranışı ve doğrulamayı anlatan PR açın. Klavye akışını, düzenlenebilir önizlemeleri, geçmiş sürelerini, geri alınabilir silmeyi ve gizlilik tercihlerini koruyun.
 
-macOS geliştirmesi için seçilmiş bir Xcode/Swift araç zinciri ve Python 3 gerekir. Yukarıdaki testlerden sonra `bash scripts/build-community.sh`, `build/ClipBoardLine Dev.app` oluşturur; uygulamayı kurmaz veya açmaz. Dev derlemesi kendi `org.clipboardline.community` kimliğini ve ayrı veri klasörünü kullanır. Link önizlemesi ve resmî güncelleme kanalı Dev derlemesinde varsayılan olarak kapalıdır; resmî güncelleme kanalı için imzalı resmî paketi indirin.
+macOS geliştirmesi için seçilmiş bir Xcode/Swift araç zinciri ve Python 3 gerekir. Yukarıdaki testlerden sonra `bash scripts/build-community.sh`, `build/Heybe.app` oluşturur; uygulamayı kurmaz veya açmaz. Uygulama kendi `local.heybe` kimliğini ve ayrı veri klasörünü kullanır. Link önizlemesi varsayılan olarak kapalıdır; uygulama içi güncelleme henüz yoktur.
 
 Anlamsal arama modelleri isteğe bağlıdır: `CLIPBOARDLINE_BUNDLE_MODELS=1 bash scripts/build-community.sh`. Model olmadan yerel Vision OCR kullanılabilir. Çıplak `swift run` yerine, kaynakları ve ayrı veri alanı hazırlanan Dev paketini UI testi için kullanın.
 

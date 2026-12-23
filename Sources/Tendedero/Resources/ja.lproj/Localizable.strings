@@ -69,7 +69,7 @@
 "Last 30 days" = "過去30日間";
 "Last 7 days" = "過去7日間";
 "Last copied" = "最後にコピーした項目";
-"Let ClipBoardLine handle your screenshots?" = "スクリーンショットをClipBoardLineに任せますか？";
+"Let Heybe handle your screenshots?" = "スクリーンショットをHeybeに任せますか？";
 "Library" = "ライブラリ";
 "Library could not be opened. Existing history is kept; capture is paused." = "ライブラリを開けませんでした。既存の履歴は保持され、取得は一時停止しています。";
 "Library could not be saved or opened" = "ライブラリを保存または開けませんでした";
@@ -84,7 +84,7 @@
 "Loading…" = "読み込み中…";
 "Medium" = "中";
 "Move %d items to recoverable Trash?" = "%d件の項目を復元可能なゴミ箱に移動しますか？";
-"Move ClipBoardLine to the Applications folder and try again." = "ClipBoardLineを「アプリケーション」フォルダに移動してから、もう一度お試しください。";
+"Move Heybe to the Applications folder and try again." = "Heybeを「アプリケーション」フォルダに移動してから、もう一度お試しください。";
 "Move to Trash" = "ゴミ箱に入れる";
 "Move to Trash…" = "ゴミ箱に移動…";
 "Move to folder" = "フォルダに移動";
@@ -135,7 +135,7 @@
 "Save to library" = "ライブラリに保存";
 "Screenshots" = "スクリーンショット";
 "Screenshots go straight to the history and skip the Desktop. Your macOS screenshot settings are restored when the app quits." = "スクリーンショットは直接履歴に追加され、デスクトップには保存されません。アプリ終了時にmacOSのスクリーンショット設定を元に戻します。";
-"Screenshots will go straight to the history, without the floating thumbnail, and will not pile up on your Desktop. Drag one to a folder to keep a copy there. You can turn this off in Settings, and your settings come back when ClipBoardLine quits." = "スクリーンショットはフローティングサムネールなしで直接履歴に追加され、デスクトップにたまりません。フォルダにドラッグするとコピーを保存できます。設定でオフにでき、ClipBoardLineの終了時に設定は元に戻ります。";
+"Screenshots will go straight to the history, without the floating thumbnail, and will not pile up on your Desktop. Drag one to a folder to keep a copy there. You can turn this off in Settings, and your settings come back when Heybe quits." = "スクリーンショットはフローティングサムネールなしで直接履歴に追加され、デスクトップにたまりません。フォルダにドラッグするとコピーを保存できます。設定でオフにでき、Heybeの終了時に設定は元に戻ります。";
 "Search this view" = "この表示を検索";
 "Select an item to view its details" = "詳細を表示するには項目を選択してください";
 "Selected files could not be read; nothing was copied" = "選択したファイルを読み取れませんでした。何もコピーされませんでした";
@@ -388,7 +388,7 @@
 "Automatically check for updates" = "アップデートを自動的に確認";
 "Checks at launch, every 12 hours and when you open About. Installation starts only when you choose." = "起動時、12時間ごと、「このアプリについて」を開いたときに確認します。インストールは選択したときにのみ開始します。";
 "Update available" = "アップデートがあります";
-"ClipboardLine %@ is ready to install." = "ClipboardLine %@をインストールできます。";
+"Heybe %@ is ready to install." = "Heybe %@をインストールできます。";
 "Install update…" = "アップデートをインストール…";
 "New versions also appear in the menu bar. macOS may ask to allow notifications." = "新しいバージョンはメニューバーにも表示されます。macOSが通知の許可を求める場合があります。";
 

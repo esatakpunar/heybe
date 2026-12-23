@@ -69,7 +69,7 @@
 "Last 30 days" = "Últimos 30 días";
 "Last 7 days" = "Últimos 7 días";
 "Last copied" = "Copiado más recientemente";
-"Let ClipBoardLine handle your screenshots?" = "¿Quieres que ClipBoardLine se encargue de tus capturas?";
+"Let Heybe handle your screenshots?" = "¿Quieres que Heybe se encargue de tus capturas?";
 "Library" = "Biblioteca";
 "Library could not be opened. Existing history is kept; capture is paused." = "No se pudo abrir la biblioteca. Se conserva el historial existente y se pausó la captura.";
 "Library could not be saved or opened" = "No se pudo guardar ni abrir la biblioteca";
@@ -84,7 +84,7 @@
 "Loading…" = "Cargando…";
 "Medium" = "Mediano";
 "Move %d items to recoverable Trash?" = "¿Mover %d elementos a la Papelera recuperable?";
-"Move ClipBoardLine to the Applications folder and try again." = "Mueve ClipBoardLine a la carpeta Aplicaciones y vuelve a intentarlo.";
+"Move Heybe to the Applications folder and try again." = "Mueve Heybe a la carpeta Aplicaciones y vuelve a intentarlo.";
 "Move to Trash" = "Mover a la Papelera";
 "Move to Trash…" = "Enviar a la Papelera…";
 "Move to folder" = "Mover a carpeta";
@@ -135,7 +135,7 @@
 "Save to library" = "Guardar en la biblioteca";
 "Screenshots" = "Capturas de pantalla";
 "Screenshots go straight to the history and skip the Desktop. Your macOS screenshot settings are restored when the app quits." = "Las capturas de pantalla van directamente al historial y omiten el Escritorio. La configuración de capturas de pantalla de macOS se restaura al cerrar la app.";
-"Screenshots will go straight to the history, without the floating thumbnail, and will not pile up on your Desktop. Drag one to a folder to keep a copy there. You can turn this off in Settings, and your settings come back when ClipBoardLine quits." = "Las capturas de pantalla irán directamente al historial, sin miniatura flotante y sin acumularse en el Escritorio. Arrastra una a una carpeta para guardar una copia. Puedes desactivar esta función en Configuración; la configuración anterior se restaura al cerrar ClipBoardLine.";
+"Screenshots will go straight to the history, without the floating thumbnail, and will not pile up on your Desktop. Drag one to a folder to keep a copy there. You can turn this off in Settings, and your settings come back when Heybe quits." = "Las capturas de pantalla irán directamente al historial, sin miniatura flotante y sin acumularse en el Escritorio. Arrastra una a una carpeta para guardar una copia. Puedes desactivar esta función en Configuración; la configuración anterior se restaura al cerrar Heybe.";
 "Search this view" = "Buscar en esta vista";
 "Select an item to view its details" = "Selecciona un elemento para ver sus detalles";
 "Selected files could not be read; nothing was copied" = "No se pudieron leer los archivos seleccionados; no se copió nada";
@@ -388,7 +388,7 @@
 "Automatically check for updates" = "Buscar actualizaciones automáticamente";
 "Checks at launch, every 12 hours and when you open About. Installation starts only when you choose." = "Busca actualizaciones al iniciar, cada 12 horas y al abrir Acerca de. La instalación solo comienza cuando lo eliges.";
 "Update available" = "Actualización disponible";
-"ClipboardLine %@ is ready to install." = "ClipboardLine %@ está listo para instalar.";
+"Heybe %@ is ready to install." = "Heybe %@ está listo para instalar.";
 "Install update…" = "Instalar actualización…";
 "New versions also appear in the menu bar. macOS may ask to allow notifications." = "Las nuevas versiones también aparecen en la barra de menús. macOS puede pedir permiso para enviar notificaciones.";
 

@@ -1,6 +1,8 @@
-# ClipBoardLine — sade panel sürümü
+# Heybe
 
 **Kopyaladığın her şey için sakin, klavye öncelikli bir yer.**
+
+Yolda topladığını heybeye atarsın, lazım olunca çıkarırsın. Bu da kopyaladıkların için öyle.
 
 Kısayola bas, birkaç harf yaz, Return'e bas. Kopyaladığın metinler, linkler ve görseller ekranın ortasında tek bir aranabilir listede durur; önemli olanları yerel Kütüphane saklar.
 
@@ -8,11 +10,11 @@ Kısayola bas, birkaç harf yaz, Return'e bas. Kopyaladığın metinler, linkler
 
 > Bu, [ClipBoardLine](https://github.com/orkunisitmak/clipboardline) projesinin bağımsız bir fork'udur. Mac'te asılı rafların yerine ortada açılan tek bir liste paneli koyar. Yakalama, saklama, Kütüphane, önizleme ve işaretleme özellikleri orijinalden gelir. `windows/` klasörü orijinal Windows sürümünü değişmeden tutar.
 
-Swift, AppKit, SwiftUI, Vision ve Core ML kullanır; Apple silicon veya Intel üzerinde macOS 14 ya da üstünü ister. Bu sürümün henüz imzalı indirmesi yok: [aşağıdaki](#kaynak-kodundan-derleme-ve-test) gibi kaynaktan derle.
+Swift, AppKit, SwiftUI, Vision ve Core ML kullanır; Apple silicon veya Intel üzerinde macOS 14 ya da üstünü ister. Henüz imzalı indirmesi yok: [aşağıdaki](#kaynak-kodundan-derleme-ve-test) gibi kaynaktan derle.
 
 ## İlk beş dakikan
 
-1. **Aç.** ClipBoardLine menü çubuğunda yaşar, Dock simgesi yoktur.
+1. **Aç.** Heybe menü çubuğunda yaşar, Dock simgesi yoktur.
 2. **Ne toplanacağını seç.** Görsel ve metin yakalama kapalı gelir; ilk başta yalnız kopyalanan linkler toplanır. Diğerlerini boş panelden veya Ayarlar → Kaynaklar'dan aç.
 3. **⌃⌥T'ye bas.** Panel her uygulamanın üstünde, tam ekranda da açılır; imleç arama alanında, en yeni öğe seçilidir.
 4. **Return'e bas.** Seçili öğe kopyalanır, panel kapanır, klavye önceki uygulamana döner.
@@ -100,11 +102,11 @@ CLIPBOARDLINE_BUNDLE_MODELS=1 bash scripts/build-community.sh
 bash scripts/build-ui-tests.sh
 ```
 
-`build-community.sh`, `build/ClipBoardLine Dev.app` üretir. Kendi kimliği (`org.clipboardline.community`) ve kendi deposu vardır, otomatik güncellemesi yoktur; orijinal uygulamanın geçmişine dokunmaz. İkisi de varsayılan olarak ⌃⌥T'yi ve aynı macOS ekran görüntüsü ayarını kullanır; bunu denemeden önce orijinalden çık.
+`build-community.sh`, `build/Heybe.app` üretir. Kendi kimliği (`local.heybe`) ve kendi deposu vardır, otomatik güncellemesi yoktur; ClipBoardLine geçmişine dokunmaz. İkisi de varsayılan olarak ⌃⌥T'yi ve aynı macOS ekran görüntüsü ayarını kullanır; Heybe'yi denemeden önce ClipBoardLine'dan çık.
 
 ## Emeği geçenler
 
-Bu sürüm [ClipBoardLine](https://github.com/orkunisitmak/clipboardline) üzerine kuruludur; o da Alejandro Buján'ın [Tendedero](https://github.com/alejandrobujan/tendedero) projesinin değiştirilmiş bir fork'udur. Telif hakkı ve katkı bildirimleri korunur; iki proje de bu fork'u onaylamış sayılmaz.
+Heybe, [ClipBoardLine](https://github.com/orkunisitmak/clipboardline) üzerine kuruludur; o da Alejandro Buján'ın [Tendedero](https://github.com/alejandrobujan/tendedero) projesinin değiştirilmiş bir fork'udur. Telif hakkı ve katkı bildirimleri korunur; iki proje de bu fork'u onaylamış sayılmaz.
 
 - [MIT Lisansı](LICENSE)
 - [Üçüncü taraf bildirimleri](THIRD_PARTY_NOTICES.md)

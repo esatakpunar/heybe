@@ -69,7 +69,7 @@
 "Last 30 days" = "最近 30 天";
 "Last 7 days" = "最近 7 天";
 "Last copied" = "最近复制";
-"Let ClipBoardLine handle your screenshots?" = "让 ClipBoardLine 接管你的截图？";
+"Let Heybe handle your screenshots?" = "让 Heybe 接管你的截图？";
 "Library" = "资料库";
 "Library could not be opened. Existing history is kept; capture is paused." = "无法打开资料库。现有历史记录会保留；捕获已暂停。";
 "Library could not be saved or opened" = "无法保存或打开资料库";
@@ -84,7 +84,7 @@
 "Loading…" = "正在加载…";
 "Medium" = "中";
 "Move %d items to recoverable Trash?" = "要将 %d 个项目移至可恢复的废纸篓吗？";
-"Move ClipBoardLine to the Applications folder and try again." = "请先把 ClipBoardLine 移到「应用程序」文件夹，再试一次。";
+"Move Heybe to the Applications folder and try again." = "请先把 Heybe 移到「应用程序」文件夹，再试一次。";
 "Move to Trash" = "移到废纸篓";
 "Move to Trash…" = "移至废纸篓…";
 "Move to folder" = "移到文件夹";
@@ -135,7 +135,7 @@
 "Save to library" = "保存到资料库";
 "Screenshots" = "截图";
 "Screenshots go straight to the history and skip the Desktop. Your macOS screenshot settings are restored when the app quits." = "截图会直接添加到历史记录，不会保存到桌面。退出应用时会恢复 macOS 截图设置。";
-"Screenshots will go straight to the history, without the floating thumbnail, and will not pile up on your Desktop. Drag one to a folder to keep a copy there. You can turn this off in Settings, and your settings come back when ClipBoardLine quits." = "截图会直接添加到历史记录，不显示浮动缩略图，也不会堆在桌面上。拖到文件夹即可保留一份副本。可在设置中关闭此功能，ClipBoardLine 退出后会恢复原设置。";
+"Screenshots will go straight to the history, without the floating thumbnail, and will not pile up on your Desktop. Drag one to a folder to keep a copy there. You can turn this off in Settings, and your settings come back when Heybe quits." = "截图会直接添加到历史记录，不显示浮动缩略图，也不会堆在桌面上。拖到文件夹即可保留一份副本。可在设置中关闭此功能，Heybe 退出后会恢复原设置。";
 "Search this view" = "搜索此视图";
 "Select an item to view its details" = "选择一个项目以查看详情";
 "Selected files could not be read; nothing was copied" = "无法读取所选文件；未复制任何内容";
@@ -388,7 +388,7 @@
 "Automatically check for updates" = "自动检查更新";
 "Checks at launch, every 12 hours and when you open About. Installation starts only when you choose." = "启动时、每隔12小时及打开“关于”时检查更新。只有在你选择后才开始安装。";
 "Update available" = "有可用更新";
-"ClipboardLine %@ is ready to install." = "ClipboardLine %@已可安装。";
+"Heybe %@ is ready to install." = "Heybe %@已可安装。";
 "Install update…" = "安装更新…";
 "New versions also appear in the menu bar. macOS may ask to allow notifications." = "新版本也会显示在菜单栏中。macOS可能会请求通知权限。";
 

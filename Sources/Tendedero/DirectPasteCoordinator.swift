@@ -8,7 +8,7 @@ import OSLog
 }
 
 /// A user-initiated paste returns to the exact editable field that had focus
-/// before ClipboardLine opened. No text, selected text or password is read.
+/// before Heybe opened. No text, selected text or password is read.
 @MainActor final class DirectPasteCoordinator {
     enum Outcome: Equatable {
         case pasted, permissionRequired, noTarget, focusChanged, copyFailed, pasteFailed
@@ -99,7 +99,7 @@ import OSLog
     }
 
     /// Call immediately before taking keyboard focus for the panel, Library
-    /// or global search. Opening another ClipboardLine view keeps the target.
+    /// or global search. Opening another Heybe view keeps the target.
     func captureTarget() {
         cancel()
         guard let pid = environment.frontmostPID() else { target = nil; return }

@@ -1,4 +1,4 @@
-# ClipBoardLine, minimal panel fork
+# Heybe
 
 This repository is an independent fork of `orkunisitmak/clipboardline`. On the
 Mac it replaces the hanging shelves with one centered list panel. Design:
@@ -37,9 +37,13 @@ No source-text or implementation-mirroring checks as behavioral proof.
 ## Boundaries
 
 - Try the app with `bash scripts/build-community.sh`: separate identity and
-  storage, no updates. Quit the original first; both use ⌃⌥T.
+  storage, no updates. Quit the original first; both use ⌃⌥T. The bundle
+  identifier is `local.heybe`; changing it loses preferences and permissions.
 - Keep `LICENSE`, `THIRD_PARTY_NOTICES.md` and the attribution in the READMEs.
-  Do not use the Tendedero name or icon for this app.
+  Do not use the Tendedero name or icon, or the ClipBoardLine name, for this
+  app. The app icon is still ClipBoardLine's and must change before any release.
+- The app is called Heybe everywhere the user sees it. Internal module, queue,
+  update-channel and test names keep their inherited spelling on purpose.
 - Image and text capture stay off by default.
 - Community builds contain no private release identity, client credentials or
   signing keys. Never commit private history, real clipboard content,

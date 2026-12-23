@@ -1,6 +1,8 @@
-# ClipBoardLine — minimal panel edition
+# Heybe
 
 **A quiet, keyboard-first place for everything you copy.**
+
+*Heybe* is Turkish for a saddlebag: what you pick up along the way goes in, and you take it out when you need it.
 
 Press a shortcut, type a few letters, press Return. Copied text, links and images live in one searchable list in the middle of your screen, and a local Library keeps what matters.
 
@@ -8,11 +10,11 @@ Press a shortcut, type a few letters, press Return. Copied text, links and image
 
 > This is an independent fork of [ClipBoardLine](https://github.com/orkunisitmak/clipboardline). On the Mac it replaces the hanging shelves with one centered list panel. The capture, storage, Library, preview and markup features come from the original. The `windows/` folder still holds the original Windows edition, unchanged.
 
-It uses Swift, AppKit, SwiftUI, Vision and Core ML, and needs macOS 14 or later on Apple silicon or Intel. There is no signed download of this edition yet: build it from source as described [below](#build-and-test-from-source).
+It uses Swift, AppKit, SwiftUI, Vision and Core ML, and needs macOS 14 or later on Apple silicon or Intel. There is no signed download yet: build it from source as described [below](#build-and-test-from-source).
 
 ## Your first five minutes
 
-1. **Open it.** ClipBoardLine lives in the menu bar and has no Dock icon.
+1. **Open it.** Heybe lives in the menu bar and has no Dock icon.
 2. **Choose what to collect.** Image and text capture start off, so only copied links are collected at first. Turn the others on from the empty panel or in Settings → Sources.
 3. **Press ⌃⌥T.** The panel opens over any app, also in full screen, with the cursor in the search field and the newest item selected.
 4. **Press Return.** The selected item is copied, the panel closes and your previous app has the keyboard again.
@@ -100,11 +102,11 @@ CLIPBOARDLINE_BUNDLE_MODELS=1 bash scripts/build-community.sh
 bash scripts/build-ui-tests.sh
 ```
 
-`build-community.sh` creates `build/ClipBoardLine Dev.app`. It has its own identity (`org.clipboardline.community`), its own storage and no automatic updates, so it does not touch the original app's history. Both use ⌃⌥T by default and the same macOS screenshot setting, so quit the original before trying this one.
+`build-community.sh` creates `build/Heybe.app`. It has its own identity (`local.heybe`), its own storage and no automatic updates, so it does not touch ClipBoardLine's history. Both use ⌃⌥T by default and the same macOS screenshot setting, so quit ClipBoardLine before trying Heybe.
 
 ## Credits
 
-This edition is based on [ClipBoardLine](https://github.com/orkunisitmak/clipboardline), which is itself a modified fork of [Tendedero](https://github.com/alejandrobujan/tendedero) by Alejandro Buján. Their copyright and contributor acknowledgements remain, and neither project endorses this fork.
+Heybe is based on [ClipBoardLine](https://github.com/orkunisitmak/clipboardline), which is itself a modified fork of [Tendedero](https://github.com/alejandrobujan/tendedero) by Alejandro Buján. Their copyright and contributor acknowledgements remain, and neither project endorses this fork.
 
 - [MIT License](LICENSE)
 - [Third-party notices](THIRD_PARTY_NOTICES.md)

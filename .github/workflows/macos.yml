@@ -24,4 +24,4 @@ jobs:
       - name: Build isolated, keyless developer application
         run: bash scripts/build-community.sh
       - name: Verify developer signature
-        run: codesign --verify --deep --strict "build/ClipBoardLine Dev.app"
+        run: codesign --verify --deep --strict "build/Heybe.app"
