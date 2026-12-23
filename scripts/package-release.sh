@@ -1,12 +1,13 @@
 #!/bin/bash
-# Packages the version in VERSION as a universal zip with its checksum in
-# build/release. It does not tag, push or publish anything.
+# Packages the version in VERSION as a universal zip with its checksum and the
+# signed update feed in build/release. It does not tag, push or publish anything.
+# Needs Heybe's signing certificate and update key in the Keychain.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 [ -z "$(git status --porcelain)" ] || { echo "Commit or stash changes first: a release must match a commit" >&2; exit 1; }
 VERSION="$(cat VERSION)"; OUT="$PWD/build/release"; ZIP="Heybe-$VERSION.zip"
 mkdir -p "$OUT"
-HEYBE_ARCHS="arm64 x86_64" HEYBE_APP="$OUT/Heybe.app" bash scripts/build-community.sh
+HEYBE_SIGNED=1 HEYBE_ARCHS="arm64 x86_64" HEYBE_APP="$OUT/Heybe.app" bash scripts/build-community.sh
 BINARY="$OUT/Heybe.app/Contents/MacOS/Heybe"
 [ "$(lipo -archs "$BINARY" | tr ' ' '\n' | sort | xargs)" = "arm64 x86_64" ] || { echo "Not a universal build" >&2; exit 1; }
 if grep -rqaF "$HOME" "$OUT/Heybe.app"; then echo "The app contains a path from this Mac" >&2; exit 1; fi
@@ -17,4 +18,14 @@ CHECK="$(mktemp -d)"; trap 'rm -rf "$CHECK"' EXIT
 ditto -x -k "$OUT/$ZIP" "$CHECK"
 codesign --verify --deep --strict "$CHECK/Heybe.app"
 (cd "$OUT" && shasum -a 256 "$ZIP" | tee "$ZIP.sha256")
+# The feed lists only this version: Sparkle needs nothing older.
+FEED="$CHECK/feed"; mkdir "$FEED"; cp "$OUT/$ZIP" "$FEED/"
+"$PWD/.build/artifacts/sparkle/Sparkle/bin/generate_appcast" --account heybe --maximum-deltas 0 \
+  --download-url-prefix "https://github.com/esatakpunar/heybe/releases/download/v$VERSION/" \
+  --link "https://esatakpunar.github.io/heybe/" \
+  --full-release-notes-url "https://github.com/esatakpunar/heybe/releases" "$FEED"
+grep -q 'sparkle:edSignature=' "$FEED/appcast.xml" || { echo "The update is not signed" >&2; exit 1; }
+grep -q 'sparkle-signatures' "$FEED/appcast.xml" || { echo "The feed is not signed" >&2; exit 1; }
+cp "$FEED/appcast.xml" "$OUT/appcast.xml"
+echo "After the GitHub release is up, copy build/release/appcast.xml to site/appcast.xml and push it."
 echo "Packaged: $OUT/$ZIP from $(git rev-parse --short HEAD)"

@@ -1,5 +1,8 @@
 #!/bin/bash
-# Builds Heybe, ad-hoc signed. scripts/package-release.sh uses it for downloads.
+# Builds Heybe. scripts/package-release.sh uses it for downloads.
+# Without a certificate the app is ad-hoc signed and has no updates.
+# HEYBE_SIGNED=1 signs with Heybe's own certificate from the Keychain and turns
+# in-app updates on; macOS then keeps the app's permissions between versions.
 # HEYBE_ARCHS="arm64 x86_64" builds a universal app; HEYBE_APP sets the output.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -7,6 +10,16 @@ cd "$ROOT"
 CONFIG="${1:-release}"
 case "$CONFIG" in debug|release) ;; *) echo "Usage: bash scripts/build-community.sh [debug|release]" >&2; exit 2 ;; esac
 case "${CLIPBOARDLINE_BUNDLE_MODELS:-0}" in 0|1) ;; *) echo "CLIPBOARDLINE_BUNDLE_MODELS must be 0 or 1" >&2; exit 2 ;; esac
+SIGNED="${HEYBE_SIGNED:-0}"
+case "$SIGNED" in 0|1) ;; *) echo "HEYBE_SIGNED must be 0 or 1" >&2; exit 2 ;; esac
+# The certificate's fingerprint is public. Installed copies accept only this one,
+# so a replacement certificate with the same name must not be used by accident.
+CERTIFICATE=1B5A2246AA9DE338A8593DEA38FDBBF727E3CF88
+IDENTITY=-
+if [ "$SIGNED" = 1 ]; then
+  security find-identity -p codesigning | grep -q "$CERTIFICATE" || { echo "Heybe's signing certificate is not in the Keychain" >&2; exit 1; }
+  IDENTITY="$CERTIFICATE"
+fi
 test -f Sources/Tendedero/main.swift || { echo "Run from a complete Heybe source checkout" >&2; exit 1; }
 OUT="$ROOT/.build/community"
 APP="${HEYBE_APP:-$ROOT/build/Heybe.app}"
@@ -88,10 +101,10 @@ swiftc -sdk "$SDK" -file-prefix-map "$ROOT=." -parse-as-library \
   Sources/Tendedero/HeybeIcon.swift scripts/make-app-icon.swift -o "$OUT/make-icon"
 "$OUT/make-icon" "$OUT/icon.png"
 sips -z 512 512 "$OUT/icon.png" --out "$OUT/icon512.png" >/dev/null
-python3 - "$ROOT" "$OUT" "$STAGE" "$VERSION" "$BUILD" <<'PY'
-import pathlib, plistlib, struct, sys
+python3 - "$ROOT" "$OUT" "$STAGE" "$VERSION" "$BUILD" "$SIGNED" <<'PY'
+import pathlib, plistlib, re, struct, sys
 root, out, app = map(pathlib.Path, sys.argv[1:4])
-version, build = sys.argv[4:]
+version, build, signed = sys.argv[4:]
 records = []
 for kind, path in [(b'ic09', out / 'icon512.png'), (b'ic10', out / 'icon.png')]:
     data = path.read_bytes()
@@ -118,8 +131,18 @@ info = {
     'NSDocumentsFolderUsageDescription': 'Heybe watches only image folders you choose.',
     'NSDownloadsFolderUsageDescription': 'Heybe watches only image folders you choose.'
 }
-# No official feed, update key, credential helper or private signing profile is
-# embedded. Both installed updater paths reject this development bundle ID.
+# Only a signed build gets the update feed: an ad-hoc copy could not prove that
+# an update comes from the same source. The app rejects any other feed or key.
+if signed == '1':
+    channel = (root / 'Sources/Tendedero/PublicUpdateChannel.swift').read_text()
+    def constant(name):
+        return re.search(r'static let ' + name + r' = "([^"]+)"', channel).group(1)
+    info.update({
+        'ClipboardLinePublicUpdateRepository': constant('repository'),
+        'SUFeedURL': constant('feed'), 'SUPublicEDKey': constant('publicKey'),
+        'SURequireSignedFeed': True, 'SUVerifyUpdateBeforeExtraction': True,
+        'SUSignedFeedFailureExpirationInterval': 0, 'SUEnableSystemProfiling': False,
+        'SUScheduledCheckInterval': 3600})
 for key in ('CFBundleShortVersionString', 'CFBundleVersion'):
     if not isinstance(info[key], str) or not info[key]:
         raise SystemExit(key + ' must be a nonempty string')
@@ -129,17 +152,22 @@ if [ "${CLIPBOARDLINE_BUNDLE_MODELS:-0}" = 1 ]; then
   bash scripts/bundle-search-models.sh "$STAGE"
 fi
 
-# Ad-hoc signed: there is no Developer ID certificate, so nothing is notarized.
+# There is no Developer ID certificate, so nothing is notarized.
 EMBEDDED="$STAGE/Contents/Frameworks/Sparkle.framework/Versions/B"
-codesign --force --sign - --options 0 --timestamp=none "$EMBEDDED/XPCServices/Installer.xpc"
-codesign --force --sign - --options 0 --timestamp=none --preserve-metadata=entitlements "$EMBEDDED/XPCServices/Downloader.xpc"
-codesign --force --sign - --options 0 --timestamp=none "$EMBEDDED/Autoupdate"
-codesign --force --sign - --options 0 --timestamp=none "$EMBEDDED/Updater.app"
-codesign --force --sign - --options 0 --timestamp=none "$STAGE/Contents/Frameworks/Sparkle.framework"
-codesign --force --sign - --options 0 --timestamp=none "$STAGE"
+codesign --force --sign "$IDENTITY" --options 0 --timestamp=none "$EMBEDDED/XPCServices/Installer.xpc"
+codesign --force --sign "$IDENTITY" --options 0 --timestamp=none --preserve-metadata=entitlements "$EMBEDDED/XPCServices/Downloader.xpc"
+codesign --force --sign "$IDENTITY" --options 0 --timestamp=none "$EMBEDDED/Autoupdate"
+codesign --force --sign "$IDENTITY" --options 0 --timestamp=none "$EMBEDDED/Updater.app"
+codesign --force --sign "$IDENTITY" --options 0 --timestamp=none "$STAGE/Contents/Frameworks/Sparkle.framework"
+codesign --force --sign "$IDENTITY" --options 0 --timestamp=none "$STAGE"
 codesign --verify --deep --strict "$STAGE"
 if [ -d "$APP" ]; then rm -rf "$APP"; fi
 ditto "$STAGE" "$APP"
 codesign --verify --deep --strict "$APP"
 echo "Built: $APP"
-echo "Heybe $VERSION ($BUILD), $ARCHS. No automatic updates. Not installed or launched."
+if [ "$SIGNED" = 1 ]; then
+  codesign --verify -R="identifier \"io.github.esatakpunar.heybe\" and certificate leaf = H\"$CERTIFICATE\"" "$APP"
+  echo "Heybe $VERSION ($BUILD), $ARCHS. Signed, in-app updates on. Not installed or launched."
+else
+  echo "Heybe $VERSION ($BUILD), $ARCHS. Ad-hoc signed, no updates. Not installed or launched."
+fi

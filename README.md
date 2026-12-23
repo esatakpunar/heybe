@@ -18,7 +18,9 @@ It uses Swift, AppKit, SwiftUI, Vision and Core ML, and needs macOS 14 or later 
 2. Open Heybe. macOS refuses the first time, because the app is not signed with an Apple Developer ID or checked by Apple.
 3. If you trust this source, go to System Settings → Privacy & Security, find the message about Heybe and choose **Open Anyway**.
 
-Building it yourself avoids that step. There are no automatic updates: download the new version and replace the app. macOS then asks for the Accessibility permission again, because it cannot tell that both versions come from the same developer. Your history stays.
+Building it yourself avoids that step.
+
+**Updates.** From 0.2.0 on, Heybe tells you about a new version and installs it when you choose Update. Your history and settings stay, and so should the Accessibility permission. Versions 0.1.0 and 0.1.1 cannot update themselves: replace them by hand once and allow Accessibility again. Checks contact this project's website, hosted by GitHub; you can turn them off in Settings → Updates.
 
 ## Your first five minutes
 
@@ -114,7 +116,7 @@ CLIPBOARDLINE_BUNDLE_MODELS=1 bash scripts/build-community.sh
 bash scripts/build-ui-tests.sh
 ```
 
-`build-community.sh` creates `build/Heybe.app`. It has its own identity (`io.github.esatakpunar.heybe`), its own storage and no automatic updates, so it does not touch ClipBoardLine's history. Both can manage the same macOS screenshot setting, so quit ClipBoardLine before trying Heybe.
+`build-community.sh` creates `build/Heybe.app`. It has its own identity (`io.github.esatakpunar.heybe`), its own storage and no in-app updates, so it does not touch ClipBoardLine's history. Both can manage the same macOS screenshot setting, so quit ClipBoardLine before trying Heybe.
 
 ## Credits
 

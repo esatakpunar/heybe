@@ -18,7 +18,9 @@ Swift, AppKit, SwiftUI, Vision ve Core ML kullanır; Apple silicon veya Intel ü
 2. Heybe'yi aç. macOS ilk seferde izin vermez, çünkü uygulama Apple Developer ID ile imzalı değil ve Apple tarafından denetlenmedi.
 3. Bu kaynağa güveniyorsan Sistem Ayarları → Gizlilik ve Güvenlik'te Heybe ile ilgili mesajı bul ve **Yine de Aç**'ı seç.
 
-Kendin derlersen bu adım gerekmez. Otomatik güncelleme yok: yeni sürümü indirip uygulamanın yerine koy. macOS iki sürümün aynı geliştiriciden geldiğini anlayamadığı için Erişilebilirlik iznini yeniden ister. Geçmişin kalır.
+Kendin derlersen bu adım gerekmez.
+
+**Güncelleme.** 0.2.0'dan itibaren Heybe yeni sürümü haber verir ve Güncelle'yi seçince kurar. Geçmişin ve ayarların kalır; Erişilebilirlik izninin de kalması gerekir. 0.1.0 ve 0.1.1 kendini güncelleyemez: bir kez elle değiştirip Erişilebilirlik iznini yeniden ver. Denetim, projenin GitHub'da barındırılan sitesine bağlanır; Ayarlar → Güncellemeler'den kapatabilirsin.
 
 ## İlk beş dakikan
 
@@ -114,7 +116,7 @@ CLIPBOARDLINE_BUNDLE_MODELS=1 bash scripts/build-community.sh
 bash scripts/build-ui-tests.sh
 ```
 
-`build-community.sh`, `build/Heybe.app` üretir. Kendi kimliği (`io.github.esatakpunar.heybe`) ve kendi deposu vardır, otomatik güncellemesi yoktur; ClipBoardLine geçmişine dokunmaz. İkisi de aynı macOS ekran görüntüsü ayarını yönetebilir; Heybe'yi denemeden önce ClipBoardLine'dan çık.
+`build-community.sh`, `build/Heybe.app` üretir. Kendi kimliği (`io.github.esatakpunar.heybe`) ve kendi deposu vardır, uygulama içi güncellemesi yoktur; ClipBoardLine geçmişine dokunmaz. İkisi de aynı macOS ekran görüntüsü ayarını yönetebilir; Heybe'yi denemeden önce ClipBoardLine'dan çık.
 
 ## Emeği geçenler
 

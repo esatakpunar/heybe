@@ -1,23 +1,21 @@
 import Foundation
 
-/// The official anonymous channel is selected by the signed application, never
+/// Heybe's own anonymous channel. It is selected by the signed application, never
 /// by a remote feed, preferences or a saved private GitHub connection.
 struct PublicUpdateChannel: Equatable {
-    static let repository = "orkunisitmak/clipboardline-desktop"
-    static let legacyRepository = "orkunisitmak/clipboardline-app"
-    static let legacyFeed = "https://github.com/orkunisitmak/clipboardline-app/releases/latest/download/appcast.xml"
-    static let feed = "https://github.com/orkunisitmak/clipboardline-desktop/releases/latest/download/appcast.xml"
-    static let publicKey = "ASY6h/Y7xsg4fUmA8TleW6XhbhOtn5M6ql4eqq8o3sE="
+    static let bundleIdentifier = "io.github.esatakpunar.heybe"
+    static let repository = "esatakpunar/heybe"
+    /// Served by the website: GitHub's "latest release" address skips pre-releases.
+    static let feed = "https://esatakpunar.github.io/heybe/appcast.xml"
+    static let publicKey = "fJiAquWxu74tiGuKsp3U04JZWTzD2KXHtvtAWOILFzU="
 
     let feedURL: URL
 
     init?(info: [String: Any]) {
-        let repository = info["ClipboardLinePublicUpdateRepository"] as? String
         let feed = info["SUFeedURL"] as? String
-        let knownChannel = (repository == Self.repository && feed == Self.feed) ||
-            (repository == Self.legacyRepository && feed == Self.legacyFeed)
-        guard info["CFBundleIdentifier"] as? String == "local.clipboardline.review",
-              knownChannel,
+        guard info["CFBundleIdentifier"] as? String == Self.bundleIdentifier,
+              info["ClipboardLinePublicUpdateRepository"] as? String == Self.repository,
+              feed == Self.feed,
               info["SUPublicEDKey"] as? String == Self.publicKey,
               info["SURequireSignedFeed"] as? Bool == true,
               info["SUVerifyUpdateBeforeExtraction"] as? Bool == true,

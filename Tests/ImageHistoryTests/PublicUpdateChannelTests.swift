@@ -9,10 +9,10 @@ import XCTest
 
 final class PublicUpdateChannelTests: HistoryTestCase {
     private var info: [String: Any] {
-        ["CFBundleIdentifier": "local.clipboardline.review",
-         "ClipboardLinePublicUpdateRepository": "orkunisitmak/clipboardline-desktop",
-         "SUFeedURL": "https://github.com/orkunisitmak/clipboardline-desktop/releases/latest/download/appcast.xml",
-         "SUPublicEDKey": "ASY6h/Y7xsg4fUmA8TleW6XhbhOtn5M6ql4eqq8o3sE=",
+        ["CFBundleIdentifier": "io.github.esatakpunar.heybe",
+         "ClipboardLinePublicUpdateRepository": "esatakpunar/heybe",
+         "SUFeedURL": "https://esatakpunar.github.io/heybe/appcast.xml",
+         "SUPublicEDKey": "fJiAquWxu74tiGuKsp3U04JZWTzD2KXHtvtAWOILFzU=",
          "SURequireSignedFeed": true, "SUVerifyUpdateBeforeExtraction": true,
          "SUSignedFeedFailureExpirationInterval": 0,
          "SUAllowsAutomaticUpdates": false, "SUAutomaticallyUpdate": false,
@@ -35,16 +35,17 @@ final class PublicUpdateChannelTests: HistoryTestCase {
         }
     }
 
-    func testLegacySignedBundleKeepsItsExactFeedWithoutAcceptingMixedChannels() {
-        var legacy = info
-        legacy["ClipboardLinePublicUpdateRepository"] = PublicUpdateChannel.legacyRepository
-        legacy["SUFeedURL"] = PublicUpdateChannel.legacyFeed
-        XCTAssertEqual(PublicUpdateChannel(info: legacy)?.feedURL.absoluteString, PublicUpdateChannel.legacyFeed)
-        legacy["ClipboardLinePublicUpdateRepository"] = PublicUpdateChannel.repository
-        XCTAssertNil(PublicUpdateChannel(info: legacy))
-        legacy["SUFeedURL"] = PublicUpdateChannel.feed
-        legacy["ClipboardLinePublicUpdateRepository"] = PublicUpdateChannel.legacyRepository
-        XCTAssertNil(PublicUpdateChannel(info: legacy))
+    func testTheOriginalAppsIdentityAndChannelAreRejected() {
+        for (key, original) in [
+            ("CFBundleIdentifier", "local.clipboardline.review"),
+            ("ClipboardLinePublicUpdateRepository", "orkunisitmak/clipboardline-desktop"),
+            ("SUFeedURL", "https://github.com/orkunisitmak/clipboardline-desktop/releases/latest/download/appcast.xml"),
+            ("SUPublicEDKey", "ASY6h/Y7xsg4fUmA8TleW6XhbhOtn5M6ql4eqq8o3sE=")
+        ] {
+            var candidate = info
+            candidate[key] = original
+            XCTAssertNil(PublicUpdateChannel(info: candidate), key)
+        }
     }
 
     func testMissingOrRelaxedVerificationAndAutomaticInstallationAreRejected() {

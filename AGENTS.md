@@ -28,7 +28,11 @@ fork and only when asked. Do not publish releases, change the signed update
 feeds or reuse the original's release identity.
 
 To prepare a Heybe release: raise `VERSION`, commit, run
-`bash scripts/package-release.sh`. Publishing the zip needs the user's request.
+`bash scripts/package-release.sh`. It signs with Heybe's own certificate and
+update key from the Keychain; never print, export or replace either one, since
+installed copies accept only these. Publishing needs the user's request: first
+the GitHub release with the zip, then `build/release/appcast.xml` as
+`site/appcast.xml` on `main`. Installed copies offer the update from then on.
 `release-version.json` is the original's shared version; leave it alone.
 
 ## Checks
@@ -47,7 +51,7 @@ No source-text or implementation-mirroring checks as behavioral proof.
 ## Boundaries
 
 - Try the app with `bash scripts/build-community.sh`: separate identity and
-  storage, no updates. Quit the original first; both can manage the macOS
+  storage, no updates (`HEYBE_SIGNED=1` signs it and turns them on). Quit the original first; both can manage the macOS
   screenshot setting. The bundle identifier is `io.github.esatakpunar.heybe`;
   changing it loses preferences and permissions.
 - Keep `LICENSE`, `THIRD_PARTY_NOTICES.md` and the attribution in the READMEs.

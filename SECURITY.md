@@ -8,7 +8,7 @@ We evaluate reports against the latest published build for each platform. The ma
 
 ### Trust boundaries
 
-- The source code is public. Official macOS release downloads and their update feed are signed. The official updater pins its release verification key; a source commit alone is not an application update.
+- The source code is public. Heybe's releases from 0.2.0 on are signed with the project's own self-signed certificate, not an Apple Developer ID, and are not notarized. The update feed and each update carry a separate signature; the app pins that key and the feed address and rejects anything else. A source commit alone is not an application update.
 - Self-built **Heybe** is a separate application with a different bundle identifier and storage folder. Its updater is disabled. It cannot impersonate an official signed release or reuse the official application's frozen credential helper.
 - Neither source builds nor official public updates need a GitHub token. Release-signing keys, signing profiles, Keychain material, user data and rollback backups must never be committed or included in an issue or pull request.
 - Clipboard history can contain confidential material. File permissions are a local access restriction, not encryption, a password vault or protection from processes running as the same user.
