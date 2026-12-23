@@ -8,6 +8,7 @@ import XCTest
 /// The Secure Enclave with its prompt replaced: `userAgrees` is the user's answer.
 @MainActor final class SyntheticVaultKeys: VaultKeys {
     var isAvailable = true, userAgrees = true, prompts = 0
+    var macIdentity = Data("this mac".utf8)
     func makeKey() throws -> (representation: Data, publicKey: Data) {
         let key = P256.KeyAgreement.PrivateKey(); return (key.rawRepresentation, key.publicKey.x963Representation)
     }
@@ -209,5 +210,90 @@ import XCTest
         XCTAssertFalse(try enabled(.menu(.hideContent), c)); XCTAssertTrue(try enabled(.menu(.stopHiding), c))
         XCTAssertTrue(try enabled(.keyboard(.copy), c)); XCTAssertFalse(try enabled(.keyboard(.editText), c)); XCTAssertFalse(try enabled(.keyboard(.export), c))
         c.isProtected = false; c.canProtect = false; XCTAssertFalse(try enabled(.menu(.hideContent), c), "No security chip")
+    }
+
+    private func alterVault(_ items: ProtectedItems, _ change: (inout [String: Any]) throws -> Void) throws {
+        var root = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: items.vault.file)) as? [String: Any])
+        try change(&root); try JSONSerialization.data(withJSONObject: root).write(to: items.vault.file)
+    }
+
+    /// A damaged key once stopped the whole Mac inside its security chip, so
+    /// only the exact key this Mac made may ever be handed over.
+    func testADamagedOrForeignKeyNeverReachesTheSecurityChip() async throws {
+        let (f, store, keys, items, code) = try fixture(); defer { f.cleanup() }
+        let record = try XCTUnwrap(store.captureText(sample)), other = try XCTUnwrap(store.captureText("other")); try items.hide(record.id, name: "Password")
+        func expectRefusal(_ line: UInt = #line) async {
+            do { _ = try await items.open(record.id); XCTFail("Opened", line: line) } catch { XCTAssertEqual(error as? ProtectedVault.Failure, .foreignKey, line: line) }
+            do { try await items.vault.replaceRecoveryCode(with: RecoveryCode.make(), reason: "test"); XCTFail("Replaced", line: line) } catch { XCTAssertEqual(error as? ProtectedVault.Failure, .foreignKey, line: line) }
+            XCTAssertThrowsError(try items.hide(other.id, name: "Other"), line: line); XCTAssertEqual(try? store.item(other.id)?.text, "other", line: line)
+            XCTAssertEqual(keys.prompts, 0, line: line)
+        }
+        let good = try Data(contentsOf: items.vault.file)
+        try alterVault(items) { root in
+            var key = try XCTUnwrap(Data(base64Encoded: XCTUnwrap(root["deviceKey"] as? String))); key[key.count / 2] ^= 1
+            root["deviceKey"] = key.base64EncodedString()
+        }
+        await expectRefusal()
+        try good.write(to: items.vault.file); keys.macIdentity = Data("another mac".utf8)
+        await expectRefusal()
+        XCTAssertEqual(try items.vault.restore(recoveryCode: code), 0)
+        let content = try await items.open(record.id); XCTAssertEqual(content.text, sample)
+    }
+
+    func testAnEmptyVaultFromAnotherMacStartsOver() async throws {
+        let (f, store, keys, items, _) = try fixture(); defer { f.cleanup() }
+        XCTAssertFalse(items.vault.needsSetup)
+        keys.macIdentity = Data("another mac".utf8); XCTAssertTrue(items.vault.needsSetup)
+        try items.vault.create(recoveryCode: RecoveryCode.make()); XCTAssertFalse(items.vault.needsSetup)
+        let record = try XCTUnwrap(store.captureText(sample)); try items.hide(record.id, name: "Password")
+        keys.macIdentity = Data("a third mac".utf8)
+        XCTAssertFalse(items.vault.needsSetup, "Items inside are never replaced"); XCTAssertThrowsError(try items.vault.create(recoveryCode: RecoveryCode.make()))
+    }
+
+    func testANewCodeIsShownOnlyWhenEveryItemCanUseIt() async throws {
+        let (f, store, keys, items, code) = try fixture(); defer { f.cleanup() }
+        let first = try XCTUnwrap(store.captureText(sample)), second = try XCTUnwrap(store.captureText("second")); try items.hide(first.id, name: "One"); try items.hide(second.id, name: "Two")
+        try alterVault(items) { root in
+            var entries = try XCTUnwrap(root["items"] as? [String: Any]); entries[second.id.uuidString] = ["device": "AAAA", "recovery": "AAAA"]; root["items"] = entries
+        }
+        var asked = 0
+        do { try await items.vault.replaceRecoveryCode(with: RecoveryCode.make(), reason: "test") { asked += 1; return true }; XCTFail("Replaced") } catch {}
+        XCTAssertEqual(asked, 0)
+        XCTAssertThrowsError(try items.vault.restore(recoveryCode: code), "On the same Mac nothing is given up")
+        keys.macIdentity = Data("another mac".utf8)
+        XCTAssertEqual(try items.vault.restore(recoveryCode: code), 1, "One damaged item does not block the others")
+        let content = try await items.open(first.id); XCTAssertEqual(content.text, sample)
+    }
+
+    func testALinkPreviewThatArrivesLateIsNotSavedToAHiddenLink() async throws {
+        let (f, store, _, items, _) = try fixture(); defer { f.cleanup() }
+        let link = try store.captureLink(XCTUnwrap(URL(string: "https://example.com/late")))
+        var release: CheckedContinuation<Void, Never>?
+        let service = LinkMetadataService(store: store, enabled: { true }, fetch: { _ in
+            await withCheckedContinuation { release = $0 }; return LinkMetadata(title: "zebraquartz page")
+        })
+        service.request([link.id])
+        for _ in 0..<500 where release == nil { try await Task.sleep(nanoseconds: 2_000_000) }
+        try items.hide(link.id, name: "Invite"); try XCTUnwrap(release).resume()
+        for _ in 0..<500 where service.pendingCount > 0 { try await Task.sleep(nanoseconds: 2_000_000) }
+        XCTAssertEqual(service.pendingCount, 0)
+        XCTAssertNil(try store.item(link.id)?.metadataTitle); XCTAssertEqual(try filesContaining("zebraquartz", in: f), [])
+        XCTAssertThrowsError(try store.update(link.id) { $0.metadataTitle = "page" }); XCTAssertThrowsError(try store.update(link.id) { $0.thumbnailPath = "/x" })
+    }
+
+    func testHidingALinkRefreshesLinkLists() throws {
+        let (f, store, _, items, _) = try fixture(); defer { f.cleanup() }
+        let link = try store.captureLink(XCTUnwrap(URL(string: "https://example.com/list")))
+        try items.hide(link.id, name: "Invite"); XCTAssertTrue(store.changedKinds.contains(.link)); XCTAssertTrue(store.changedKinds.contains(.text))
+    }
+
+    func testAnotherCopyOfTheAppCannotOverwriteAHiddenItem() throws {
+        let (f, store, _, items, _) = try fixture(); defer { f.cleanup() }
+        let record = try XCTUnwrap(store.captureText(sample))
+        let lock = open(items.vault.file.deletingLastPathComponent().appendingPathComponent(".lock").path, O_CREAT | O_RDWR, 0o600)
+        XCTAssertGreaterThanOrEqual(lock, 0); XCTAssertEqual(flock(lock, LOCK_EX | LOCK_NB), 0)
+        XCTAssertThrowsError(try items.hide(record.id, name: "Password")) { XCTAssertEqual($0 as? ProtectedVault.Failure, .busy) }
+        XCTAssertEqual(try store.item(record.id)?.text, sample)
+        close(lock); try items.hide(record.id, name: "Password"); XCTAssertTrue(items.isProtected(record.id))
     }
 }

@@ -16,21 +16,27 @@ import AppKit
     func hide(_ id: UUID, name: String) throws {
         let name = try LibraryStore.validItemName(name)
         guard let record = try store.item(id), record.deletedAt == nil, !record.isProtected, let content = record.protectableContent else { throw HistoryFiles.Failure.unsafeFile }
-        try vault.seal(content, id: id)
-        try store.replaceWithProtected(id, expecting: content, name: name)
+        try vault.withLock {
+            try vault.seal(content, id: id)
+            try store.replaceWithProtected(id, expecting: content, name: name)
+        }
     }
     func open(_ id: UUID) async throws -> ProtectedContent {
         try await vault.open(id, reason: L("open a protected item"))
     }
     func stopHiding(_ id: UUID) async throws {
         let content = try await open(id)
-        try store.replaceProtected(id, with: content)
-        try vault.remove([id])
+        try vault.withLock {
+            try store.replaceProtected(id, with: content)
+            // The item is readable already; a leftover here is only ciphertext.
+            try? vault.remove([id])
+        }
     }
 }
 
 extension LibraryRecord {
     var isProtected: Bool { protected == true }
+    var hasNoContent: Bool { text == nil && originalURL == nil && normalizedURL == nil && metadataTitle == nil && author == nil && thumbnailPath == nil && path == nil }
     var protectableContent: ProtectedContent? {
         switch kind {
         case .text: text.flatMap { $0.isEmpty ? nil : ProtectedContent(kind: .text, text: $0) }

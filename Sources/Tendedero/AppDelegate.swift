@@ -90,6 +90,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var protectedWindow: ProtectedItemWindow?
     /// One identity prompt at a time.
     private var isOpeningProtected = false
+    private var panelDismissals = 0
     private var previewDisplayedID: UUID?
     private(set) var previewWindow: ActionPreviewPanel?
     private var emptyPreview: EmptyShelfPreview?
@@ -400,7 +401,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func setRevealed(_ on: Bool, restoreApplication: Bool = true) {
-        guard on != isRevealed, let panel = quickPanel, let model = panelModel else { return }
+        // While macOS asks who is there, the panel can close but not open over another app.
+        guard on != isRevealed, !(on && isOpeningProtected), let panel = quickPanel, let model = panelModel else { return }
+        if !on { panelDismissals += 1 }
         isRevealed = on; textPasteID = nil
         if on {
             withPasteTargetForFocusHandoff {
@@ -548,9 +551,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
     private func pasteProtected(_ id: UUID) {
+        let dismissals = panelDismissals
         withProtected { [weak self] items in
             let content = try await items.open(id)
             guard let self, let store = self.line.library else { return }
+            // Closing the panel during the prompt calls the paste off.
+            guard dismissals == self.panelDismissals else { throw ProtectedVault.Failure.cancelled }
             await self.directPaste.waitForTarget()
             self.paste(ProtectedClipboard.items(content), of: [id], store: store) { [weak self] in
                 guard let self else { return }
@@ -569,7 +575,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 let board = self.isolatedCopyBoard ?? .general
                 if ClipboardTransfer.write(ProtectedClipboard.items(content), to: board) { self.protectedClipboard.clearLater(board) }
             }
-            window.onClose = { [weak self] in self?.protectedWindow = nil; self?.focusPanel() }
+            window.onClose = { [weak self] byUser in
+                self?.protectedWindow = nil
+                if byUser { self?.focusPanel() } else { self?.closePanelIfAbandoned() }
+            }
             self.protectedWindow = window
             NSApp.activate(ignoringOtherApps: true); window.present(over: self.openPanel ?? self.libraryController?.window)
         }
@@ -580,7 +589,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         defer { operationBusy = false; if previewWindow == nil { focusPanel() } }
         guard let name = ProtectedItemPrompts.name(suggestion: record.shelfName ?? "") else { return }
         do {
-            if !protectedItems.vault.exists {
+            if protectedItems.vault.needsSetup {
                 let code = RecoveryCode.make()
                 guard ProtectedItemPrompts.confirmRecoveryCode(code, clipboard: protectedClipboard) else { return }
                 try protectedItems.vault.create(recoveryCode: code)
@@ -595,12 +604,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         withProtected { [weak self] items in
             guard let self else { return }
             let code = RecoveryCode.make()
-            try await items.vault.replaceRecoveryCode(with: code, reason: L("make a new recovery code"), confirm: { ProtectedItemPrompts.confirmRecoveryCode(code, clipboard: self.protectedClipboard) })
+            do {
+                try await items.vault.replaceRecoveryCode(with: code, reason: L("make a new recovery code"), confirm: { ProtectedItemPrompts.confirmRecoveryCode(code, clipboard: self.protectedClipboard) })
+                ProtectedItemPrompts.inform(L("The new recovery code works now. The old one no longer does."))
+            } catch ProtectedVault.Failure.cancelled { throw ProtectedVault.Failure.cancelled }
+            catch {
+                // The user may already have written the new code down.
+                ProtectedItemPrompts.inform(L("The recovery code was not changed. Keep using the previous one."), error.localizedDescription)
+                throw ProtectedVault.Failure.cancelled
+            }
         }
     }
     private func restoreProtected() {
         guard let vault = protectedItems?.vault, let code = ProtectedItemPrompts.recoveryCode() else { return }
-        do { try vault.restore(recoveryCode: code); ProtectedItemPrompts.inform(L("Protected items open on this Mac again.")) }
+        do {
+            let damaged = try vault.restore(recoveryCode: code)
+            ProtectedItemPrompts.inform(L("Protected items open on this Mac again."), damaged == 0 ? "" : String(format: L("Damaged items that could not be opened: %d"), damaged))
+        }
         catch { ProtectedItemPrompts.inform(error.localizedDescription) }
     }
 
@@ -1137,7 +1157,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// panel can own the keyboard while the workspace still names the external
     /// app, so workspace PID/previousApplication cannot identify this boundary.
     func capturePasteTarget() {
-        guard pasteFocusHandoffDepth == 0 else { return }
+        guard pasteFocusHandoffDepth == 0, !isOpeningProtected else { return }
         directPaste.cancel(); isPasting = false
         let ownFocus = ownsKeyboardFocus()
         DirectPasteDiagnostics.log.debug("Capture boundary ownsKeyboard=\(ownFocus)")

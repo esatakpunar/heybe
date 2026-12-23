@@ -502,9 +502,13 @@
 "The recovery code opens protected items after you move to a new Mac or erase this one. Heybe cannot show the old code again." = "El código de recuperación abre los elementos protegidos tras cambiar de Mac o borrar este. Heybe no puede volver a mostrar el código anterior.";
 "This Mac has no security chip for protected items." = "Este Mac no tiene chip de seguridad para elementos protegidos.";
 "This Mac's security chip locks your protected items. If you move to a new Mac or erase this one, only this code can open them. Keep it somewhere else, such as a password manager or on paper. It is shown only once." = "El chip de seguridad de este Mac bloquea tus elementos protegidos. Si cambias de Mac o borras este, solo este código podrá abrirlos. Guárdalo en otro lugar, como un gestor de contraseñas o en papel. Solo se muestra una vez.";
-"This item was protected on another Mac. Use your recovery code in Settings → History." = "Este elemento se protegió en otro Mac. Usa tu código de recuperación en Ajustes → Historial.";
 "This recovery code does not match." = "Este código de recuperación no coincide.";
 "Unlock" = "Desbloquear";
 "Use this after moving to a new Mac or erasing this one." = "Úsalo después de cambiar de Mac o borrar este.";
 "make a new recovery code" = "crear un nuevo código de recuperación";
 "open a protected item" = "abrir un elemento protegido";
+"Another copy of Heybe is using the protected items. Try again." = "Otra copia de Heybe está usando los elementos protegidos. Inténtalo de nuevo.";
+"This Mac does not have the key for its protected items. Enter your recovery code in Settings → History." = "Este Mac no tiene la clave de sus elementos protegidos. Introduce tu código de recuperación en Ajustes → Historial.";
+"The new recovery code works now. The old one no longer does." = "El nuevo código de recuperación ya funciona. El anterior ya no.";
+"The recovery code was not changed. Keep using the previous one." = "El código de recuperación no ha cambiado. Sigue usando el anterior.";
+"Damaged items that could not be opened: %d" = "Elementos dañados que no se pudieron abrir: %d";

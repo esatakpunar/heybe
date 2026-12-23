@@ -71,7 +71,9 @@ import AppKit
     @MainActor @discardableResult
     static func write(_ items: [NSPasteboardItem], to pasteboard: NSPasteboard = .general, recorded: Bool = false) -> Bool {
         guard !items.isEmpty else { return false }
-        pasteboard.clearContents()
+        // Protected content must not travel to the user's other devices.
+        if items.contains(where: { $0.types.contains(.init("org.nspasteboard.ConcealedType")) }) { pasteboard.prepareForNewContents(with: .currentHostOnly) }
+        else { pasteboard.clearContents() }
         let success = pasteboard.writeObjects(items)
         if success, !recorded, pasteboard.name == watchedName {
             ClipboardWatcher.recordOwnCopy(changeCount: pasteboard.changeCount)

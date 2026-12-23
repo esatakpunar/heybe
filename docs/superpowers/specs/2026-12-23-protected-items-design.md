@@ -76,3 +76,12 @@ prompt reveals nothing; clearing does not touch a newer copy; the recovery code
 opens the items without this Mac's key. The prompt itself, and pasting into
 another app after it, need a try-out on a real Mac: the prompt takes focus, and
 direct paste must still find the original text field.
+
+## Never give the security chip a damaged key
+
+On 2026-12-23 a measurement that passed deliberately altered keys to the Secure
+Enclave ended in a `SEP Panic` and restarted the Mac. The vault therefore stores
+a digest of the key, its public half and this Mac's identity, and checks it
+before every use. On a mismatch the chip is not touched and the recovery code is
+needed. Test damaged and foreign keys only with `SyntheticVaultKeys`, never with
+the real chip.

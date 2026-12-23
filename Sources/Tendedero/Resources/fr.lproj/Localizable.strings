@@ -502,9 +502,13 @@
 "The recovery code opens protected items after you move to a new Mac or erase this one. Heybe cannot show the old code again." = "Le code de récupération ouvre les éléments protégés après un changement de Mac ou l’effacement de celui-ci. Heybe ne peut pas réafficher l’ancien code.";
 "This Mac has no security chip for protected items." = "Ce Mac n’a pas de puce de sécurité pour les éléments protégés.";
 "This Mac's security chip locks your protected items. If you move to a new Mac or erase this one, only this code can open them. Keep it somewhere else, such as a password manager or on paper. It is shown only once." = "La puce de sécurité de ce Mac verrouille vos éléments protégés. Si vous changez de Mac ou effacez celui-ci, seul ce code pourra les ouvrir. Conservez-le ailleurs, par exemple dans un gestionnaire de mots de passe ou sur papier. Il n’est affiché qu’une seule fois.";
-"This item was protected on another Mac. Use your recovery code in Settings → History." = "Cet élément a été protégé sur un autre Mac. Utilisez votre code de récupération dans Réglages → Historique.";
 "This recovery code does not match." = "Ce code de récupération ne correspond pas.";
 "Unlock" = "Déverrouiller";
 "Use this after moving to a new Mac or erasing this one." = "À utiliser après un changement de Mac ou l’effacement de celui-ci.";
 "make a new recovery code" = "créer un nouveau code de récupération";
 "open a protected item" = "ouvrir un élément protégé";
+"Another copy of Heybe is using the protected items. Try again." = "Une autre copie de Heybe utilise les éléments protégés. Réessayez.";
+"This Mac does not have the key for its protected items. Enter your recovery code in Settings → History." = "Ce Mac n’a pas la clé de ses éléments protégés. Saisissez votre code de récupération dans Réglages → Historique.";
+"The new recovery code works now. The old one no longer does." = "Le nouveau code de récupération est actif. L’ancien ne fonctionne plus.";
+"The recovery code was not changed. Keep using the previous one." = "Le code de récupération n’a pas changé. Continuez à utiliser le précédent.";
+"Damaged items that could not be opened: %d" = "Éléments endommagés impossibles à ouvrir : %d";

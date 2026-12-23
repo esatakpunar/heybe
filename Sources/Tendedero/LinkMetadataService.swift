@@ -67,7 +67,7 @@ struct LinkMetadata: Equatable {
     }
     private func complete(_ id: UUID, key: String, token: Int, result: Result<LinkMetadata, Error>) async {
         defer { if token == generation { running[id] = nil; schedule() } }
-        guard enabled(), let record = try? store.item(id), record.deletedAt == nil else { return }
+        guard enabled(), let record = try? store.item(id), record.deletedAt == nil, record.kind == .link else { return }
         do {
             var thumbnail: String?
             if case let .success(metadata) = result {
@@ -83,7 +83,11 @@ struct LinkMetadata: Equatable {
                     else { try? FileManager.default.removeItem(at: file) }
                 }
             }
-            guard token == generation, !Task.isCancelled, enabled() else { return }
+            // The link may have been hidden or changed while the page or its picture loaded.
+            guard token == generation, !Task.isCancelled, enabled(), let current = try store.item(id), current.kind == .link, current.normalizedURL == record.normalizedURL else {
+                if let thumbnail { try? FileManager.default.removeItem(atPath: thumbnail) }
+                return
+            }
             try store.update(id) { value in
                 value.metadataAttemptedAt = Date()
                 switch result {

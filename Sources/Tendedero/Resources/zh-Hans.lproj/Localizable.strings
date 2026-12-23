@@ -502,9 +502,13 @@
 "The recovery code opens protected items after you move to a new Mac or erase this one. Heybe cannot show the old code again." = "更换 Mac 或抹掉这台 Mac 后，可用恢复代码打开受保护的项目。Heybe 无法再次显示旧代码。";
 "This Mac has no security chip for protected items." = "这台 Mac 没有受保护项目所需的安全芯片。";
 "This Mac's security chip locks your protected items. If you move to a new Mac or erase this one, only this code can open them. Keep it somewhere else, such as a password manager or on paper. It is shown only once." = "这台 Mac 的安全芯片会锁定受保护的项目。如果更换 Mac 或抹掉这台 Mac，只有此代码能打开它们。请将它保存在别处，例如密码管理器或纸上。它只显示一次。";
-"This item was protected on another Mac. Use your recovery code in Settings → History." = "此项目是在另一台 Mac 上保护的。请在“设置 → 历史记录”中使用恢复代码。";
 "This recovery code does not match." = "此恢复代码不匹配。";
 "Unlock" = "解锁";
 "Use this after moving to a new Mac or erasing this one." = "在更换 Mac 或抹掉这台 Mac 后使用。";
 "make a new recovery code" = "生成新的恢复代码";
 "open a protected item" = "打开受保护的项目";
+"Another copy of Heybe is using the protected items. Try again." = "另一个 Heybe 正在使用受保护的项目，请重试。";
+"This Mac does not have the key for its protected items. Enter your recovery code in Settings → History." = "这台 Mac 没有受保护项目的密钥。请在“设置 → 历史记录”中输入恢复代码。";
+"The new recovery code works now. The old one no longer does." = "新的恢复代码已生效，旧代码不再可用。";
+"The recovery code was not changed. Keep using the previous one." = "恢复代码未更改，请继续使用之前的代码。";
+"Damaged items that could not be opened: %d" = "因损坏而无法打开的项目：%d";

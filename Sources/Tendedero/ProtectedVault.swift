@@ -13,6 +13,8 @@ typealias VaultKeyAgreement = (P256.KeyAgreement.PublicKey) throws -> SharedSecr
 /// Where this Mac's private key lives. Tests replace it so they never prompt.
 @MainActor protocol VaultKeys {
     var isAvailable: Bool { get }
+    /// Changes on another Mac and when this one is erased.
+    var macIdentity: Data { get }
     func makeKey() throws -> (representation: Data, publicKey: Data)
     func unlock(_ representation: Data, reason: String) async throws -> VaultKeyAgreement
 }
@@ -21,6 +23,12 @@ typealias VaultKeyAgreement = (P256.KeyAgreement.PublicKey) throws -> SharedSecr
 /// refuses to use it until the user confirms with Touch ID or the Mac password.
 @MainActor struct EnclaveVaultKeys: VaultKeys {
     var isAvailable: Bool { SecureEnclave.isAvailable }
+    var macIdentity: Data {
+        var hardware = [UInt8](repeating: 0, count: 16), wait = timespec(tv_sec: 1, tv_nsec: 0)
+        guard gethostuuid(&hardware, &wait) == 0 else { return Data() }
+        let volume = try? URL(fileURLWithPath: NSHomeDirectory()).resourceValues(forKeys: [.volumeUUIDStringKey]).volumeUUIDString
+        return Data(hardware) + Data((volume ?? "").utf8)
+    }
     private func access() throws -> SecAccessControl {
         guard let access = SecAccessControlCreateWithFlags(nil, kSecAttrAccessibleWhenUnlockedThisDeviceOnly, [.privateKeyUsage, .userPresence], nil) else { throw ProtectedVault.Failure.unavailable }
         return access
@@ -34,7 +42,7 @@ typealias VaultKeyAgreement = (P256.KeyAgreement.PublicKey) throws -> SharedSecr
         let context = LAContext()
         do { try await context.evaluateAccessControl(access(), operation: .useKeyKeyExchange, localizedReason: reason) }
         catch let error as LAError where [.userCancel, .appCancel, .systemCancel].contains(error.code) { throw ProtectedVault.Failure.cancelled }
-        // A key made by another Mac's chip is refused here or on first use.
+        // The vault has already checked that this Mac made this exact key.
         guard let key = try? SecureEnclave.P256.KeyAgreement.PrivateKey(dataRepresentation: representation, authenticationContext: context) else { throw ProtectedVault.Failure.foreignKey }
         return { try key.sharedSecretFromKeyAgreement(with: $0) }
     }
@@ -69,23 +77,26 @@ enum RecoveryCode {
 /// Every item is encrypted twice: to this Mac's chip and to the recovery code.
 @MainActor final class ProtectedVault {
     enum Failure: Error, LocalizedError, Equatable {
-        case cancelled, unavailable, missing, damaged, foreignKey, wrongCode
+        case cancelled, unavailable, missing, damaged, foreignKey, wrongCode, busy
         var errorDescription: String? {
             switch self {
             case .cancelled: L("Cancelled")
             case .unavailable: L("This Mac has no security chip for protected items.")
             case .missing: L("The protected content is missing.")
             case .damaged: L("The protected content could not be read. It may be damaged.")
-            case .foreignKey: L("This item was protected on another Mac. Use your recovery code in Settings → History.")
+            case .foreignKey: L("This Mac does not have the key for its protected items. Enter your recovery code in Settings → History.")
+            case .busy: L("Another copy of Heybe is using the protected items. Try again.")
             case .wrongCode: L("This recovery code does not match.")
             }
         }
     }
-    private struct Entry: Codable { var device: Data; var recovery: Data }
-    private struct Contents: Codable {
+    private struct Entry: Codable, Equatable { var device: Data; var recovery: Data }
+    private struct Contents: Codable, Equatable {
         var version = 1
         var deviceKey: Data
         var devicePublic: Data
+        /// Ties the key to this Mac and shows any change to it.
+        var binding = Data()
         var recoveryPublic: Data
         var items = [String: Entry]()
     }
@@ -100,54 +111,127 @@ enum RecoveryCode {
     var isAvailable: Bool { keys.isAvailable }
     var exists: Bool { FileManager.default.fileExists(atPath: file.path) }
 
+    /// Also true when the vault came from another Mac but holds nothing.
+    var needsSetup: Bool {
+        guard exists else { return true }
+        guard let contents = try? read() else { return false }
+        return contents.items.isEmpty && !isOwnKey(contents)
+    }
     func create(recoveryCode: String) throws {
-        guard !exists else { throw Failure.damaged }
-        let key = try keys.makeKey()
-        try write(Contents(deviceKey: key.representation, devicePublic: key.publicKey, recoveryPublic: try RecoveryCode.key(recoveryCode).publicKey.x963Representation))
+        try withLock {
+            guard needsSetup else { throw Failure.damaged }
+            let key = try keys.makeKey()
+            var contents = Contents(deviceKey: key.representation, devicePublic: key.publicKey, recoveryPublic: try RecoveryCode.key(recoveryCode).publicKey.x963Representation)
+            contents.binding = binding(contents)
+            try write(contents)
+        }
     }
     /// Needs only public keys, so hiding never prompts.
     func seal(_ content: ProtectedContent, id: UUID) throws {
-        var contents = try read()
-        contents.items[id.uuidString] = try entry(JSONEncoder().encode(content), id: id.uuidString, in: contents)
-        try write(contents)
-        guard let saved = try read().items[id.uuidString], saved.device == contents.items[id.uuidString]?.device else { throw Failure.damaged }
+        try withLock {
+            var contents = try read(); try requireOwnKey(contents)
+            let sealed = try entry(JSONEncoder().encode(content), id: id.uuidString, in: contents)
+            contents.items[id.uuidString] = sealed
+            try write(contents)
+            guard try read().items[id.uuidString] == sealed else { throw Failure.damaged }
+        }
     }
     func open(_ id: UUID, reason: String) async throws -> ProtectedContent {
         let contents = try read()
         guard let entry = contents.items[id.uuidString] else { throw Failure.missing }
+        try requireOwnKey(contents)
         let agreement = try await keys.unlock(contents.deviceKey, reason: reason)
         return try decode(Self.decrypt(entry.device, publicKey: contents.devicePublic, purpose: Self.purpose("device", id.uuidString), agreement: agreement))
     }
     func remove(_ ids: [UUID]) throws {
         guard exists else { return }
-        var contents = try read(); let before = contents.items.count
-        for id in ids { contents.items[id.uuidString] = nil }
-        if contents.items.count != before { try write(contents) }
-    }
-    /// For a new or erased Mac: opens every item with the code and encrypts it to this Mac's chip.
-    func restore(recoveryCode: String) throws {
-        var contents = try read()
-        let recovery = try RecoveryCode.key(recoveryCode)
-        guard recovery.publicKey.x963Representation == contents.recoveryPublic else { throw Failure.wrongCode }
-        let opened = try contents.items.map { id, entry in
-            (id, try Self.decrypt(entry.recovery, publicKey: contents.recoveryPublic, purpose: Self.purpose("recovery", id)) { try recovery.sharedSecretFromKeyAgreement(with: $0) })
+        try withLock {
+            var contents = try read(); let before = contents.items.count
+            for id in ids { contents.items[id.uuidString] = nil }
+            if contents.items.count != before { try write(contents) }
         }
-        let key = try keys.makeKey(); contents.deviceKey = key.representation; contents.devicePublic = key.publicKey
-        for (id, data) in opened { contents.items[id] = try entry(data, id: id, in: contents) }
-        try write(contents)
     }
-    /// `confirm` runs after the user is identified and before anything changes,
-    /// so an unsaved new code never replaces a saved one.
+    /// For a new or erased Mac: opens every item with the code and encrypts it
+    /// to this Mac's chip. Returns how many items are damaged; those stay as
+    /// they are, and never cost the user the others.
+    @discardableResult func restore(recoveryCode: String) throws -> Int {
+        try withLock {
+            var contents = try read()
+            let recovery = try RecoveryCode.key(recoveryCode)
+            guard recovery.publicKey.x963Representation == contents.recoveryPublic else { throw Failure.wrongCode }
+            let opened = contents.items.compactMap { id, entry -> (String, Data)? in
+                (try? Self.decrypt(entry.recovery, publicKey: contents.recoveryPublic, purpose: Self.purpose("recovery", id)) { try recovery.sharedSecretFromKeyAgreement(with: $0) }).map { (id, $0) }
+            }
+            let damaged = contents.items.count - opened.count
+            // This Mac's own key may still open what the code cannot.
+            guard damaged == 0 || !isOwnKey(contents) && !opened.isEmpty else { throw Failure.damaged }
+            let key = try keys.makeKey(); contents.deviceKey = key.representation; contents.devicePublic = key.publicKey
+            contents.binding = binding(contents)
+            for (id, data) in opened { contents.items[id] = try entry(data, id: id, in: contents) }
+            try write(contents)
+            return damaged
+        }
+    }
+    /// `confirm` shows the new code. It runs only after every item is known to
+    /// work with it, and nothing is written until the user has saved it.
     func replaceRecoveryCode(with code: String, reason: String, confirm: () -> Bool = { true }) async throws {
         let recovery = try RecoveryCode.key(code).publicKey.x963Representation
-        let agreement = try await keys.unlock(read().deviceKey, reason: reason)
-        guard confirm() else { throw Failure.cancelled }
-        // Read after the prompt: an item may have been hidden while it was open.
-        var contents = try read(); contents.recoveryPublic = recovery
-        for (id, old) in contents.items {
-            contents.items[id] = try entry(Self.decrypt(old.device, publicKey: contents.devicePublic, purpose: Self.purpose("device", id), agreement: agreement), id: id, in: contents)
+        let first = try read(); try requireOwnKey(first)
+        let agreement = try await keys.unlock(first.deviceKey, reason: reason)
+        func converted(_ old: Contents) throws -> Contents {
+            guard old.deviceKey == first.deviceKey else { throw Failure.busy }
+            var contents = old; contents.recoveryPublic = recovery
+            for (id, value) in old.items {
+                contents.items[id] = try entry(Self.decrypt(value.device, publicKey: old.devicePublic, purpose: Self.purpose("device", id), agreement: agreement), id: id, in: contents)
+            }
+            return contents
         }
-        try write(contents)
+        let before = try read(), ready = try converted(before)
+        guard confirm() else { throw Failure.cancelled }
+        try withLock {
+            // An item may have been hidden while the code was on screen.
+            let current = try read()
+            try write(current == before ? ready : converted(current))
+        }
+    }
+
+    // MARK: This Mac's key
+
+    /// A damaged key can stop the whole Mac inside its security chip instead of
+    /// being refused. The chip therefore only ever receives a key that is byte
+    /// for byte what this Mac made; anything else needs the recovery code.
+    private func binding(_ contents: Contents) -> Data {
+        var hash = SHA256()
+        for part in [Data("heybe.binding.v1".utf8), keys.macIdentity, contents.deviceKey, contents.devicePublic] {
+            withUnsafeBytes(of: UInt64(part.count).littleEndian) { hash.update(bufferPointer: $0) }
+            hash.update(data: part)
+        }
+        return Data(hash.finalize())
+    }
+    private func isOwnKey(_ contents: Contents) -> Bool { contents.binding == binding(contents) }
+    private func requireOwnKey(_ contents: Contents) throws { guard isOwnKey(contents) else { throw Failure.foreignKey } }
+
+    // MARK: Lock
+
+    private var lockDepth = 0
+    /// Two copies of the app can share the library. Without this, one could
+    /// write its older vault over an item the other has just hidden.
+    func withLock<T>(_ body: () throws -> T) throws -> T {
+        if lockDepth == 0 {
+            try makeFolder()
+            let descriptor = Darwin.open(file.deletingLastPathComponent().appendingPathComponent(".lock").path, O_CREAT | O_RDWR | O_NOFOLLOW | O_CLOEXEC, 0o600)
+            guard descriptor >= 0 else { throw HistoryFiles.Failure.unsafeFile }
+            defer { close(descriptor) }
+            var attempts = 0
+            while flock(descriptor, LOCK_EX | LOCK_NB) != 0 {
+                attempts += 1
+                guard attempts < 50 else { throw Failure.busy }
+                usleep(20_000)
+            }
+            lockDepth += 1; defer { lockDepth -= 1 }
+            return try body()
+        }
+        return try body()
     }
 
     // MARK: Encryption
@@ -190,11 +274,15 @@ enum RecoveryCode {
         guard let contents = try? JSONDecoder().decode(Contents.self, from: Data(contentsOf: file)), contents.version == 1 else { throw Failure.damaged }
         return contents
     }
-    /// The new file is complete on disk before it takes the old one's place.
-    private func write(_ contents: Contents) throws {
+    @discardableResult private func makeFolder() throws -> URL {
         let folder = file.deletingLastPathComponent()
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         guard folder.resolvingSymlinksInPath().path == folder.standardizedFileURL.path else { throw HistoryFiles.Failure.unsafeFile }
+        return folder
+    }
+    /// The new file is complete on disk before it takes the old one's place.
+    private func write(_ contents: Contents) throws {
+        let folder = try makeFolder()
         let stage = folder.appendingPathComponent(".write-\(UUID())")
         guard FileManager.default.createFile(atPath: stage.path, contents: nil, attributes: [.posixPermissions: 0o600]) else { throw HistoryFiles.Failure.unsafeFile }
         do {

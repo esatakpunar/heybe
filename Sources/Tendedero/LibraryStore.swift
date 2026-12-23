@@ -842,7 +842,7 @@ extension String {
         try transform(&value); value.updatedAt = now()
         if previous.deletedAt == nil, value.deletedAt != nil { value.trashRevision = UUID() }
         else if previous.deletedAt != nil, value.deletedAt == nil { value.trashRevision = nil }
-        guard !value.isProtected || value.text == nil else { throw ProtectedItemError.locked }
+        guard !value.isProtected || value.hasNoContent else { throw ProtectedItemError.locked }
         if value.retainedAt != nil { try ensureOwned(&value) }
         guard (value.text?.utf8.count ?? 0) <= TextClipboardWatcher.maximumDataBytes, value.note.utf8.count <= TextClipboardWatcher.maximumDataBytes, value.title.utf8.count <= TextClipboardWatcher.maximumDataBytes else { throw HistoryFiles.Failure.unsafeFile }
         let textFileRollback = value.kind == .text ? try rewriteMaterializedText(previous, to: value.text ?? "") : nil
@@ -1319,6 +1319,8 @@ extension String {
         for value in twins + [old] {
             if let file = dragFile(of: value), files.isRegularFile(file) { try FileManager.default.removeItem(at: file) }
         }
+        // Before the item itself: a failure leaves it readable and is reported.
+        if !twins.isEmpty { try deletePermanently(twins.map(\.id)) }
         var value = LibraryRecord(id: id, kind: .text, createdAt: old.createdAt, updatedAt: now())
         value.protected = true; value.title = name; value.note = old.note
         value.favorite = old.favorite; value.onShelf = old.onShelf; value.retainedAt = old.retainedAt ?? now()
@@ -1329,8 +1331,7 @@ extension String {
         }
         invalidateTrashUndo([id]); invalidateShelfUndo([id])
         releaseDerivedFiles(of: [old])
-        if !twins.isEmpty { try deletePermanently(twins.map(\.id)) }
-        changed([id])
+        changed() // The kind can change, so every list reloads.
         // The item is protected already. A failure here is retried at launch.
         try? scrub()
     }
@@ -1348,7 +1349,7 @@ extension String {
         case .image: throw HistoryFiles.Failure.unsafeFile
         }
         try db.transaction { try put(value) }
-        invalidateTrashUndo([id]); changed([id])
+        invalidateTrashUndo([id]); changed()
     }
     /// SQLite leaves deleted text in free pages, old index segments and the
     /// write-ahead log. This rebuilds all three without it.

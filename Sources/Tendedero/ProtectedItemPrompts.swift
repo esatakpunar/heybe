@@ -35,7 +35,7 @@ import AppKit
         guard run(L("Enter your recovery code"), L("Use this after moving to a new Mac or erasing this one."), accessory: field, buttons: [L("Unlock"), L("Cancel")]) == .alertFirstButtonReturn else { return nil }
         return field.stringValue
     }
-    static func inform(_ message: String) { _ = run(message, "", accessory: nil, buttons: [L("OK")]) }
+    static func inform(_ message: String, _ detail: String = "") { _ = run(message, detail, accessory: nil, buttons: [L("OK")]) }
 
     private static func run(_ title: String, _ text: String, accessory: NSView?, buttons: [String]) -> NSApplication.ModalResponse {
         let alert = NSAlert(); alert.messageText = title; alert.informativeText = text; alert.accessoryView = accessory
@@ -59,7 +59,9 @@ private final class ClosureButton: NSButton {
 /// app takes over, and stays out of screen sharing where macOS allows that.
 @MainActor final class ProtectedItemWindow: NSPanel, NSWindowDelegate {
     var onCopy: (() -> Void)?
-    var onClose: (() -> Void)?
+    /// True when the user closed it, false when another window took over.
+    var onClose: ((Bool) -> Void)?
+    private var lostFocus = false
     private let copyButton: NSButton
     private let textView = NSTextView()
 
@@ -86,9 +88,9 @@ private final class ClosureButton: NSButton {
     override var canBecomeKey: Bool { true }
     override func cancelOperation(_ sender: Any?) { close() }
     @objc private func copyContent() { onCopy?(); copyButton.title = L("Copied") }
-    func windowDidResignKey(_ notification: Notification) { close() }
+    func windowDidResignKey(_ notification: Notification) { lostFocus = true; close() }
     func windowWillClose(_ notification: Notification) {
         textView.string = ""
-        let done = onClose; onClose = nil; done?()
+        let done = onClose; onClose = nil; done?(!lostFocus)
     }
 }

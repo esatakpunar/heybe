@@ -502,9 +502,13 @@
 "The recovery code opens protected items after you move to a new Mac or erase this one. Heybe cannot show the old code again." = "Bərpa kodu yeni Mac-ə keçdikdə və ya bunu sildikdə gizli elementləri açır. Heybe köhnə kodu yenidən göstərə bilmir.";
 "This Mac has no security chip for protected items." = "Bu Mac-də gizli elementlər üçün təhlükəsizlik çipi yoxdur.";
 "This Mac's security chip locks your protected items. If you move to a new Mac or erase this one, only this code can open them. Keep it somewhere else, such as a password manager or on paper. It is shown only once." = "Gizli elementləri bu Mac-in təhlükəsizlik çipi kilidləyir. Yeni Mac-ə keçsən və ya bunu silsən, onları yalnız bu kod aça bilər. Kodu başqa yerdə saxla, məsələn parol menecerində və ya kağızda. Yalnız bir dəfə göstərilir.";
-"This item was protected on another Mac. Use your recovery code in Settings → History." = "Bu element başqa Mac-də gizlədilib. Parametrlər → Tarixçə bölməsində bərpa kodunu istifadə et.";
 "This recovery code does not match." = "Bu bərpa kodu uyğun gəlmir.";
 "Unlock" = "Kilidi aç";
 "Use this after moving to a new Mac or erasing this one." = "Bunu yeni Mac-ə keçdikdən və ya bunu sildikdən sonra istifadə et.";
 "make a new recovery code" = "yeni bərpa kodu yaratmaq";
 "open a protected item" = "gizli elementi açmaq";
+"Another copy of Heybe is using the protected items. Try again." = "Gizli elementləri Heybe-nin başqa nüsxəsi istifadə edir. Yenidən cəhd et.";
+"This Mac does not have the key for its protected items. Enter your recovery code in Settings → History." = "Gizli elementlərin açarı bu Mac-də yoxdur. Parametrlər → Tarixçə bölməsində bərpa kodunu daxil et.";
+"The new recovery code works now. The old one no longer does." = "Yeni bərpa kodu artıq etibarlıdır. Köhnəsi artıq işləmir.";
+"The recovery code was not changed. Keep using the previous one." = "Bərpa kodu dəyişmədi. Əvvəlkini istifadə etməyə davam et.";
+"Damaged items that could not be opened: %d" = "Zədəli olduğu üçün açılmayan element: %d";

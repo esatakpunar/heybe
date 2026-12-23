@@ -502,9 +502,13 @@
 "The recovery code opens protected items after you move to a new Mac or erase this one. Heybe cannot show the old code again." = "復旧コードを使うと、新しいMacへの移行後やこのMacの消去後に保護された項目を開けます。以前のコードを再表示することはできません。";
 "This Mac has no security chip for protected items." = "このMacには、項目の保護に必要なセキュリティチップがありません。";
 "This Mac's security chip locks your protected items. If you move to a new Mac or erase this one, only this code can open them. Keep it somewhere else, such as a password manager or on paper. It is shown only once." = "保護された項目はこのMacのセキュリティチップでロックされます。新しいMacへの移行後やこのMacの消去後は、このコードでしか開けません。パスワードマネージャーや紙など、別の場所に保管してください。表示されるのは一度だけです。";
-"This item was protected on another Mac. Use your recovery code in Settings → History." = "この項目は別のMacで保護されました。設定 → 履歴で復旧コードを使ってください。";
 "This recovery code does not match." = "この復旧コードは一致しません。";
 "Unlock" = "ロックを解除";
 "Use this after moving to a new Mac or erasing this one." = "新しいMacへの移行後、またはこのMacの消去後に使います。";
 "make a new recovery code" = "新しい復旧コードを作成";
 "open a protected item" = "保護された項目を開く";
+"Another copy of Heybe is using the protected items. Try again." = "別のHeybeが保護された項目を使用中です。もう一度お試しください。";
+"This Mac does not have the key for its protected items. Enter your recovery code in Settings → History." = "このMacには保護された項目の鍵がありません。設定 → 履歴で復旧コードを入力してください。";
+"The new recovery code works now. The old one no longer does." = "新しい復旧コードが有効になりました。以前のコードは使えません。";
+"The recovery code was not changed. Keep using the previous one." = "復旧コードは変更されませんでした。以前のコードを引き続き使ってください。";
+"Damaged items that could not be opened: %d" = "破損のため開けなかった項目: %d";

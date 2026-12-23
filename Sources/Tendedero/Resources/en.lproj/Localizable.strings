@@ -502,9 +502,13 @@
 "The recovery code opens protected items after you move to a new Mac or erase this one. Heybe cannot show the old code again." = "The recovery code opens protected items after you move to a new Mac or erase this one. Heybe cannot show the old code again.";
 "This Mac has no security chip for protected items." = "This Mac has no security chip for protected items.";
 "This Mac's security chip locks your protected items. If you move to a new Mac or erase this one, only this code can open them. Keep it somewhere else, such as a password manager or on paper. It is shown only once." = "This Mac's security chip locks your protected items. If you move to a new Mac or erase this one, only this code can open them. Keep it somewhere else, such as a password manager or on paper. It is shown only once.";
-"This item was protected on another Mac. Use your recovery code in Settings → History." = "This item was protected on another Mac. Use your recovery code in Settings → History.";
 "This recovery code does not match." = "This recovery code does not match.";
 "Unlock" = "Unlock";
 "Use this after moving to a new Mac or erasing this one." = "Use this after moving to a new Mac or erasing this one.";
 "make a new recovery code" = "make a new recovery code";
 "open a protected item" = "open a protected item";
+"Another copy of Heybe is using the protected items. Try again." = "Another copy of Heybe is using the protected items. Try again.";
+"This Mac does not have the key for its protected items. Enter your recovery code in Settings → History." = "This Mac does not have the key for its protected items. Enter your recovery code in Settings → History.";
+"The new recovery code works now. The old one no longer does." = "The new recovery code works now. The old one no longer does.";
+"The recovery code was not changed. Keep using the previous one." = "The recovery code was not changed. Keep using the previous one.";
+"Damaged items that could not be opened: %d" = "Damaged items that could not be opened: %d";
