@@ -65,7 +65,7 @@ Panel keys are fixed. Library and preview keys can be changed or turned off in S
 - **Library.** A normal window with grid and list views, folders, tags, notes and an inspector that saves as you type. Search can also find images by what they show, on the device, when the optional models are bundled.
 - **Previews.** Images zoom from 100% to 400%, text can be edited in place and links show their title and picture. The arrow keys follow the filtered list you came from.
 - **Markup and crop.** Press ⌘E on an image: pen, marker, shapes, arrows, text and pixelate. Originals and editable marks are kept.
-- **Text in images.** Open an image with Space and drag over its text to select it, for example only a link. ⌘C copies the selection and ⌘Return pastes it.
+- **Text in images.** Open an image with Space and drag over its text to select it, for example only a link. ⌘C copies the selection, which also joins the list when its source (text or links) is on, and ⌘Return pastes it.
 - **Pixelate.** Turns part of an image into large blocks. The copied, pasted or exported image no longer contains what was there; the original stays in Heybe on your Mac. For passwords, a filled rectangle is safer still, because blocks keep the average colors.
 - **Screen recordings.** MP4 and MOV files can be previewed and trimmed.
 - **History.** Text, images and links each have their own retention of 1, 3, 7, 15 or 30 days. Copying the same text again refreshes its entry instead of adding another.

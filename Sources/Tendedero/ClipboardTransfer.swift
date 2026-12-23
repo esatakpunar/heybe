@@ -62,12 +62,18 @@ import AppKit
         if urls.count == 1 { item.setString(urls[0], forType: .URL) }
         return [item]
     }
+    /// The pasteboard the watchers read. Tests point it at their own.
+    static var watchedName = NSPasteboard.Name.general
+    /// Copying an item that is already in the history must not record it again.
+    /// `recorded` is for new content, such as text taken out of an image: the
+    /// watchers then treat it like a copy from any other app, with the same
+    /// source settings and the same exclusions.
     @MainActor @discardableResult
-    static func write(_ items: [NSPasteboardItem], to pasteboard: NSPasteboard = .general) -> Bool {
+    static func write(_ items: [NSPasteboardItem], to pasteboard: NSPasteboard = .general, recorded: Bool = false) -> Bool {
         guard !items.isEmpty else { return false }
         pasteboard.clearContents()
         let success = pasteboard.writeObjects(items)
-        if success, pasteboard.name == NSPasteboard.general.name {
+        if success, !recorded, pasteboard.name == watchedName {
             ClipboardWatcher.recordOwnCopy(changeCount: pasteboard.changeCount)
         }
         return success

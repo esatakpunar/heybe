@@ -67,6 +67,23 @@ import XCTest
         XCTAssertEqual(preview.textSelection.selectedText, link)
         XCTAssertTrue(preview.copySelectedText()); XCTAssertEqual(board.string(forType: .string), link)
     }
+    func testCopiedSelectionIsRecordedLikeACopyFromAnotherApp() throws {
+        guard ImageAnalyzer.isSupported else { return }
+        let f = try SyntheticFixture(); defer { f.cleanup() }
+        let board = NSPasteboard(name: .init("image-text-recorded-\(UUID())")), oldOwn = ClipboardWatcher.ownChangeCount
+        ClipboardTransfer.watchedName = board.name
+        defer { ClipboardTransfer.watchedName = .general; ClipboardWatcher.recordOwnCopy(changeCount: oldOwn); board.releaseGlobally() }
+        var links = [String](), texts = [String]()
+        let watcher = TextClipboardWatcher(source: SystemClipboardSource(name: board.name), onText: { texts.append($0) }, onLink: { links.append($0.absoluteString) }, capturesLinks: { true })
+        watcher.start(); defer { watcher.stop() }
+        let preview = try opened(f, board: board); defer { preview.requestClose() }
+        preview.textSelection.select(link); XCTAssertTrue(preview.copySelectedText()); watcher.check()
+        XCTAssertEqual(links, [link])
+        preview.textSelection.select(other); XCTAssertTrue(preview.copySelectedText()); watcher.check()
+        XCTAssertEqual(texts, [other])
+        XCTAssertTrue(ClipboardTransfer.write(ClipboardTransfer.textItems(["already in the history"]), to: board)); watcher.check()
+        XCTAssertEqual(texts, [other], "Heybe's copies of its own items stay out"); XCTAssertEqual(links, [link])
+    }
     func testEmptyPartsOfTheImageStillBelongToTheCanvasAndClearTheSelection() throws {
         guard ImageAnalyzer.isSupported else { return }
         let f = try SyntheticFixture(); defer { f.cleanup() }

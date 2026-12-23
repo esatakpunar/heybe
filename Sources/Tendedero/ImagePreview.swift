@@ -134,7 +134,7 @@ enum ImageMarkupCommand: CaseIterable, Equatable {
     /// Copies the text selected inside the image, if there is any.
     func copySelectedText() -> Bool {
         guard let text = textSelection.selectedText else { return false }
-        return ClipboardTransfer.write(ClipboardTransfer.textItems([text]), to: copyPasteboard)
+        return ClipboardTransfer.write(ClipboardTransfer.textItems([text]), to: copyPasteboard, recorded: true)
     }
     @discardableResult func replaceImage(url: URL) -> Bool {
         guard flushEdits() else { return false }

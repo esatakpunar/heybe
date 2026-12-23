@@ -13,12 +13,14 @@ protocol ClipboardSource {
 @MainActor
 struct SystemClipboardSource: ClipboardSource {
     // Access is lazy: constructing a disabled watcher does not read the pasteboard.
-    var changeCount: Int { NSPasteboard.general.changeCount }
+    var name = NSPasteboard.Name.general
+    private var pasteboard: NSPasteboard { NSPasteboard(name: name) }
+    var changeCount: Int { pasteboard.changeCount }
     var itemTypes: [[NSPasteboard.PasteboardType]] {
-        (NSPasteboard.general.pasteboardItems ?? []).map(\.types)
+        (pasteboard.pasteboardItems ?? []).map(\.types)
     }
     func data(forType type: NSPasteboard.PasteboardType, at index: Int) -> Data? {
-        guard let items = NSPasteboard.general.pasteboardItems, items.indices.contains(index) else { return nil }
+        guard let items = pasteboard.pasteboardItems, items.indices.contains(index) else { return nil }
         return items[index].data(forType: type)
     }
 }

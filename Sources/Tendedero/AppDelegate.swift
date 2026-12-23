@@ -67,7 +67,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var textPasteID: UUID?
     private lazy var imageTextCopy: ImageTextCopy? = line.library.map { store in
         ImageTextCopy(store: store, writeText: { [weak self] text in
-            ClipboardTransfer.write(ClipboardTransfer.textItems([text]), to: self?.isolatedCopyBoard ?? .general)
+            ClipboardTransfer.write(ClipboardTransfer.textItems([text]), to: self?.isolatedCopyBoard ?? .general, recorded: true)
         })
     }
     private(set) var commandPalette: CommandPalette?
