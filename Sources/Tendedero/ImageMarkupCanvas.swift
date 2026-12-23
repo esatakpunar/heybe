@@ -42,7 +42,7 @@ import QuartzCore
         layer?.addSublayer(baseImageLayer)
         overlay.wantsLayer = true
         overlay.render = { [weak self] rect in self?.drawOverlay(rect) }
-        addSubview(overlay)
+        addSubview(overlay); addSubview(textSelection)
         prepareBaseImage(); invalidateOverlay()
     }
     private func prepareBaseImage() {
@@ -70,6 +70,7 @@ import QuartzCore
         let scale = window?.backingScaleFactor ?? 1
         if baseImageLayer.contentsScale != scale { baseImageLayer.contentsScale = scale }
         if overlay.frame != bounds { overlay.frame = bounds }
+        if textSelection.frame != bounds { textSelection.frame = bounds }
         if overlay.bounds != bounds { overlay.bounds = bounds }
         CATransaction.commit()
     }
@@ -139,11 +140,16 @@ import QuartzCore
     }
     override var acceptsFirstResponder: Bool { true }
     // The floating nonactivating preview can remain non-key while another app
-    // is active. NSImageView otherwise discards the click before mouseDown.
+    // is active. NSImageView otherwise discards the click before mouseDown,
+    // which also moves the window and clears a text selection.
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool {
-        isMarkupEditing || isCropping || super.acceptsFirstMouse(for: event)
+        true
     }
-    override var mouseDownCanMoveWindow: Bool { !isCropping && !isMarkupEditing && zoomScroll?.canPan != true }
+    /// Text of the displayed image; it covers the canvas while browsing.
+    let textSelection = ImageTextSelection(frame: .zero)
+    /// The window is not movable by its background, because a drag over text
+    /// selects it. Empty parts of the image move the window from mouseDown.
+    override var mouseDownCanMoveWindow: Bool { false }
 
     func load(_ value: ImageMarkupDocument) {
         cancelGesture()
@@ -335,9 +341,10 @@ import QuartzCore
 
     override func mouseDown(with event: NSEvent) {
         if (!isMarkupEditing && !isCropping) || spaceHeld {
+            textSelection.resetSelection()
             if !isMarkupEditing && !isCropping && event.clickCount == 2 { zoomScroll?.resetZoom() }
             else if let scroll = zoomScroll, scroll.beginPan(at: scroll.viewportPoint(for: event)) { panning = true }
-            else if !isMarkupEditing { super.mouseDown(with: event) }
+            else if !isMarkupEditing { window?.performDrag(with: event) }
             return
         }
         if isCropping {

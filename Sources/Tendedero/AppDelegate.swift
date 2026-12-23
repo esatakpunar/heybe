@@ -788,7 +788,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         switch record.kind {
         case .image:
             guard let url = record.fileURL, !isRecordingFile(url),
-                  let value = ImagePreview(url: url, keyboardBindings: line.keyboardBindings, window: window) else { return false }
+                  let value = ImagePreview(url: url, copyPasteboard: isolatedCopyBoard, keyboardBindings: line.keyboardBindings, window: window) else { return false }
             image = value; text = nil; link = nil; controls = value.controls
             wireImageMarkup(value, id: record.id)
             value.onKey = { [weak self] in self?.handlePreviewKey($0, session: session) ?? false }
@@ -848,7 +848,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
     @discardableResult private func copyPreview(_ session: PanelPreviewSession) -> Bool {
         guard emptyPreview == nil, session.hasCurrentItem || actionablePreviewID == session.currentID, flushPreviewEdits(),
-              session.copy() else { return false }
+              preview?.copySelectedText() == true || session.copy() else { return false }
         linkPreview?.flashCopied(); textPreview?.flashCopied()
         if let image = preview {
             let copiedID = session.currentID
@@ -956,7 +956,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         guard let action = line.keyboardBindings.action(for: event, in: context) else { return false }
         switch action {
-        case .paste: if let id = actionablePreviewID { pasteItems([id]) }
+        case .paste:
+            guard let id = actionablePreviewID else { return true }
+            if let text = preview?.textSelection.selectedText, let store = line.library {
+                paste(ClipboardTransfer.textItems([text]), of: [id], store: store)
+            } else { pasteItems([id]) }
         case .finishEditing:
             if line.keyboardBindings.matches(.paste, event: event), let id = actionablePreviewID { pasteItems([id]) }
             else { return false }

@@ -3,6 +3,10 @@ import AppKit
 private final class ImagePreviewSurface: NSView {
     var arrange: () -> Void = {}
     override func layout() { super.layout(); arrange() }
+    /// The frame around a small image moves the window; around an edited one it does not.
+    var movesWindow: () -> Bool = { false }
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+    override func mouseDown(with event: NSEvent) { if movesWindow() { window?.performDrag(with: event) } else { super.mouseDown(with: event) } }
 }
 
 /// Menu-only annotation actions share the exact canvas operations used by the
@@ -27,6 +31,7 @@ enum ImageMarkupCommand: CaseIterable, Equatable {
     private var sourceURL: URL
     private var savedDocument = ImageMarkupDocument()
     private let surface: ImagePreviewSurface
+    private let copyPasteboard: NSPasteboard
     /// Images too small to hold the controls sit below them in a frame.
     private var isFramed = false
     private var preferredImageSize: NSSize
@@ -40,7 +45,9 @@ enum ImageMarkupCommand: CaseIterable, Equatable {
     var hasUnsavedMarkup: Bool { canvas.document != savedDocument || canvas.isTextEditing }
     var document: ImageMarkupDocument { canvas.document }
 
-    init?(url: URL, keyboardBindings: KeyboardBindings? = nil, window existing: ActionPreviewPanel? = nil) {
+    var textSelection: ImageTextSelection { canvas.textSelection }
+
+    init?(url: URL, copyPasteboard: NSPasteboard? = nil, keyboardBindings: KeyboardBindings? = nil, window existing: ActionPreviewPanel? = nil) {
         guard let image = makeThumbnail(url, maxPixels: 4000), image.size.width > 0, image.size.height > 0 else { return nil }
         let visible = (existing?.screen ?? QuickPanelWindow.screenUnderPointer())?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1000, height: 750)
         let fit = min(1, min(visible.width * 0.88 / image.size.width, visible.height * 0.82 / image.size.height))
@@ -50,6 +57,7 @@ enum ImageMarkupCommand: CaseIterable, Equatable {
         canvas = ImageMarkupCanvas(frame: NSRect(origin: .zero, size: size))
         surface = ImagePreviewSurface(frame: NSRect(origin: .zero, size: size))
         sourceURL = url; currentURL = url; preferredImageSize = image.size
+        self.copyPasteboard = copyPasteboard ?? .general
         super.init()
         controls.keyboardBindings = keyboardBindings ?? KeyboardBindings(defaults: .standard)
         (window as? ActionPreviewPanel)?.onKey = { [weak self] in self?.routeKey($0) ?? false }
@@ -61,7 +69,7 @@ enum ImageMarkupCommand: CaseIterable, Equatable {
         window.isReleasedWhenClosed = false; window.hidesOnDeactivate = false
         window.collectionBehavior = [.fullScreenAuxiliary, .canJoinAllSpaces]
         window.isOpaque = false; window.backgroundColor = .clear; window.hasShadow = true
-        window.level = .floating; window.delegate = self; window.isMovableByWindowBackground = true
+        window.level = .floating; window.delegate = self; window.isMovableByWindowBackground = false
         scroll.drawsBackground = false; scroll.borderType = .noBorder
         scroll.hasHorizontalScroller = false; scroll.hasVerticalScroller = false
         scroll.horizontalScrollElasticity = .none; scroll.verticalScrollElasticity = .none
@@ -81,6 +89,7 @@ enum ImageMarkupCommand: CaseIterable, Equatable {
         NSLayoutConstraint.activate([controls.topAnchor.constraint(equalTo: surface.topAnchor, constant: 10),
             controls.trailingAnchor.constraint(equalTo: surface.trailingAnchor, constant: -10)])
         toolbar.isHidden = true
+        surface.movesWindow = { [weak self] in self?.isMarkupEditing == false }
         surface.arrange = { [weak self] in self?.layoutSurface() }
         canvas.onChange = { [weak self] in self?.saveError = nil; self?.refreshCanvasGeometry(); self?.refreshToolbar() }
         canvas.onSelection = { [weak self] in self?.refreshCanvasGeometry(); self?.refreshToolbar() }
@@ -114,7 +123,19 @@ enum ImageMarkupCommand: CaseIterable, Equatable {
     }
     // Saving can move the immutable base into managed storage. Keep the active
     // selection, undo stack and viewport rather than reloading the same item.
-    func updateMarkupSource(_ url: URL, renderedURL: URL) { sourceURL = url; currentURL = renderedURL }
+    func updateMarkupSource(_ url: URL, renderedURL: URL) {
+        let changed = renderedURL != currentURL
+        sourceURL = url; currentURL = renderedURL
+        if changed { readText() }
+    }
+    private func readText() {
+        if isMarkupEditing { textSelection.clear() } else if let currentURL { textSelection.read(currentURL) }
+    }
+    /// Copies the text selected inside the image, if there is any.
+    func copySelectedText() -> Bool {
+        guard let text = textSelection.selectedText else { return false }
+        return ClipboardTransfer.write(ClipboardTransfer.textItems([text]), to: copyPasteboard)
+    }
     @discardableResult func replaceImage(url: URL) -> Bool {
         guard flushEdits() else { return false }
         guard url != currentURL else { return true }
@@ -123,14 +144,14 @@ enum ImageMarkupCommand: CaseIterable, Equatable {
         canvas.image = image; canvas.load(ImageMarkupDocument()); savedDocument = ImageMarkupDocument(); saveError = nil
         cropEntryWasMarkupEditing = nil; displayedCrop = nil; displayedCropping = false
         if isMarkupEditing { layoutSurface(); scroll.resetZoom() } else { fitBrowsingWindow() }
-        refreshToolbar(); return true
+        readText(); refreshToolbar(); return true
     }
     func beginMarkup() {
         guard !isMarkupEditing else { return }
         do { _ = try ImageMarkupRenderer.sourceImage(sourceURL) }
         catch { saveError = error.localizedDescription; controls.position.stringValue = error.localizedDescription; return }
-        browsingFrame = window.frame; isMarkupEditing = true; canvas.isMarkupEditing = true
-        window.isMovableByWindowBackground = false; toolbar.isHidden = false
+        browsingFrame = window.frame; isMarkupEditing = true; canvas.isMarkupEditing = true; readText()
+        toolbar.isHidden = false
         controls.setMarkupEditing(true); controls.installLeadingAccessory(toolbar); updateSurfaceBackground()
         let visible = window.screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1000, height: 750)
         let size = NSSize(width: min(visible.width * 0.94, max(860, window.frame.width)), height: min(visible.height * 0.88, max(480, window.frame.height)))
@@ -144,8 +165,7 @@ enum ImageMarkupCommand: CaseIterable, Equatable {
         guard flushEdits() else { return false }
         isMarkupEditing = false; canvas.isMarkupEditing = false; canvas.spaceHeld = false; cropEntryWasMarkupEditing = nil
         toolbar.closeTransientUI(); toolbar.isHidden = true; controls.installLeadingAccessory(nil); controls.setMarkupEditing(false)
-        window.isMovableByWindowBackground = true
-        fitBrowsingWindow(); browsingFrame = nil; refreshToolbar(); return true
+        fitBrowsingWindow(); browsingFrame = nil; readText(); refreshToolbar(); return true
     }
     func toggleMarkup() { if isMarkupEditing { _ = finishMarkup() } else { beginMarkup() } }
     func beginCrop() {
@@ -233,9 +253,9 @@ enum ImageMarkupCommand: CaseIterable, Equatable {
         savedDocument = canvas.document; saveError = nil; refreshToolbar(); return true
     }
     func requestClose() { if flushEdits() { window.close() } }
-    func show() { window.makeKeyAndOrderFront(nil) }
+    func show() { window.makeKeyAndOrderFront(nil); readText() }
     func windowShouldClose(_ sender: NSWindow) -> Bool { flushEdits() }
-    func windowWillClose(_ notification: Notification) { toolbar.closeTransientUI(); canvas.cancelGesture(); onClose?() }
+    func windowWillClose(_ notification: Notification) { toolbar.closeTransientUI(); canvas.cancelGesture(); textSelection.clear(); onClose?() }
     func windowDidResignKey(_ notification: Notification) { canvas.cancelGesture() }
     func routeKey(_ event: NSEvent) -> Bool {
         // Native style popovers and the color panel own their editing/navigation

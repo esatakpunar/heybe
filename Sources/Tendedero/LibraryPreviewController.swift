@@ -93,7 +93,7 @@ import Combine
         case .image:
             guard let url = record.fileURL else { reusable?.close(); model.perform { throw HistoryFiles.Failure.unsafeFile }; currentID = nil; return }
             if isRecordingFile(url) { reusable?.close(); QuickLook.shared.show([url], at: 0); currentID = nil; return }
-            guard let preview = ImagePreview(url: url, keyboardBindings: model.keyboardBindings, window: reusable) else { reusable?.close(); model.perform { throw HistoryFiles.Failure.unsafeFile }; currentID = nil; return }
+            guard let preview = ImagePreview(url: url, copyPasteboard: model.copyPasteboard, keyboardBindings: model.keyboardBindings, window: reusable) else { reusable?.close(); model.perform { throw HistoryFiles.Failure.unsafeFile }; currentID = nil; return }
             image = preview; controls = preview.controls; wireImageMarkup(preview, id: id)
             preview.window.collectionBehavior = [.fullScreenAuxiliary, .canJoinAllSpaces]
             preview.onKey = { [weak self] in self?.handle($0) ?? false }; preview.onClose = { [weak self] in self?.didClose(token) }; wireMouseFocus(preview.window); preview.show()
@@ -151,6 +151,7 @@ import Combine
     }
     private func copy() {
         guard flush(), let id = currentID else { return }
+        if let image, image.copySelectedText() { image.controls.position.stringValue = L("Copied"); return }
         model.copyCurrent(id)
         if model.copiedIDs.contains(id) { text?.flashCopied(); link?.flashCopied(); image?.controls.position.stringValue = L("Copied") }
     }

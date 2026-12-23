@@ -140,8 +140,6 @@ import XCTest
         // existing browsing/window-drag path instead of changing all previews.
         window.sendEvent(key(53))
         XCTAssertFalse(preview.isMarkupEditing)
-        XCTAssertTrue(window.isMovableByWindowBackground)
-        XCTAssertTrue(canvas.mouseDownCanMoveWindow)
     }
 
     func testMouseDrawingToolsStoreNormalizedGeometryAndConstrainedShapes() throws {

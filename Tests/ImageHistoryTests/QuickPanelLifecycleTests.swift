@@ -1,4 +1,5 @@
 import AppKit
+import VisionKit
 #if !STANDALONE_TESTS
 import XCTest
 @testable import Tendedero
@@ -167,6 +168,18 @@ import XCTest
         let image = try s.store.captureImage(s.fixture.image()); try recognized("late", image, s.store)
         s.open(); s.panel.onCommand?(.pasteText); s.app.setRevealed(false); s.open(); s.spin(0.4)
         XCTAssertEqual(s.written, 0); XCTAssertTrue(s.pastedTo.isEmpty); XCTAssertTrue(s.app.isRevealed)
+    }
+    func testPasteFromPreviewSendsTheSelectedPartOfTheImagesText() throws {
+        guard ImageAnalyzer.isSupported else { return }
+        let s = try Setup(texts: []); defer { s.close() }
+        let file = try s.fixture.image(); try textImage(file, lines: [("https://github.com/example/project", 200), ("Another line", 60)])
+        try s.store.captureImage(file); s.open(); s.send(.preview)
+        let preview = try XCTUnwrap(s.app.preview); wait { preview.textSelection.transcript.contains("github") }
+        preview.textSelection.select("https://github.com/example/project")
+        XCTAssertTrue(preview.routeKey(panelKey(8, "c", .command)))
+        XCTAssertEqual(s.board.string(forType: .string), "https://github.com/example/project")
+        XCTAssertTrue(preview.routeKey(panelKey(36, "\r", .command))); wait { !s.pastedTo.isEmpty }
+        XCTAssertEqual(s.writtenText, ["https://github.com/example/project"])
     }
     func testPasteTextOnATextRowPastesIt() throws {
         let s = try Setup(texts: ["plain"]); defer { s.close() }
