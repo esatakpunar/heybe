@@ -120,14 +120,15 @@ final class HotKey {
     deinit { invalidate() }
 }
 
-/// The shortcut that shows and hides the panel: ⌃⌥T unless changed, or none.
+/// The shortcut that shows and hides the panel: ⌃⌥V unless changed, or none.
+/// Not ⌃⌥T: Rectangle resizes the front window with it out of the box.
 struct Shortcut: Equatable {
     var keyCode: Int
     var modifiers: NSEvent.ModifierFlags
     /// The key as typed, for the menu: "t", " ", "1".
     var key: String
 
-    static let standard = Shortcut(keyCode: kVK_ANSI_T, modifiers: [.control, .option], key: "t")
+    static let standard = Shortcut(keyCode: kVK_ANSI_V, modifiers: [.control, .option], key: "v")
 
     private static let defaultsKey = "shortcut"
 

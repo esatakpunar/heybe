@@ -47,8 +47,9 @@ No source-text or implementation-mirroring checks as behavioral proof.
 ## Boundaries
 
 - Try the app with `bash scripts/build-community.sh`: separate identity and
-  storage, no updates. Quit the original first; both use ⌃⌥T. The bundle
-  identifier is `io.github.esatakpunar.heybe`; changing it loses preferences and permissions.
+  storage, no updates. Quit the original first; both can manage the macOS
+  screenshot setting. The bundle identifier is `io.github.esatakpunar.heybe`;
+  changing it loses preferences and permissions.
 - Keep `LICENSE`, `THIRD_PARTY_NOTICES.md` and the attribution in the READMEs.
   Do not use the Tendedero or ClipBoardLine name or icon for this app. The app
   and menu bar icons share one shape in `Sources/Tendedero/HeybeIcon.swift`.

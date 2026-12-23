@@ -81,7 +81,7 @@ import XCTest
         XCTAssertTrue(FileManager.default.fileExists(atPath: movie.path))
     }
     func testToggleShortcutValidationAndUpstreamLinkAreForkSafe() {
-        XCTAssertTrue(Shortcut.standard.isUsable)
+        XCTAssertTrue(Shortcut.standard.isUsable); XCTAssertEqual(Shortcut.standard.display, "⌃⌥V")
         XCTAssertFalse(Shortcut(keyCode: -1, modifiers: .command, key: "a").isUsable)
         XCTAssertFalse(Shortcut(keyCode: 200, modifiers: .command, key: "a").isUsable)
         XCTAssertFalse(Shortcut(keyCode: 0, modifiers: .shift, key: "a").isUsable)

@@ -24,7 +24,7 @@ Kendin derlersen bu adım gerekmez. Otomatik güncelleme yok: yeni sürümü ind
 
 1. **Aç.** Heybe menü çubuğunda yaşar, Dock simgesi yoktur.
 2. **Ne toplanacağını seç.** Görsel ve metin yakalama kapalı gelir; ilk başta yalnız kopyalanan linkler toplanır. Diğerlerini boş panelden veya Ayarlar → Kaynaklar'dan aç.
-3. **⌃⌥T'ye bas.** Panel her uygulamanın üstünde, tam ekranda da açılır; imleç arama alanında, en yeni öğe seçilidir.
+3. **⌃⌥V'ye bas.** Panel her uygulamanın üstünde, tam ekranda da açılır; imleç arama alanında, en yeni öğe seçilidir.
 4. **Return'e bas.** Seçili öğe kopyalanır, panel kapanır, klavye önceki uygulamana döner.
 5. **İşe yarayanı sakla.** ⌘P sabitler. Sabitlenen, etiketlenen ve klasöre konan öğeler normal geçmiş süresi dolunca da kalır.
 
@@ -38,7 +38,7 @@ Kendin derlersen bu adım gerekmez. Otomatik güncelleme yok: yeni sürümü ind
 
 | Tuş | İş |
 | --- | --- |
-| `⌃⌥T` | Her uygulamadan paneli aç veya kapat (Ayarlar'dan değişir) |
+| `⌃⌥V` | Her uygulamadan paneli aç veya kapat (Ayarlar'dan değişir) |
 | Yazmak | Ara |
 | `↑ / ↓` | Önceki / sonraki satır |
 | `⇧↑ / ⇧↓` | Seçimi genişlet |
@@ -110,7 +110,7 @@ CLIPBOARDLINE_BUNDLE_MODELS=1 bash scripts/build-community.sh
 bash scripts/build-ui-tests.sh
 ```
 
-`build-community.sh`, `build/Heybe.app` üretir. Kendi kimliği (`io.github.esatakpunar.heybe`) ve kendi deposu vardır, otomatik güncellemesi yoktur; ClipBoardLine geçmişine dokunmaz. İkisi de varsayılan olarak ⌃⌥T'yi ve aynı macOS ekran görüntüsü ayarını kullanır; Heybe'yi denemeden önce ClipBoardLine'dan çık.
+`build-community.sh`, `build/Heybe.app` üretir. Kendi kimliği (`io.github.esatakpunar.heybe`) ve kendi deposu vardır, otomatik güncellemesi yoktur; ClipBoardLine geçmişine dokunmaz. İkisi de aynı macOS ekran görüntüsü ayarını yönetebilir; Heybe'yi denemeden önce ClipBoardLine'dan çık.
 
 ## Emeği geçenler
 

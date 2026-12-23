@@ -151,8 +151,28 @@ import OSLog
         task = nil
     }
 
+    /// Waits for the pressed keys before the source gives up the keyboard. Until
+    /// then a second ⌘Return stays here; in the target it could send a message.
     func paste(items: [NSPasteboardItem], dismiss: @escaping () -> Void,
                completion: @escaping (Outcome) -> Void) {
+        cancel()
+        guard !environment.inputReleased() else {
+            pasteNow(items: items, dismiss: dismiss, completion: completion); return
+        }
+        let token = generation
+        task = Task { [weak self] in
+            for _ in 0..<50 {
+                guard let self, token == generation, !Task.isCancelled else { return }
+                if environment.inputReleased() { break }
+                do { try await environment.pause() } catch { return }
+            }
+            guard let self, token == generation, !Task.isCancelled else { return }
+            pasteNow(items: items, dismiss: dismiss, completion: completion)
+        }
+    }
+
+    private func pasteNow(items: [NSPasteboardItem], dismiss: @escaping () -> Void,
+                          completion: @escaping (Outcome) -> Void) {
         cancel()
         let token = generation
         guard environment.trusted() else { completion(.permissionRequired); return }

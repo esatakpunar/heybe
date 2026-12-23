@@ -24,7 +24,7 @@ Building it yourself avoids that step. There are no automatic updates: download 
 
 1. **Open it.** Heybe lives in the menu bar and has no Dock icon.
 2. **Choose what to collect.** Image and text capture start off, so only copied links are collected at first. Turn the others on from the empty panel or in Settings → Sources.
-3. **Press ⌃⌥T.** The panel opens over any app, also in full screen, with the cursor in the search field and the newest item selected.
+3. **Press ⌃⌥V.** The panel opens over any app, also in full screen, with the cursor in the search field and the newest item selected.
 4. **Press Return.** The selected item is copied, the panel closes and your previous app has the keyboard again.
 5. **Keep the useful things.** ⌘P pins an item. Pinned, tagged and filed items stay when the normal history expires.
 
@@ -38,7 +38,7 @@ Building it yourself avoids that step. There are no automatic updates: download 
 
 | Key | Action |
 | --- | --- |
-| `⌃⌥T` | Open or close the panel from any app (can be changed in Settings) |
+| `⌃⌥V` | Open or close the panel from any app (can be changed in Settings) |
 | Typing | Search |
 | `↑ / ↓` | Previous / next row |
 | `⇧↑ / ⇧↓` | Extend the selection |
@@ -110,7 +110,7 @@ CLIPBOARDLINE_BUNDLE_MODELS=1 bash scripts/build-community.sh
 bash scripts/build-ui-tests.sh
 ```
 
-`build-community.sh` creates `build/Heybe.app`. It has its own identity (`io.github.esatakpunar.heybe`), its own storage and no automatic updates, so it does not touch ClipBoardLine's history. Both use ⌃⌥T by default and the same macOS screenshot setting, so quit ClipBoardLine before trying Heybe.
+`build-community.sh` creates `build/Heybe.app`. It has its own identity (`io.github.esatakpunar.heybe`), its own storage and no automatic updates, so it does not touch ClipBoardLine's history. Both can manage the same macOS screenshot setting, so quit ClipBoardLine before trying Heybe.
 
 ## Credits
 

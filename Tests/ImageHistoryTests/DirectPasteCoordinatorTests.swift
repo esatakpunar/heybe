@@ -65,6 +65,22 @@ import XCTest
         return result
     }
 
+    /// In a chat or a terminal ⌘Return sends what is typed, so a second press
+    /// must still find the panel in front instead of the target app.
+    func testSourceKeepsTheKeyboardUntilThePasteKeysAreReleased() {
+        let f = DirectPasteFixture(), service = DirectPasteCoordinator(environment: f.environment)
+        f.prepare(service); f.inputReleased = false
+        var results = [DirectPasteCoordinator.Outcome]()
+        let press = { service.paste(items: ClipboardTransfer.textItems(["First"]), dismiss: f.dismiss) { results.append($0) } }
+        f.onPause = {
+            guard !f.inputReleased else { return }
+            XCTAssertEqual(f.dismissals, 0); XCTAssertEqual(f.frontmost, f.ownPID)
+            if f.pauseCount == 3 { press() }
+            if f.pauseCount == 6 { f.inputReleased = true }
+        }
+        press(); wait { !results.isEmpty }
+        XCTAssertEqual(results, [.pasted]); XCTAssertEqual(f.dismissals, 1); XCTAssertEqual(f.events, [f.targetPID])
+    }
     func testDirectPasteKeepsOriginalFieldAcrossOwnViewsAndSendsOnlyToCapturedProcess() throws {
         let f = DirectPasteFixture(), service = DirectPasteCoordinator(environment: f.environment)
         f.prepare(service)
@@ -266,7 +282,8 @@ import XCTest
             if f.pauseCount == 4 { f.inputReleased = true }
         }
         XCTAssertEqual(paste(service, fixture: f), .pasted)
-        XCTAssertEqual(f.pauseCount, 4); XCTAssertEqual(f.events, [f.targetPID])
+        // Four waits for the keys, one more for the target focus to settle.
+        XCTAssertEqual(f.pauseCount, 5); XCTAssertEqual(f.events, [f.targetPID])
     }
 
     func testDirectPasteRechecksFieldAndApplicationAfterClipboardWrite() throws {
