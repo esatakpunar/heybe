@@ -574,7 +574,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func updateStatusIcon() {
         let on = ClipboardWatcher.isEnabled || TextClipboardWatcher.isEnabled || LinkHistory.isEnabled
         let summary = StatusSummary(line: line)
-        statusItem?.button?.image = summary.image(symbol: AppIdentity.icon(filled: on, side: 18))
+        statusItem?.button?.image = AppIdentity.icon(filled: on, side: 18)
         let update = appUpdates.availableVersion != nil ? L("Update available") : nil
         statusItem?.button?.appearsDisabled = summary.count == 0 && update == nil
         statusItem?.button?.contentTintColor = update == nil ? nil : .systemBlue

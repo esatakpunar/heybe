@@ -30,7 +30,7 @@ import XCTest
         XCTAssertTrue(LanguagePreferences.set("", defaults: f.defaults, languages: ["en", "tr"]))
         XCTAssertNil(f.defaults.persistentDomain(forName: f.suite)?["AppleLanguages"]); XCTAssertEqual(f.defaults.integer(forKey: "textHistoryRetentionDays"), 7)
     }
-    func testStatusCountsEveryKindAndKeepsExactTotalsWithCappedBadge() throws {
+    func testStatusCountsEveryKind() throws {
         let f = try SyntheticFixture(); defer { f.cleanup() }
         let store = try LibraryStore(defaults: f.defaults, inbox: f.inbox, now: { f.date })
         let line = Line(defaults: f.defaults, inbox: f.inbox, now: { f.date }, library: store); _ = line.hang(try f.image())
@@ -38,8 +38,6 @@ import XCTest
         _ = line.links.add(try XCTUnwrap(URL(string: "https://example.com/one")))
         XCTAssertEqual(StatusSummary(line: line), StatusSummary(images: 1, texts: 2, links: 1))
         XCTAssertEqual(StatusSummary(line: line).count, 4)
-        XCTAssertEqual(StatusSummary(images: 10, texts: 50, links: 3).badge, "9+")
-        XCTAssertEqual(StatusSummary(images: 0, texts: 0, links: 0).badge, "0")
     }
     func testOCRIndexIsPersistentCachedAndPreservesPayloadThenReindexesEditedPixels() throws {
         let f = try SyntheticFixture(); defer { f.cleanup() }
