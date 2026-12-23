@@ -83,4 +83,14 @@ import XCTest
         XCTAssertNil(s.model.id(atVisibleSlot: 2, firstVisible: s.ids[1]))
         XCTAssertEqual(s.model.id(atVisibleSlot: 0, firstVisible: nil), s.ids[2])
     }
+    func testRowsNeverShowTheGeneratedNameOfACopiedImage() throws {
+        let f = try SyntheticFixture(); defer { f.cleanup() }
+        let store = try LibraryStore(defaults: f.defaults, inbox: f.inbox, now: { f.date })
+        let copied = try store.captureImage(f.image(owned: true)), saved = try store.captureImage(f.image(owned: false))
+        XCTAssertEqual(QuickPanelRow.title(try XCTUnwrap(store.item(copied.id))), L("Image"))
+        let file = try XCTUnwrap(store.item(saved.id))
+        XCTAssertEqual(QuickPanelRow.title(file), file.displayTitle, "A real file keeps its name")
+        try store.update(copied.id) { $0.title = "Receipt" }
+        XCTAssertEqual(QuickPanelRow.title(try XCTUnwrap(store.item(copied.id))), "Receipt")
+    }
 }

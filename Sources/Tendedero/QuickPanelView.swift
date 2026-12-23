@@ -127,7 +127,7 @@ private struct QuickPanelSearchField: NSViewRepresentable {
     func updateNSView(_ view: NSTextField, context: Context) {}
 }
 
-private struct QuickPanelRow: View {
+struct QuickPanelRow: View {
     let record: LibraryRecord
     let now: Date
     let selected: Bool
@@ -152,8 +152,12 @@ private struct QuickPanelRow: View {
         .accessibilityAction { model.select(record.id); send(.copyAndClose) }
     }
 
-    /// A link without a fetched title shows its address, not only its host.
+    /// A link without a fetched title shows its address, not only its host,
+    /// and a copied image never shows the identifier in its generated file name.
     static func title(_ record: LibraryRecord) -> String {
+        if record.kind == .image, record.shelfName == nil, record.displayTitle.range(of: #"^Clipboard [0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}$"#, options: .regularExpression) != nil {
+            return L("Image")
+        }
         guard record.kind == .link, record.shelfName == nil, record.metadataTitle?.isEmpty != false,
               let address = record.originalURL else { return record.displayTitle }
         return address.replacingOccurrences(of: #"^https?://(www\.)?"#, with: "", options: .regularExpression)
