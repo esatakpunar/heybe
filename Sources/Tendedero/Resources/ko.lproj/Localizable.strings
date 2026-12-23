@@ -461,3 +461,12 @@
 "Edit image" = "이미지 편집";
 "Paste text from image" = "이미지의 텍스트 붙여넣기";
 "This copy was built from source and does not update itself." = "이 사본은 소스에서 빌드되었으며 스스로 업데이트되지 않습니다.";
+"Pause clipboard for 1 hour" = "클립보드 1시간 일시 중지";
+"Resume clipboard" = "클립보드 다시 시작";
+"Paused until %@" = "%@까지 일시 중지됨";
+"Turn on a clipboard source first" = "먼저 클립보드 소스를 켜세요";
+"Nothing you copy during a pause is saved, not even later. Screenshots saved as files are still added." = "일시 중지 중에 복사한 내용은 나중에도 저장되지 않습니다. 파일로 저장된 스크린샷은 계속 추가됩니다.";
+"Excluded apps" = "제외된 앱";
+"Copies made while one of these apps is in front are not saved." = "이 앱 중 하나가 맨 앞에 있을 때 복사한 내용은 저장되지 않습니다.";
+"Add App…" = "앱 추가…";
+"Exclude" = "제외";

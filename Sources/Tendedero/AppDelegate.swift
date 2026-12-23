@@ -14,6 +14,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let startupError: String?
     private let isolatedCopyBoard: NSPasteboard?
     private let ownsKeyboardFocus: @MainActor () -> Bool
+    private let capture: CaptureControl
 
     override init() {
         do { line = Line(library: try LibraryStore(defaults: .standard, inbox: Inbox.folder), pruneOnLoad: false); startupError = nil }
@@ -22,16 +23,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             line = Line(defaults: UserDefaults(suiteName: "local.clipboardline.recovery")!, inbox: Inbox.folder.appendingPathComponent("Recovery"), pruneOnLoad: false)
         }
         clipboardSource = nil; watchesFiles = true
+        capture = CaptureControl()
         isolatedCopyBoard = nil
         ownsKeyboardFocus = { NSApp?.keyWindow != nil }
         directPaste = DirectPasteCoordinator()
         super.init()
     }
 
-    init(line: Line, clipboardSource: (any ClipboardSource)? = nil, watchesFiles: Bool = true, copyPasteboard: NSPasteboard? = nil, directPaste: DirectPasteCoordinator? = nil, ownsKeyboardFocus: (@MainActor () -> Bool)? = nil) {
+    init(line: Line, clipboardSource: (any ClipboardSource)? = nil, watchesFiles: Bool = true, copyPasteboard: NSPasteboard? = nil, directPaste: DirectPasteCoordinator? = nil, ownsKeyboardFocus: (@MainActor () -> Bool)? = nil, capture: CaptureControl? = nil) {
         self.line = line
         startupError = nil
         isolatedCopyBoard = copyPasteboard
+        self.capture = capture ?? CaptureControl()
         self.directPaste = directPaste ?? DirectPasteCoordinator()
         self.ownsKeyboardFocus = ownsKeyboardFocus ?? { NSApp?.keyWindow != nil }
         self.clipboardSource = clipboardSource; self.watchesFiles = watchesFiles
@@ -54,8 +57,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var folderWatchers: [ScreenshotWatcher] = []
     private lazy var clipboardWatcher: ClipboardWatcher = {
         let callback: (URL) -> Void = { [weak self] in self?.hangCapture($0) }
-        if let clipboardSource { return ClipboardWatcher(source: clipboardSource, folder: line.historyFiles.inbox, onImage: callback) }
-        return ClipboardWatcher(onImage: callback)
+        let allowed: () -> Bool = { [capture] in capture.allowsCapture }
+        if let clipboardSource { return ClipboardWatcher(source: clipboardSource, folder: line.historyFiles.inbox, isAllowed: allowed, onImage: callback) }
+        return ClipboardWatcher(isAllowed: allowed, onImage: callback)
     }()
     private var signalSources: [DispatchSourceSignal] = []
     private var hotKey: HotKey?
@@ -91,8 +95,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             self?.receiveCopiedText(text)
         }
         let link: (URL) -> Void = { [weak self] url in if let record = self?.line.links.add(url) { self?.metadataService?.request([record.id]) } }
-        if let clipboardSource { return TextClipboardWatcher(source: clipboardSource, onText: callback, onLink: link, capturesText: { TextClipboardWatcher.isEnabled }, capturesLinks: { LinkHistory.isEnabled }) }
-        return TextClipboardWatcher(onText: callback, onLink: link, capturesText: { TextClipboardWatcher.isEnabled }, capturesLinks: { LinkHistory.isEnabled })
+        let allowed: () -> Bool = { [capture] in capture.allowsCapture }
+        if let clipboardSource { return TextClipboardWatcher(source: clipboardSource, onText: callback, onLink: link, capturesText: { TextClipboardWatcher.isEnabled }, capturesLinks: { LinkHistory.isEnabled }, isAllowed: allowed) }
+        return TextClipboardWatcher(onText: callback, onLink: link, capturesText: { TextClipboardWatcher.isEnabled }, capturesLinks: { LinkHistory.isEnabled }, isAllowed: allowed)
     }()
     private var shortcutRecorder: ShortcutRecorder?
     private var shortcutRestoreWarning: String?
@@ -158,8 +163,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         restoreSettingsOnTermination()
 
+        capture.connect([clipboardWatcher, textWatcher])
+        capture.applicationActivated(NSWorkspace.shared.frontmostApplication?.bundleIdentifier)
         if ClipboardWatcher.isEnabled { clipboardWatcher.start() }
         refreshTextSources()
+        capture.$pausedUntil.receive(on: RunLoop.main).sink { [weak self] _ in self?.updateStatusIcon() }.store(in: &cancellables)
 
         registerShortcut()
 
@@ -189,8 +197,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         workspace.addObserver(forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main) { [weak self] notification in
             MainActor.assumeIsolated {
-                guard let self, !self.isPasting,
-                      let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication else { return }
+                guard let self, let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication else { return }
+                self.capture.applicationActivated(app.bundleIdentifier)
+                guard !self.isPasting else { return }
                 self.directPaste.recordActivation(app.processIdentifier)
             }
         }
@@ -327,6 +336,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if let icon = NSImage(named: "Tendedero") ?? NSApp.applicationIconImage { alert.icon = icon }
         NSApp.activate(ignoringOtherApps: true)
         if alert.runModal() == .alertFirstButtonReturn { setInbox(true) }
+    }
+
+    private func chooseExcludedApps() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.application]; panel.allowsMultipleSelection = true
+        panel.directoryURL = URL(fileURLWithPath: "/Applications", isDirectory: true)
+        panel.prompt = L("Exclude")
+        guard panel.runModal() == .OK else { return }
+        capture.exclude(panel.urls.compactMap { Bundle(url: $0)?.bundleIdentifier })
     }
 
     /// Watching the clipboard remains opt in through Settings.
@@ -574,17 +592,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         statusItem.menu = menu
     }
 
+    private var capturesAnything: Bool { ClipboardWatcher.isEnabled || TextClipboardWatcher.isEnabled || LinkHistory.isEnabled }
+
     /// The icon fills in while copied images or text are collected, so it shows at a
-    /// glance that the clipboard is being watched.
+    /// glance that the clipboard is being watched. A pause sign shows a pause.
     private func updateStatusIcon() {
-        let on = ClipboardWatcher.isEnabled || TextClipboardWatcher.isEnabled || LinkHistory.isEnabled
-        let summary = StatusSummary(line: line)
-        statusItem?.button?.image = AppIdentity.icon(filled: on, side: 18)
+        let summary = StatusSummary(line: line), paused = capturesAnything ? capture.pauseDescription : nil
+        statusItem?.button?.image = AppIdentity.icon(paused != nil ? HeybeIcon.paused : capturesAnything ? HeybeIcon.filled : HeybeIcon.outline, side: 18)
         let update = appUpdates.availableVersion != nil ? L("Update available") : nil
-        statusItem?.button?.appearsDisabled = summary.count == 0 && update == nil
+        statusItem?.button?.appearsDisabled = summary.count == 0 && update == nil && paused == nil
         statusItem?.button?.contentTintColor = update == nil ? nil : .systemBlue
-        statusItem?.button?.toolTip = [AppIdentity.name, summary.description, update].compactMap { $0 }.joined(separator: "\n")
-        statusItem?.button?.setAccessibilityLabel([AppIdentity.name, summary.description, update].compactMap { $0 }.joined(separator: ", "))
+        statusItem?.button?.toolTip = [AppIdentity.name, summary.description, paused, update].compactMap { $0 }.joined(separator: "\n")
+        statusItem?.button?.setAccessibilityLabel([AppIdentity.name, summary.description, paused, update].compactMap { $0 }.joined(separator: ", "))
     }
 
     func menuNeedsUpdate(_ menu: NSMenu) {
@@ -612,6 +631,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             guard let self else { return }
             NSWorkspace.shared.open(self.watcher?.folder ?? self.line.historyFiles.inbox)
         })
+        let pause = ClosureMenuItem(capture.pauseDescription.map { L("Resume clipboard") + " · " + $0 } ?? L("Pause clipboard for 1 hour")) { [weak self] in self?.capture.togglePause() }
+        pause.isEnabled = startupError == nil && (capturesAnything || capture.pausedUntil != nil)
+        menu.addItem(pause)
         menu.addItem(.separator())
         menu.addItem(ClosureMenuItem(L("Settings…"), key: ",") { [weak self] in self?.showSettings() })
         if let version = appUpdates.availableVersion, let build = appUpdates.availableBuild {
@@ -644,7 +666,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard startupError == nil else { showStartupFailure(); return }
         capturePasteTarget()
         if settingsController == nil {
-            let model = SettingsModel(line: line, allowsSystemChanges: watchesFiles, updates: appUpdates)
+            let model = SettingsModel(line: line, allowsSystemChanges: watchesFiles, updates: appUpdates, capture: capture)
             model.shortcutWarning = shortcutRestoreWarning
             model.onCommands = { [weak self] in self?.showCommands(origin: .application) }
             model.setImages = { [weak self] in self?.setClipboard($0) }
@@ -658,6 +680,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             model.openLibrary = { [weak self] in self?.showLibrary() }
             model.setScreenshots = { [weak self] in self?.setInbox($0) }
             model.addFolder = { [weak self] in self?.chooseExtraFolder() }
+            model.addExcludedApps = { [weak self] in self?.chooseExcludedApps() }
             model.removeFolder = { [weak self] folder in
                 Self.extraFolders.removeAll { $0.standardizedFileURL == folder.standardizedFileURL }
                 if self?.watchesFiles == true { self?.startWatcher() }
@@ -1221,6 +1244,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         value.canUndoLibraryTrash = line.library?.canUndoTrash == true
         value.activeFavorites = snapshot.inLibrary ? libraryController?.model.showingPinnedOnly == true : panelModel?.pinnedOnly == true
         value.panelOpen = isRevealed; value.libraryAvailable = line.library != nil
+        value.isCapturePaused = capture.pausedUntil != nil; value.canPauseCapture = startupError == nil && (capturesAnything || value.isCapturePaused)
         value.canCheckUpdates = watchesFiles && startupError == nil && appUpdates.isConfigured && !appUpdates.busy
         value.canInstallUpdate = watchesFiles && startupError == nil && appUpdates.availableVersion != nil && !appUpdates.busy
         switch snapshot.origin {
@@ -1460,6 +1484,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         case .toggleLine: toggle()
         case .copyLatestImage: copyLatest()
         case .openScreenshotsFolder: NSWorkspace.shared.open(watcher?.folder ?? line.historyFiles.inbox)
+        case .pauseCapture: capture.togglePause()
         case .checkUpdates: showUpdateSettings(); appUpdates.manualCheck()
         case .installUpdate:
             guard let build = appUpdates.availableBuild else { return }

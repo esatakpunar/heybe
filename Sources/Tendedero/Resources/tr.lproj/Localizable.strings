@@ -461,3 +461,12 @@
 "Edit image" = "Görseli düzenle";
 "Paste text from image" = "Görseldeki metni yapıştır";
 "This copy was built from source and does not update itself." = "Bu kopya kaynak koddan derlendi ve kendini güncellemez.";
+"Pause clipboard for 1 hour" = "Panoyu 1 saat duraklat";
+"Resume clipboard" = "Panoyu sürdür";
+"Paused until %@" = "%@ saatine kadar duraklatıldı";
+"Turn on a clipboard source first" = "Önce bir pano kaynağını aç";
+"Nothing you copy during a pause is saved, not even later. Screenshots saved as files are still added." = "Duraklatma sırasında kopyaladıkların kaydedilmez, sonradan da eklenmez. Dosya olarak kaydedilen ekran görüntüleri eklenmeye devam eder.";
+"Excluded apps" = "Hariç tutulan uygulamalar";
+"Copies made while one of these apps is in front are not saved." = "Bu uygulamalardan biri öndeyken yapılan kopyalar kaydedilmez.";
+"Add App…" = "Uygulama ekle…";
+"Exclude" = "Hariç tut";

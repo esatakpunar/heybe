@@ -461,3 +461,12 @@
 "Edit image" = "编辑图像";
 "Paste text from image" = "粘贴图像中的文字";
 "This copy was built from source and does not update itself." = "此副本由源代码构建，不会自行更新。";
+"Pause clipboard for 1 hour" = "暂停剪贴板 1 小时";
+"Resume clipboard" = "恢复剪贴板";
+"Paused until %@" = "已暂停至 %@";
+"Turn on a clipboard source first" = "请先开启一个剪贴板来源";
+"Nothing you copy during a pause is saved, not even later. Screenshots saved as files are still added." = "暂停期间复制的内容不会保存，之后也不会补存。存为文件的截图仍会添加。";
+"Excluded apps" = "排除的应用";
+"Copies made while one of these apps is in front are not saved." = "当这些应用之一位于最前时，复制的内容不会保存。";
+"Add App…" = "添加应用…";
+"Exclude" = "排除";

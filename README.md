@@ -95,6 +95,7 @@ While marking up: `V` select, `B` pen, `H` marker, `R` rectangle, `O` ellipse, `
 
 - **Stored on your device.** History, folders, tags, notes, thumbnails and search indexes stay local. There is no cloud sync. This is not a password vault; choose what you copy and keep.
 - **Image and text capture are opt-in.** Turning one on skips what is already on the clipboard. Copies marked as concealed or transient are skipped, and a copy that is only a payment card number or an IBAN is never saved.
+- **You decide where it looks.** Exclude apps such as your bank or password manager in Settings → Sources, or pause the clipboard for an hour from the menu bar. What you copy meanwhile is not added later.
 - **Text recognition and visual search run on the device.**
 - **Link details are optional network access.** When enabled, the app contacts the linked website or YouTube for a title and picture. Local addresses and links with known secret parameters are excluded.
 - **Pasting has its own permission.** ⌘Return checks the original text field and refuses secure or changed targets. Copying needs no permission.

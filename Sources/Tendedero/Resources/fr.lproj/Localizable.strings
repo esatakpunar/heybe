@@ -461,3 +461,12 @@
 "Edit image" = "Modifier l’image";
 "Paste text from image" = "Coller le texte de l’image";
 "This copy was built from source and does not update itself." = "Cette copie a été compilée depuis le code source et ne se met pas à jour elle-même.";
+"Pause clipboard for 1 hour" = "Suspendre le presse-papiers pendant 1 heure";
+"Resume clipboard" = "Reprendre le presse-papiers";
+"Paused until %@" = "Suspendu jusqu’à %@";
+"Turn on a clipboard source first" = "Activez d’abord une source du presse-papiers";
+"Nothing you copy during a pause is saved, not even later. Screenshots saved as files are still added." = "Ce que vous copiez pendant la pause n’est pas enregistré, même plus tard. Les captures d’écran enregistrées dans un fichier sont toujours ajoutées.";
+"Excluded apps" = "Apps exclues";
+"Copies made while one of these apps is in front are not saved." = "Les copies faites lorsqu’une de ces apps est au premier plan ne sont pas enregistrées.";
+"Add App…" = "Ajouter une app…";
+"Exclude" = "Exclure";

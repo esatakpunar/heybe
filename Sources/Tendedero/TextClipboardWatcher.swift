@@ -13,16 +13,17 @@ final class TextClipboardWatcher {
     private let onLink: ((URL) -> Void)?
     private let capturesText: () -> Bool
     private let capturesLinks: () -> Bool
+    private let isAllowed: () -> Bool
     private var timer: Timer?
     private var lastCount: Int?
 
     convenience init(onText: @escaping (String) -> Void, onLink: ((URL) -> Void)? = nil,
-                     capturesText: @escaping () -> Bool = { true }, capturesLinks: @escaping () -> Bool = { false }) {
-        self.init(source: SystemClipboardSource(), onText: onText, onLink: onLink, capturesText: capturesText, capturesLinks: capturesLinks)
+                     capturesText: @escaping () -> Bool = { true }, capturesLinks: @escaping () -> Bool = { false }, isAllowed: @escaping () -> Bool = { true }) {
+        self.init(source: SystemClipboardSource(), onText: onText, onLink: onLink, capturesText: capturesText, capturesLinks: capturesLinks, isAllowed: isAllowed)
     }
     init(source: any ClipboardSource, onText: @escaping (String) -> Void, onLink: ((URL) -> Void)? = nil,
-         capturesText: @escaping () -> Bool = { true }, capturesLinks: @escaping () -> Bool = { false }) {
-        self.source = source; self.onText = onText; self.onLink = onLink; self.capturesText = capturesText; self.capturesLinks = capturesLinks
+         capturesText: @escaping () -> Bool = { true }, capturesLinks: @escaping () -> Bool = { false }, isAllowed: @escaping () -> Bool = { true }) {
+        self.source = source; self.onText = onText; self.onLink = onLink; self.capturesText = capturesText; self.capturesLinks = capturesLinks; self.isAllowed = isAllowed
     }
     /// Enabling a source starts with the next copy, never the existing board.
     func skipCurrent() { lastCount = source.changeCount }
@@ -40,7 +41,7 @@ final class TextClipboardWatcher {
         guard capturesText() || capturesLinks() else { return }
         let count = source.changeCount
         guard count != lastCount else { return }; lastCount = count
-        guard count != ClipboardWatcher.ownChangeCount else { return }
+        guard count != ClipboardWatcher.ownChangeCount, isAllowed() else { return }
         let items = source.itemTypes
         guard !items.contains(where: { types in
             !ClipboardWatcher.privateTypes.isDisjoint(with: types) || types.contains(.fileURL)

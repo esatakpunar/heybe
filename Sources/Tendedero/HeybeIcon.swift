@@ -12,6 +12,11 @@ enum HeybeIcon {
         return bag.intersection(bag.copy(strokingWithWidth: 15, lineCap: .round, lineJoin: .round, miterLimit: 1))
     }()
 
+    /// The empty bag with a pause sign: shown while capture is paused.
+    static let paused: CGPath = [CGFloat(19), 34].reduce(outline) {
+        $0.union(CGPath(rect: CGRect(x: $1, y: 25, width: 9, height: 23), transform: nil))
+    }
+
     private static let gap: CGFloat = 7
 
     private static func shape(detailed: Bool) -> CGPath {

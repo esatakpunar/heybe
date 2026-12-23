@@ -461,3 +461,12 @@
 "Edit image" = "Edit image";
 "Paste text from image" = "Paste text from image";
 "This copy was built from source and does not update itself." = "This copy was built from source and does not update itself.";
+"Pause clipboard for 1 hour" = "Pause clipboard for 1 hour";
+"Resume clipboard" = "Resume clipboard";
+"Paused until %@" = "Paused until %@";
+"Turn on a clipboard source first" = "Turn on a clipboard source first";
+"Nothing you copy during a pause is saved, not even later. Screenshots saved as files are still added." = "Nothing you copy during a pause is saved, not even later. Screenshots saved as files are still added.";
+"Excluded apps" = "Excluded apps";
+"Copies made while one of these apps is in front are not saved." = "Copies made while one of these apps is in front are not saved.";
+"Add App…" = "Add App…";
+"Exclude" = "Exclude";

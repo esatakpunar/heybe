@@ -9,11 +9,11 @@ enum AppIdentity {
     static var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "Development" }
     static var build: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "—" }
     /// A template image, so the menu bar and the accent color tint it.
-    static func icon(filled: Bool, side: CGFloat) -> NSImage {
+    static func icon(_ shape: CGPath = HeybeIcon.filled, side: CGFloat) -> NSImage {
         let image = NSImage(size: NSSize(width: side, height: side), flipped: false) { _ in
             guard let context = NSGraphicsContext.current?.cgContext else { return false }
             context.scaleBy(x: side / 100, y: side / 100)
-            context.addPath(filled ? HeybeIcon.filled : HeybeIcon.outline); context.fillPath()
+            context.addPath(shape); context.fillPath()
             return true
         }
         image.isTemplate = true
@@ -28,6 +28,7 @@ final class SettingsModel: ObservableObject {
     let line: Line
     let allowsSystemChanges: Bool
     let updates: AppUpdateController
+    let capture: CaptureControl
     // Kept here rather than in the view: the view is rebuilt each time the
     // window opens, and would replay a stored request or forget a choice.
     @Published var updatesRequest = 0 { didSet { section = .updates } }
@@ -46,6 +47,7 @@ final class SettingsModel: ObservableObject {
     var openLibrary: () -> Void = {}
     var setScreenshots: (Bool) -> Void = { _ in }
     var addFolder: () -> Void = {}
+    var addExcludedApps: () -> Void = {}
     var removeFolder: (URL) -> Void = { _ in }
     var changeToggleShortcut: () -> Void = {}
     var setCopyShortcut: (KeyShortcut?) -> Void = { _ in }
@@ -57,10 +59,11 @@ final class SettingsModel: ObservableObject {
     private let launchLanguage: String
     private let pastePermissionGranted: () -> Bool
 
-    init(line: Line, allowsSystemChanges: Bool = true, languageDefaults: UserDefaults = .standard, updates: AppUpdateController? = nil,
+    init(line: Line, allowsSystemChanges: Bool = true, languageDefaults: UserDefaults = .standard, updates: AppUpdateController? = nil, capture: CaptureControl? = nil,
          pastePermissionGranted: @escaping () -> Bool = { AXIsProcessTrusted() }) {
         self.line = line; self.allowsSystemChanges = allowsSystemChanges
         self.updates = updates ?? AppUpdateController(enabled: allowsSystemChanges)
+        self.capture = capture ?? CaptureControl()
         self.languageDefaults = languageDefaults; launchLanguage = LanguagePreferences.selection(languageDefaults)
         self.pastePermissionGranted = pastePermissionGranted
     }
@@ -175,7 +178,7 @@ private struct SettingsView: View {
         HStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Image(nsImage: AppIdentity.icon(filled: true, side: 40)).foregroundStyle(.tint).accessibilityLabel(AppIdentity.name)
+                    Image(nsImage: AppIdentity.icon(side: 40)).foregroundStyle(.tint).accessibilityLabel(AppIdentity.name)
                     Text(AppIdentity.name).font(.headline)
                     Text(AppIdentity.version).font(.caption).foregroundStyle(.secondary)
                 }.padding(.horizontal, 12).padding(.top, 22)
@@ -247,6 +250,7 @@ private struct SettingsView: View {
             } header: { Text(L("Clipboard")) } footer: {
                 Text(L("Copies are saved locally. Text and link capture is silent. A single web address goes to Links; paragraphs stay as text."))
             }
+            CaptureControlSections(capture: model.capture, addApps: model.addExcludedApps)
             Section {
                 Toggle(L("Fetch link titles and thumbnails"), isOn: model.binding(get: { LinkMetadataService.isEnabled }, set: model.setMetadata))
             } header: { Text(L("Link previews")) } footer: {
@@ -396,6 +400,37 @@ private struct SettingsView: View {
 }
 
 @MainActor
+private struct CaptureControlSections: View {
+    @ObservedObject var capture: CaptureControl
+    let addApps: () -> Void
+    var body: some View {
+        Section {
+            HStack {
+                if let paused = capture.pauseDescription { Label(paused, systemImage: "pause.circle") }
+                Spacer()
+                Button(capture.pausedUntil == nil ? L("Pause clipboard for 1 hour") : L("Resume clipboard"), action: capture.togglePause)
+            }
+        } footer: {
+            Text(L("Nothing you copy during a pause is saved, not even later. Screenshots saved as files are still added."))
+        }
+        Section {
+            ForEach(capture.excludedApps, id: \.self) { app in
+                let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: app)
+                HStack {
+                    if let url { Image(nsImage: NSWorkspace.shared.icon(forFile: url.path)).resizable().frame(width: 24, height: 24).accessibilityHidden(true) }
+                    Text(url.map { FileManager.default.displayName(atPath: $0.path) } ?? app)
+                    Spacer()
+                    Button { capture.include(app) } label: { Image(systemName: "minus.circle") }.accessibilityLabel(L("Remove from list"))
+                }
+            }
+            Button(L("Add App…"), action: addApps)
+        } header: { Text(L("Excluded apps")) } footer: {
+            Text(L("Copies made while one of these apps is in front are not saved."))
+        }
+    }
+}
+
+@MainActor
 private struct AppUpdatesView: View {
     @ObservedObject var updates: AppUpdateController
     var body: some View {
@@ -409,7 +444,7 @@ private struct AppUpdatesView: View {
     @ViewBuilder private var channel: some View {
         Section {
             HStack(spacing: 16) {
-                Image(nsImage: AppIdentity.icon(filled: true, side: 44)).foregroundStyle(.tint)
+                Image(nsImage: AppIdentity.icon(side: 44)).foregroundStyle(.tint)
                 VStack(alignment: .leading, spacing: 5) {
                     Text(AppIdentity.name).font(.title3.bold())
                     Text("\(AppIdentity.version) · \(AppIdentity.build)").font(.caption).foregroundStyle(.secondary)

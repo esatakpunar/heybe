@@ -461,3 +461,12 @@
 "Edit image" = "Şəkli redaktə et";
 "Paste text from image" = "Şəkildəki mətni yapışdır";
 "This copy was built from source and does not update itself." = "Bu nüsxə mənbə koddan yığılıb və özünü yeniləmir.";
+"Pause clipboard for 1 hour" = "Panonu 1 saat dayandır";
+"Resume clipboard" = "Panonu davam etdir";
+"Paused until %@" = "Saat %@ qədər dayandırılıb";
+"Turn on a clipboard source first" = "Əvvəlcə bir pano mənbəyini aç";
+"Nothing you copy during a pause is saved, not even later. Screenshots saved as files are still added." = "Dayandırma zamanı kopyaladıqların saxlanmır, sonradan da əlavə olunmur. Fayl kimi saxlanan ekran görüntüləri əlavə olunmağa davam edir.";
+"Excluded apps" = "İstisna edilən tətbiqlər";
+"Copies made while one of these apps is in front are not saved." = "Bu tətbiqlərdən biri öndə olarkən edilən kopyalar saxlanmır.";
+"Add App…" = "Tətbiq əlavə et…";
+"Exclude" = "İstisna et";

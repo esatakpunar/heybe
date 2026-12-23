@@ -15,7 +15,7 @@ import XCTest
         return (0..<side).reduce(0) { sum, x in sum + (0..<side).filter { (bitmap.colorAt(x: x, y: $0)?.alphaComponent ?? 0) > 0.5 }.count }
     }
     func testMenuBarIconAdaptsToTheBarAndShowsWhetherAnythingIsCollected() throws {
-        let on = AppIdentity.icon(filled: true, side: 18), off = AppIdentity.icon(filled: false, side: 18)
+        let on = AppIdentity.icon(HeybeIcon.filled, side: 18), off = AppIdentity.icon(HeybeIcon.outline, side: 18)
         XCTAssertTrue(on.isTemplate); XCTAssertTrue(off.isTemplate); XCTAssertEqual(on.size, NSSize(width: 18, height: 18))
         XCTAssertGreaterThan(try ink(off), 300); XCTAssertGreaterThan(try ink(on), try ink(off) + 200)
         XCTAssertTrue(CGRect(x: 0, y: 0, width: 100, height: 100).contains(HeybeIcon.filled.boundingBoxOfPath), "Nothing may be cut off")

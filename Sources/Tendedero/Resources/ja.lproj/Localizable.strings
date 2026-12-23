@@ -461,3 +461,12 @@
 "Edit image" = "画像を編集";
 "Paste text from image" = "画像のテキストを貼り付け";
 "This copy was built from source and does not update itself." = "このコピーはソースからビルドされたもので、自動では更新されません。";
+"Pause clipboard for 1 hour" = "クリップボードを1時間一時停止";
+"Resume clipboard" = "クリップボードを再開";
+"Paused until %@" = "%@まで一時停止中";
+"Turn on a clipboard source first" = "先にクリップボードのソースをオンにしてください";
+"Nothing you copy during a pause is saved, not even later. Screenshots saved as files are still added." = "一時停止中にコピーした内容は、後からも保存されません。ファイルとして保存されたスクリーンショットは引き続き追加されます。";
+"Excluded apps" = "除外するアプリ";
+"Copies made while one of these apps is in front are not saved." = "これらのアプリが最前面にあるときのコピーは保存されません。";
+"Add App…" = "アプリを追加…";
+"Exclude" = "除外";

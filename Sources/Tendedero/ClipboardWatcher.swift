@@ -32,6 +32,7 @@ struct SystemClipboardSource: ClipboardSource {
 final class ClipboardWatcher {
     private let source: any ClipboardSource
     private let folder: URL
+    private let isAllowed: () -> Bool
     private let onImage: (URL) -> Void
     private var timer: Timer?
     private var lastCount: Int?
@@ -54,12 +55,13 @@ final class ClipboardWatcher {
     static let maximumDataBytes = 32 * 1024 * 1024
     static let maximumPixelCount = 40_000_000
 
-    convenience init(onImage: @escaping (URL) -> Void) {
-        self.init(source: SystemClipboardSource(), folder: Inbox.folder, onImage: onImage)
+    convenience init(isAllowed: @escaping () -> Bool = { true }, onImage: @escaping (URL) -> Void) {
+        self.init(source: SystemClipboardSource(), folder: Inbox.folder, isAllowed: isAllowed, onImage: onImage)
     }
 
-    init(source: any ClipboardSource, folder: URL, onImage: @escaping (URL) -> Void) {
+    init(source: any ClipboardSource, folder: URL, isAllowed: @escaping () -> Bool = { true }, onImage: @escaping (URL) -> Void) {
         self.source = source
+        self.isAllowed = isAllowed
         self.folder = folder
         self.onImage = onImage
     }
@@ -81,13 +83,16 @@ final class ClipboardWatcher {
         lastCount = nil
     }
 
+    /// The copy on the clipboard now is not imported later.
+    func skipCurrent() { lastCount = source.changeCount }
+
     /// Internal so tests can advance a synthetic clipboard without waiting for a timer.
     func check() {
         guard timer != nil else { return }
         let count = source.changeCount
         guard count != lastCount else { return }
         lastCount = count
-        guard count != Self.ownChangeCount else { return }
+        guard count != Self.ownChangeCount, isAllowed() else { return }
 
         let items = source.itemTypes
         // Check every item before requesting any image bytes. File copies are excluded
