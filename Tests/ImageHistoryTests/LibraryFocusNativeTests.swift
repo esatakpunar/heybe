@@ -189,7 +189,9 @@ import XCTest
         let window = try XCTUnwrap(controller.window)
         window.setFrame(NSRect(x: 40, y: 40, width: width, height: 700), display: false)
         controller.present()
-        XCTAssertEqual(window.frame.width, width)
+        // macOS fits the window to a smaller screen, such as a build server's 1024 points.
+        let available = try XCTUnwrap(window.screen).visibleFrame.width
+        XCTAssertEqual(window.frame.width, min(width, available))
     }
     func testSearchKeepsTheKeyboardAfterExpandingInANarrowWindow() throws {
         _ = NSApplication.shared
