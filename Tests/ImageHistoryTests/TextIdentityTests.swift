@@ -4,7 +4,7 @@ import XCTest
 @testable import Tendedero
 #endif
 
-@MainActor final class TextIdentityParityTests: HistoryTestCase {
+@MainActor final class TextIdentityTests: HistoryTestCase {
     private struct Contract: Decodable { let schemaVersion: Int; let cases: [Entry] }
     private struct Entry: Decodable { let id: String; let copies: [String] }
 

@@ -143,21 +143,21 @@ class ObservationPolicyTests(unittest.TestCase):
         self.assertEqual(labels_for(self.m, files=['docs/library-keyboard.md']), {'triage/needs-maintainer'})
 
     def test_external_code_cannot_become_merge_authorized_by_labels_or_ai(self):
-        labels = labels_for(self.m, files=['windows/main.cjs'], labels=['bug', 'safe-to-merge'],
+        labels = labels_for(self.m, files=['Sources/Tendedero/main.swift'], labels=['bug', 'safe-to-merge'],
                             ai_approved=True, additions=1, human_approved=True, current_ci=True)
         self.assertEqual(labels, {'triage/needs-maintainer', 'triage/sensitive'})
         assert_observation_only(self.cr, self.m)
 
     def test_dependencies_are_informational_even_for_the_real_bot(self):
-        self.assertEqual(labels_for(self.m, author='dependabot[bot]', files=['windows/package-lock.json']),
+        self.assertEqual(labels_for(self.m, author='dependabot[bot]', files=['Package.resolved']),
                          {'triage/needs-maintainer', 'triage/dependencies', 'triage/sensitive'})
 
     def test_dependency_file_is_classified_without_trusting_author(self):
-        self.assertIn('triage/dependencies', labels_for(self.m, files=['windows/package.json']))
+        self.assertIn('triage/dependencies', labels_for(self.m, files=['Package.swift']))
 
     def test_conflicted_localization_keeps_human_decision(self):
         self.assertEqual(labels_for(self.m, conflict=True,
-                         files=['Sources/Tendedero/Resources/tr.lproj/Localizable.strings', 'windows/locales.js']),
+                         files=['Sources/Tendedero/Resources/tr.lproj/Localizable.strings']),
                          {'triage/needs-maintainer', 'triage/sensitive', 'triage/localization', 'triage/conflict'})
 
     def test_missing_checks_never_produce_a_ready_label(self):
@@ -166,7 +166,7 @@ class ObservationPolicyTests(unittest.TestCase):
     def test_failed_pending_and_stale_checks_need_attention(self):
         for key in ['check-failure', 'check-pending', 'check-stale']:
             with self.subTest(key=key):
-                self.assertIn('triage/ci-attention', labels_for(self.m, **{key: ['windows']}))
+                self.assertIn('triage/ci-attention', labels_for(self.m, **{key: ['publication-guard']}))
 
     def test_sensitive_rename_matches_both_paths(self):
         self.assertIn('triage/sensitive', labels_for(self.m, files=['.github/workflows/security.yml', 'docs/old.txt']))
@@ -174,8 +174,7 @@ class ObservationPolicyTests(unittest.TestCase):
     def test_policy_workflows_native_code_and_identity_files_are_sensitive(self):
         for path in ['.coderabbit.yaml', '.mergify.yml', '.github/CODEOWNERS', 'AGENTS.md',
                      'Sources/Tendedero/PublicLinkNetwork.swift', 'Sources/UpdateInstaller/main.swift',
-                     'windows/preload.cjs', 'windows/lib/network.cjs', 'windows/native/windows-bridge.ps1',
-                     'scripts/check-secrets.py', 'contracts/shelf-behavior.json', 'Package.swift',
+                     'scripts/check-secrets.py', 'contracts/library-keyboard.json', 'Package.swift',
                      'update-config.json', 'credential-broker-config.json']:
             with self.subTest(path=path):
                 self.assertIn('triage/sensitive', labels_for(self.m, files=[path]))

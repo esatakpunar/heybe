@@ -8,7 +8,7 @@ Kısayola bas, birkaç harf yaz, Return'e bas. Kopyaladığın metinler, linkler
 
 [English README](README.md)
 
-> Bu, [ClipBoardLine](https://github.com/orkunisitmak/clipboardline) projesinin bağımsız bir fork'udur. Mac'te asılı rafların yerine ortada açılan tek bir liste paneli koyar. Yakalama, saklama, Kütüphane, önizleme ve işaretleme özellikleri orijinalden gelir. `windows/` klasörü orijinal Windows sürümünü değişmeden tutar.
+> Bu, [ClipBoardLine](https://github.com/orkunisitmak/clipboardline) projesinin bağımsız bir fork'udur. Yalnız Mac içindir ve asılı rafların yerine ortada açılan tek bir liste paneli koyar. Yakalama, saklama, Kütüphane, önizleme ve işaretleme özellikleri orijinalden gelir.
 
 Swift, AppKit, SwiftUI, Vision ve Core ML kullanır; Apple silicon veya Intel üzerinde macOS 14 ya da üstünü ister. [İndir](#kurulum) veya [kaynaktan derle](#kaynak-kodundan-derleme-ve-test).
 

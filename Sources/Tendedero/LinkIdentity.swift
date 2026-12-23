@@ -41,8 +41,7 @@ enum LinkIdentity {
 }
 
 /// An HTML copy that is one link and nothing else, by the linked representation rows
-/// of contracts/clipboard-admission.json. windows/lib/clipboard-policy.cjs follows
-/// the same steps. This reads attributes only; it never interprets markup.
+/// of contracts/clipboard-admission.json. This reads attributes only; it never interprets markup.
 enum LinkedHTML {
     /// The destination when the copy's label is the anchor's own text, or when the copy
     /// has no label. A paragraph that merely contains a link is not a link.

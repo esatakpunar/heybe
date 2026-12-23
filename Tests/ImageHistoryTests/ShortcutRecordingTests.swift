@@ -18,11 +18,9 @@ import XCTest
             }, unregister: { self.active[id] = nil }), action: action)
         }
     }
-    private struct NativeException: Decodable { let id: String; let macos: String; let windows: String; let reason: String }
     private struct Contract: Decodable {
         let commonGlobalActions: [String]
         let exitReasons: [String]
-        let nativeExceptions: [NativeException]
     }
     private func contract() throws -> Contract {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
@@ -108,11 +106,7 @@ import XCTest
         XCTAssertEqual(warnings, 1); XCTAssertFalse(global.isRegistered); XCTAssertTrue(registry.active.isEmpty)
         registry.blocked.remove(1); global.invalidate()
     }
-    func testNativeRecorderFocusReturnPolicyUsesASeparateNonactivatingPanel() throws {
-        let policy = try XCTUnwrap(contract().nativeExceptions.first { $0.id == "shortcut-recorder-return-focus" })
-        XCTAssertTrue(policy.macos.contains("NSPanel"))
-        XCTAssertTrue(policy.windows.contains("Record button"))
-        XCTAssertFalse(policy.reason.isEmpty)
+    func testNativeRecorderFocusReturnPolicyUsesASeparateNonactivatingPanel() {
         _ = NSApplication.shared
         let recorder = ShortcutRecorder()
         XCTAssertTrue(recorder.window.styleMask.contains(.nonactivatingPanel))

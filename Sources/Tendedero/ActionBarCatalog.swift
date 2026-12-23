@@ -375,7 +375,7 @@ enum ActionBarMenuAction: String, CaseIterable {
         }
     }
 
-    /// A subfolder reads "Parent / Child" (the whole parent chain, cycle-safe), as in the Library window and on Windows.
+    /// A subfolder reads "Parent / Child" (the whole parent chain, cycle-safe), as in the Library window.
     private static func folderPath(_ folder: LibraryCollection, _ byID: [UUID: LibraryCollection]) -> String {
         var names = [folder.name], visited: Set<UUID> = [folder.id], next = folder.parentID
         while let id = next, visited.insert(id).inserted, let parent = byID[id] { names.insert(parent.name, at: 0); next = parent.parentID }

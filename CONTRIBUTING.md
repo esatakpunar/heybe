@@ -18,7 +18,7 @@ swift scripts/check-strings.swift
 bash scripts/build-community.sh
 ```
 
-The last command creates `build/Heybe.app` for your Mac's architecture. It does not install or launch it. The development app is ad-hoc signed, uses bundle identifier `io.github.esatakpunar.heybe`, and stores history separately at `~/Library/Application Support/Heybe/Screenshots/`. Link enrichment defaults to off in this build. There are no in-app updates yet.
+The last command creates `build/Heybe.app` for your Mac's architecture. It does not install or launch it. The development app is ad-hoc signed, uses bundle identifier `io.github.esatakpunar.heybe`, and stores history separately at `~/Library/Application Support/Heybe/Screenshots/`. Link enrichment defaults to off in this build. It has no in-app updates; only signed releases do.
 
 Optional semantic image search models can be bundled explicitly:
 
@@ -33,12 +33,10 @@ Running `swift run` directly is not the packaged development workflow: it lacks 
 ### Changes and evidence
 
 - Use synthetic clipboard text, generated images and temporary directories in tests. Do not commit real clipboard contents, screenshots of accounts, library databases, API keys, private URLs, crash logs with personal paths, or signing material.
-- Add a focused regression test for a meaningful behavior fix. Run the affected tests and the platform's broader relevant checks; distinguish source tests from a real native UI journey.
+- Add a focused regression test for a meaningful behavior fix. Run the affected tests and the broader relevant checks; distinguish source tests from a real native UI journey.
 - Keep the English string keys and translations consistent. Document new shortcuts and test interaction with text editing and modifier keys.
 - Preserve dependency versions, attribution and complete license notices. Do not replace the official release trust key, frozen helper, certificate, bundle identifier or update configuration in order to distribute a community build.
 - Do not open a pull request with secrets in its history. Remove sensitive material before publishing and follow [SECURITY.md](SECURITY.md) if it was exposed.
-
-Windows has its own implementation and build instructions. A macOS build/test cannot certify a Windows installer, clipboard interaction or global keyboard hook. State which platform and package you actually exercised.
 
 ### How pull requests are reviewed
 
@@ -55,11 +53,11 @@ This project is maintained by one person, with automated help. To keep reviews f
 
 Heybe, ClipBoardLine'ın bağımsız bir fork'udur. Bir dalda çalışıp sorunu, yeni davranışı ve doğrulamayı anlatan PR açın. Klavye akışını, düzenlenebilir önizlemeleri, geçmiş sürelerini, geri alınabilir silmeyi ve gizlilik tercihlerini koruyun.
 
-macOS geliştirmesi için seçilmiş bir Xcode/Swift araç zinciri ve Python 3 gerekir. Yukarıdaki testlerden sonra `bash scripts/build-community.sh`, `build/Heybe.app` oluşturur; uygulamayı kurmaz veya açmaz. Uygulama kendi `io.github.esatakpunar.heybe` kimliğini ve ayrı veri klasörünü kullanır. Link önizlemesi varsayılan olarak kapalıdır; uygulama içi güncelleme henüz yoktur.
+macOS geliştirmesi için seçilmiş bir Xcode/Swift araç zinciri ve Python 3 gerekir. Yukarıdaki testlerden sonra `bash scripts/build-community.sh`, `build/Heybe.app` oluşturur; uygulamayı kurmaz veya açmaz. Uygulama kendi `io.github.esatakpunar.heybe` kimliğini ve ayrı veri klasörünü kullanır. Link önizlemesi varsayılan olarak kapalıdır; uygulama içi güncelleme yalnız imzalı sürümlerde vardır.
 
 Anlamsal arama modelleri isteğe bağlıdır: `CLIPBOARDLINE_BUNDLE_MODELS=1 bash scripts/build-community.sh`. Model olmadan yerel Vision OCR kullanılabilir. Çıplak `swift run` yerine, kaynakları ve ayrı veri alanı hazırlanan Dev paketini UI testi için kullanın.
 
-Testlerde yapay metin/görsel ve geçici dizin kullanın. Kişisel pano içeriği, hesap ekran görüntüsü, veritabanı, anahtar, özel URL veya imza dosyası commit etmeyin. Yeni kısayolları ve çevirileri güncel tutun. macOS'ta geçen testleri Windows'ta da geçmiş gibi sunmayın; gerçekten denediğiniz platformu ve paketi belirtin.
+Testlerde yapay metin/görsel ve geçici dizin kullanın. Kişisel pano içeriği, hesap ekran görüntüsü, veritabanı, anahtar, özel URL veya imza dosyası commit etmeyin. Yeni kısayolları ve çevirileri güncel tutun. Gerçekten denediğiniz macOS sürümünü ve paketi belirtin.
 
 ### PR'lar nasıl incelenir
 

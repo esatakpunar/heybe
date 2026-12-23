@@ -20,14 +20,12 @@ import XCTest
 @MainActor final class ClipboardAdmissionTests: HistoryTestCase {
     private struct Contract: Decodable {
         struct TextCase: Decodable { let name: String; let value: String; let capture: Bool }
-        struct LinkedCase: Decodable { let name: String; let platforms: [String]?; let formats: [String: String]; let url: String?; let text: String? }
+        struct LinkedCase: Decodable { let name: String; let formats: [String: String]; let url: String?; let text: String? }
         let privateMarkers: [String]
         let linkedRepresentationCases: [LinkedCase]
         let textCases: [TextCase]
     }
-    /// The macOS pasteboard types of a shared row; a row for another platform only is skipped.
-    private func pasteboard(_ row: Contract.LinkedCase) throws -> [NSPasteboard.PasteboardType: Data]? {
-        if let platforms = row.platforms, !platforms.contains("macos") { return nil }
+    private func pasteboard(_ row: Contract.LinkedCase) throws -> [NSPasteboard.PasteboardType: Data] {
         let types: [String: NSPasteboard.PasteboardType] = ["text/plain": .string, "text/html": .html]
         return try Dictionary(uniqueKeysWithValues: row.formats.map { (try XCTUnwrap(types[$0.key], row.name), Data($0.value.utf8)) })
     }
@@ -101,7 +99,7 @@ import XCTest
         defer { watcher.stop() }; watcher.start()
         var ran = 0
         for row in try contract().linkedRepresentationCases {
-            guard let item = try pasteboard(row) else { continue }
+            let item = try pasteboard(row)
             ran += 1; texts = []; links = []
             linksOn = true; source.copy([item]); watcher.check()
             if let url = row.url { XCTAssertEqual(links.map(\.absoluteString), [url], row.name); XCTAssertTrue(texts.isEmpty, row.name) }

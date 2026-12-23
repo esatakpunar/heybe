@@ -8,7 +8,7 @@ Press a shortcut, type a few letters, press Return. Copied text, links and image
 
 [Türkçe README](README.tr.md)
 
-> This is an independent fork of [ClipBoardLine](https://github.com/orkunisitmak/clipboardline). On the Mac it replaces the hanging shelves with one centered list panel. The capture, storage, Library, preview and markup features come from the original. The `windows/` folder still holds the original Windows edition, unchanged.
+> This is an independent fork of [ClipBoardLine](https://github.com/orkunisitmak/clipboardline). It is a Mac app and replaces the hanging shelves with one centered list panel. The capture, storage, Library, preview and markup features come from the original.
 
 It uses Swift, AppKit, SwiftUI, Vision and Core ML, and needs macOS 14 or later on Apple silicon or Intel. [Download it](#install) or [build it from source](#build-and-test-from-source).
 

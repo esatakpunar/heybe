@@ -327,7 +327,7 @@ struct PublicLinkNetwork: Sendable {
          exchange: @escaping Exchange = { plan, limit in try await PublicLinkExchange(limit: limit).run(plan) }) {
         self.resolve = resolve; self.exchange = exchange
     }
-    /// `deadline` bounds the whole call, redirects and DNS included, like Windows' 20 s metadata fetch.
+    /// `deadline` bounds the whole call, redirects and DNS included.
     func fetch(_ url: URL, limit: Int, deadline: Duration = .seconds(20), allowed: @escaping @Sendable (URL) -> Bool = { _ in true }) async throws -> PublicLinkResponse {
         return try await withThrowingTaskGroup(of: PublicLinkResponse.self) { group in
             group.addTask { try await follow(url, limit: limit, allowed: allowed) }
@@ -392,7 +392,7 @@ struct PublicLinkHTMLMetadata: Equatable, Sendable {
             .compactMap { PublicLinkDestination($0)?.url }
             .first
     }
-    /// Encoding sniffing order, as in windows/lib/network.cjs decodeHTML: UTF-8 BOM, Content-Type charset,
+    /// Encoding sniffing order: UTF-8 BOM, Content-Type charset,
     /// XML declaration (XHTML only), early <meta charset> outside comments, raw text and quoted attributes. Unknown labels fall
     /// through; undeclared bytes that are not UTF-8 are windows-1252. The first 2048 bytes are read as Latin-1
     /// only to find a label.
@@ -646,7 +646,7 @@ private struct HTMLText {
         return nil
     }
 
-    /// The text of the first title element whose text is at most 8192 scalars long. As on Windows, only the exact name opens
+    /// The text of the first title element whose text is at most 8192 scalars long. Only the exact name opens
     /// one (`<title-widget>` does not), and its start tag ends as `metaTag` ends a meta tag: a `>` inside a quoted value
     /// belongs to the value, and a tag whose quotes do not close ends at its first `>`.
     func titleText() -> String? {

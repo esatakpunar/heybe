@@ -2,9 +2,9 @@
 
 ## English
 
-Report security problems through the public repository's **Security → Report a vulnerability** feature when available. If private reporting is unavailable, open an issue requesting a private reporting channel; do not publish an exploit involving someone else's data, a credential, a clipboard sample or a private screenshot. Include the platform, published version, a synthetic reproduction and the expected result. Remove account names, paths, URLs with credentials, tokens and session cookies from evidence.
+Report security problems through the public repository's **Security → Report a vulnerability** feature when available. If private reporting is unavailable, open an issue requesting a private reporting channel; do not publish an exploit involving someone else's data, a credential, a clipboard sample or a private screenshot. Include the macOS version, published version, a synthetic reproduction and the expected result. Remove account names, paths, URLs with credentials, tokens and session cookies from evidence.
 
-We evaluate reports against the latest published build for each platform. The macOS and Windows implementations have different operating-system integrations; a fix on one platform does not establish that the other was tested.
+We evaluate reports against the latest published build.
 
 ### Trust boundaries
 
@@ -21,7 +21,7 @@ Do not disable Gatekeeper, grant broad system permissions, change Keychain trust
 
 Güvenlik sorunlarını, varsa public reponun **Security → Report a vulnerability** bölümünden özel olarak bildirin. Bu seçenek yoksa özel iletişim kanalı istemek için issue açın; başkasının verisini, anahtarını, pano içeriğini veya özel ekran görüntüsünü yayımlamayın. Platformu, yayımlanmış sürümü, yapay verilerle tekrar adımlarını ve beklenen sonucu ekleyin. Kanıtlardan kullanıcı adlarını, özel yolları, kimlik bilgili URL'leri, tokenları ve oturum çerezlerini çıkarın.
 
-Raporlar her platformun en son yayımlanan sürümüne göre değerlendirilir. macOS ve Windows işletim sistemiyle farklı yöntemlerle çalışır; bir platformdaki düzeltme diğerinin test edildiği anlamına gelmez.
+Raporlar en son yayımlanan sürüme göre değerlendirilir.
 
 - Resmî macOS paketleri ve güncelleme akışı imzalıdır. Kaynak kod commit'i tek başına uygulama güncellemesi değildir.
 - Kendiniz derlediğiniz **Heybe**, farklı uygulama kimliği ve veri klasörü kullanır. Güncelleyicisi kapalıdır; resmî imzanın veya kimlik bilgisi yardımcısının yerini alamaz.

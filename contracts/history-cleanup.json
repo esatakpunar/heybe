@@ -1,9 +1,5 @@
 {
   "schemaVersion": 1,
-  "defaultPlatforms": [
-    "macos",
-    "windows"
-  ],
   "records": [
     {
       "id": "temporary-image",

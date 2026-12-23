@@ -48,28 +48,13 @@ reviews:
         Check AppKit/main-actor ownership, asynchronous focus intent, cancellation,
         clipboard admission, native paste, recoverable deletion and existing stores.
         Preserve bundle/storage identities and compatibility update feed identities.
-        User-visible behavior needs matching Windows implementation or a reviewed
-        OS-native exception and the shared contracts. Source assertions or Windows
-        renderer tests on macOS do not prove native platform behavior.
-    - path: "windows/**"
-      instructions: >-
-        Check Electron sandbox/contextIsolation/IPC boundaries, untrusted clipboard
-        content, metadata destinations, redirects, credentials, updater signatures,
-        per-user installation and data preservation. Do not conflate devDependencies
-        with non-shipping code: Electron is the shipped runtime. Inspect every
-        manifest/lockfile change and require native source/packaged/installed evidence.
-    - path: "windows/locales.js"
-      instructions: >-
-        Frozen catalog of the original Windows edition; the Mac catalogs no longer
-        generate it. Compare the semantic key/value changes and placeholders;
-        do not discard this file from review because its diff is a long single line.
+        Source assertions do not prove native behavior.
     - path: ".github/**"
       instructions: >-
         Flag privileged fork execution, pull_request_target/workflow_run execution
         of untrusted code, unpinned actions, permission escalation and secret access.
-        Check actual exit-code propagation: npm audit followed by npm test in one
-        PowerShell block can hide an audit failure. Required CI names are
-        test-and-community-build, windows and publication-guard; missing/skipped or
+        Check actual exit-code propagation. Required CI names are
+        test-and-community-build and publication-guard; missing/skipped or
         old-SHA checks are not successful evidence. This review is advisory only.
 chat:
   auto_reply: false
@@ -84,7 +69,6 @@ knowledge_base:
     filePatterns:
       - AGENTS.md
       - CONTRIBUTING.md
-      - docs/cross-platform-parity.md
       - docs/review-automation.md
   learnings: {scope: local}
   linked_repositories: []

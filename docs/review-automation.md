@@ -9,8 +9,8 @@ signed update wire identities as part of automation setup.
 ## What the files do
 
 - `.coderabbit.yaml`: Turkish PR summaries and reviews, incremental review on push,
-  draft reviews disabled, and repository-specific Mac/Windows/privacy instructions.
-  Generated Windows locales and dependency lockfiles remain in review scope.
+  draft reviews disabled, and repository-specific Mac/privacy instructions.
+  Dependency lockfiles remain in review scope.
   Automatic approvals, author approval commands, fixes, generated tests/docstrings,
   conflict resolution, post-merge agents, third-party tracker writes and automatic
   label/reviewer assignment are disabled. Repository inheritance and cross-repository
@@ -35,7 +35,7 @@ signed update wire identities as part of automation setup.
 | `triage/sensitive` | Application, test, native helper, contract, update identity, policy or script paths changed. |
 | `triage/conflict` | The PR currently conflicts with its base. |
 | `triage/ci-attention` | A check is failed, pending or stale. Missing checks do not create a ready label. |
-| `triage/localization` | Shared Apple translation catalogs or the generated Windows catalog changed. |
+| `triage/localization` | Translation catalogs changed. |
 
 Mergify's `files` includes old and new paths for renames. Path labels therefore also
 identify a sensitive file moved elsewhere. All labels are navigation aids; anyone
@@ -47,25 +47,18 @@ security/configuration changes require Orkun's explicit decision.
 ## Current repository checks and limitations
 
 The existing jobs are `test-and-community-build` (Mac XCTest, localization and Dev
-build), `windows` (Node and native source/packaged/installed/updater acceptance), and
-`publication-guard` (public-source audit and history secret scan). Pages `deploy` is
-a publication workflow, not a substitute for these checks. Windows uses path
-filters: a configuration-only PR may have no Windows run. Missing, skipped, stale,
+build) and `publication-guard` (public-source audit and history secret scan). Pages `deploy` is
+a publication workflow, not a substitute for these checks. Missing, skipped, stale,
 cancelled or pending is not passing evidence for an application change.
 
 Before merging an application PR, a reviewer must re-fetch its **current head SHA**,
 base/integration state, trusted GitHub Actions check source and full applicable
-results. Bind native parity artifacts to that source revision. A successful old
+results. A successful old
 head or base-branch run does not verify the PR. Require a fresh maintainer decision
 after code changes; do not infer it from an old approval or a mutable label.
 
-Known inherited blockers from the repository review are not fixed here:
+A known inherited blocker from the repository review is not fixed here:
 
-- `windows.yml` runs `npm audit` followed by `npm test` in one PowerShell step; a
-  successful final command can mask an audit failure. Green CI alone is insufficient
-  until exit-code propagation is repaired and verified.
-- The reviewed lockfile includes Electron 44.9.0 and fast-uri 3.1.8 with public
-  advisories. Dependency resolution and native compatibility need separate review.
 - The connected integration previously received HTTP 403 reading branch-protection
   details. Protection was preserved; its full required-check/review/bypass settings
   were not certified. Do not activate an automatic lane on that assumption.

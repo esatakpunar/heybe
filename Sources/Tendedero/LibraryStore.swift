@@ -23,7 +23,7 @@ struct LibraryRecord: Codable, Equatable, Identifiable {
     /// records need no migration; every new trash transition gets a fresh value.
     var trashRevision: UUID?
     var retainedAt: Date?
-    /// Set on records made by New note; a capture never merges with or drops one, as on Windows.
+    /// Set on records made by New note; a capture never merges with or drops one.
     var createdAsNote: Bool?
     var favorite = false
     var onShelf = true
@@ -54,7 +54,7 @@ struct LibraryRecord: Codable, Equatable, Identifiable {
         if !name.isEmpty { return name }
         if kind == .link, let metadataTitle, !metadataTitle.isEmpty { return metadataTitle }
         if let text {
-            // The first line with visible content, as on Windows; "\r\n" is one Character in Swift.
+            // The first line with visible content; "\r\n" is one Character in Swift.
             let lines = text.split(omittingEmptySubsequences: false, whereSeparator: { $0 == "\n" || $0 == "\r\n" })
             return lines.lazy.map { $0.trimmingCharacters(in: .whitespaces) }.first { !$0.isEmpty }.map { String($0.prefix(120)) } ?? L("Untitled note")
         }
@@ -275,7 +275,7 @@ extension String {
         expire()
         try refoldSearch()
     }
-    /// Copies past their retention leave the shelves at launch and after every capture, as in the Windows store.
+    /// Copies past their retention leave the shelves at launch and after every capture.
     private func expire() { try? prune() }
     private func migrateLegacy() throws {
         guard try db.rows("SELECT value FROM metadata WHERE key='migration-v1'").isEmpty else { return }
@@ -532,7 +532,7 @@ extension String {
         if let existing = try LibrarySQL.decode(db.rows("SELECT payload FROM items WHERE path=? AND deleted IS NULL", [.text(url.standardizedFileURL.path)])).first { return existing }
         guard files.isRegularFile(url) else { throw HistoryFiles.Failure.unsafeFile }
         let date = capturedAt ?? now()
-        // The same pixels copied again move the existing item to the front and keep its pin, tags and folders, as on Windows.
+        // The same pixels copied again move the existing item to the front and keep its pin, tags and folders.
         // Match and insert in one write transaction, so two app instances copying the same image cannot both insert it.
         var fresh = LibraryRecord(id: UUID(), kind: .image, createdAt: date, updatedAt: date); fresh.path = url.standardizedFileURL.path; fresh.captureRevision = UUID()
         var moved: LibraryRecord?
@@ -880,7 +880,7 @@ extension String {
         }
         changed([id]); return value
     }
-    /// A mixed selection pins every item, as on Windows and as the action bar's
+    /// A mixed selection pins every item, as the action bar's
     /// Unpin title assumes; only a selection that is already fully pinned unpins.
     /// True when every id exists and is pinned; reads only the favorite column, in chunks under SQLite's variable limit.
     func allPinned(_ ids: [UUID]) throws -> Bool {

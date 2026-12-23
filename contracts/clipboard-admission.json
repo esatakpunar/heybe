@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "description": "Copied content admission before history, previews, indexing or metadata. Private markers on any item exclude the whole copy; a copy that is only a payment card number (Luhn) or an IBAN (ISO 13616 mod 97) is excluded; nonblank text bytes stay exact. With link capture on, each linkedRepresentationCases row is saved as the link in url or as the exact text in text; a row runs on both platforms unless platforms names the only one that has its representation (see the rich-link-representations exception in shelf-behavior.json). With link capture off every row with text/plain is saved as that text.",
+  "description": "Copied content admission before history, previews, indexing or metadata. Private markers on any item exclude the whole copy; a copy that is only a payment card number (Luhn) or an IBAN (ISO 13616 mod 97) is excluded; nonblank text bytes stay exact. With link capture on, each linkedRepresentationCases row is saved as the link in url or as the exact text in text. With link capture off every row with text/plain is saved as that text.",
   "privateMarkers": [
     "org.nspasteboard.ConcealedType",
     "org.nspasteboard.TransientType",
@@ -12,12 +12,6 @@
       "name": "HTML anchor with a plain display label",
       "formats": {"text/plain": "Read docs", "text/html": "<a href=\"https://example.com/docs?a=1&amp;b=2\">Read docs</a>"},
       "url": "https://example.com/docs?a=1&b=2"
-    },
-    {
-      "name": "URI list with a comment and a display label",
-      "platforms": ["windows"],
-      "formats": {"text/plain": "Read docs", "text/uri-list": "# copied URL\r\nhttps://example.com/from-uri\r\n"},
-      "url": "https://example.com/from-uri"
     },
     {
       "name": "only HTML URL no plain-text representation",

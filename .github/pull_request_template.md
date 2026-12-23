@@ -4,7 +4,7 @@
 
 **Type:** bug fix / translation / docs / test / feature (feature: link the accepted issue, e.g. `Closes #123`)
 
-**How did you test it?** (which platform: macOS, Windows, web)
+**How did you test it?** (macOS version, app or website)
 
 - [ ] One focused change
 - [ ] Linked issue for a feature

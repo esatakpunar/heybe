@@ -135,7 +135,7 @@ import XCTest
                       "<div data-value=\"<meta charset='windows-1252'>\"></div>"] {
             XCTAssertEqual(try page(decoy + "<meta charset=\"utf-8\"><title>\(title)</title>", .utf8).title, title)
         }
-        // Undeclared bytes that are not UTF-8 are windows-1252 like Windows, so 0x92 is a curly apostrophe, not a stripped control.
+        // Undeclared bytes that are not UTF-8 are windows-1252, so 0x92 is a curly apostrophe, not a stripped control.
         XCTAssertEqual(try page("<title>Café ’s</title>", .windowsCP1252).title, "Café ’s")
         XCTAssertEqual(try page("<title>\(title)</title>", .utf8).title, title)
     }
@@ -145,7 +145,7 @@ import XCTest
         let family = "👨\u{200D}👩\u{200D}👧", persian = "می\u{200C}خواهم"
         func parsed(_ html: String) throws -> PublicLinkHTMLMetadata { try PublicLinkHTMLMetadata(data: Data(html.utf8), url: url) }
         func title(_ html: String) throws -> String? { try parsed(html).title }
-        // Joiners build emoji sequences and Persian words; numeric references to them decode, as on Windows.
+        // Joiners build emoji sequences and Persian words; numeric references to them decode.
         XCTAssertEqual(try title("<title>\(family) \(persian)</title>"), "\(family) \(persian)")
         XCTAssertEqual(try title("<meta property='og:title' content='\(family)'>"), family)
         XCTAssertEqual(try title("<title>&#x1F468;&#x200D;&#x1F4BB; dev&#8204;x</title>"), "👨\u{200D}💻 dev\u{200C}x")
@@ -349,7 +349,7 @@ import XCTest
         let url = URL(string: "https://public.example.org/page")!
         func title(_ html: String) throws -> String? { try PublicLinkHTMLMetadata(data: Data(html.utf8), url: url).title }
         XCTAssertEqual(try title("<title-widget>" + String(repeating: "W", count: 600) + "</title-widget><title>Real</title>"), "Real")
-        // As on Windows, only ASCII whitespace, `/` or `>` ends the name.
+        // Only ASCII whitespace, `/` or `>` ends the name.
         for name in ["titlex", "title\u{A0}x", "title\u{B}x"] {
             XCTAssertEqual(try title("<\(name)>Fake</title><title>Real</title>"), "Real", name)
         }
@@ -363,7 +363,7 @@ import XCTest
         func title(_ html: String) throws -> String? { try PublicLinkHTMLMetadata(data: Data(html.utf8), url: url).title }
         XCTAssertEqual(try title("<title data-x=\"a>b\">Real</title>"), "Real")
         XCTAssertEqual(try title("<title data-x='a>b' lang=en>Real</title>"), "Real")
-        // A quote that never closes is text: the tag ends at its first `>`, as on Windows.
+        // A quote that never closes is text: the tag ends at its first `>`.
         XCTAssertEqual(try title("<title data-x=\"a>Real</title>"), "Real")
     }
 

@@ -41,7 +41,7 @@ pull_request_rules:
     conditions:
       - base = main
       - -closed
-      - 'files ~= ^(\.github/|\.coderabbit\.ya?ml$|\.mergify\.ya?ml$|AGENTS\.md$|CODEOWNERS$|SECURITY\.md$|PRIVACY\.md$|Package\.(swift|resolved)$|release-version\.json$|upstream-state\.json$|update-config\.json$|credential-broker-config\.json$|Sources/|Tests/|windows/|contracts/|scripts/)'
+      - 'files ~= ^(\.github/|\.coderabbit\.ya?ml$|\.mergify\.ya?ml$|AGENTS\.md$|CODEOWNERS$|SECURITY\.md$|PRIVACY\.md$|Package\.(swift|resolved)$|upstream-state\.json$|update-config\.json$|credential-broker-config\.json$|Sources/|Tests/|contracts/|scripts/)'
     actions:
       label:
         toggle: ["triage/sensitive"]
@@ -65,7 +65,7 @@ pull_request_rules:
     conditions:
       - base = main
       - -closed
-      - 'files ~= ^(Sources/Tendedero/Resources/[^/]+\.lproj/Localizable\.strings|windows/locales\.js)$'
+      - 'files ~= ^Sources/Tendedero/Resources/[^/]+\.lproj/Localizable\.strings$'
     actions:
       label:
         toggle: ["triage/localization"]

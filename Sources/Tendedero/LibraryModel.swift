@@ -112,7 +112,7 @@ import Combine
         case let .tag(id): "#" + (tags.first { $0.id == id }?.name ?? L("Tag"))
         }
     }
-    /// A subfolder reads "Parent / Middle / Child" (the whole parent chain, cycle-safe), as on Windows.
+    /// A subfolder reads "Parent / Middle / Child" (the whole parent chain, cycle-safe).
     func folderPath(_ id: UUID) -> String? {
         if let folderPaths { return folderPaths[id] }
         let byID = Dictionary(collections.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
@@ -437,7 +437,7 @@ import Combine
     func restore(_ ids: [UUID]? = nil) {
         let targets = ids ?? actionIDs
         guard !targets.isEmpty else { return }
-        // The restored items leave Trash: select the first one that remains, as Windows does.
+        // The restored items leave Trash: select the first one that remains.
         let priorPending = pendingKeyboardSelection, priorRestoring = restoringIDs
         if query.scope == .trash { pendingKeyboardSelection = (nil, query); restoringIDs.formUnion(targets) }
         do { try store.restore(targets) }
@@ -470,7 +470,7 @@ import Combine
         perform { try store.assign(actionIDs, to: folder, movingFrom: source) }
     }
     func addTag(_ name: String) { guard flushEdits() else { return }; perform { try store.addTag(name, to: actionIDs) } }
-    /// Remove a folder with its subfolders. Only a view of that subtree falls back to My library, as on Windows.
+    /// Remove a folder with its subfolders. Only a view of that subtree falls back to My library.
     func removeFolder(_ id: UUID) {
         guard flushEdits() else { return }
         let removed = Set(((try? store.collections()) ?? collections).filter { $0.id == id || $0.parentID == id }.map(\.id))

@@ -4,15 +4,11 @@ This repository is an independent fork of `orkunisitmak/clipboardline`. On the
 Mac it replaces the hanging shelves with one centered list panel. Design:
 `docs/superpowers/specs/2026-12-23-minimal-panel-design.md`.
 
-## Platforms
+## Platform
 
-The fork is Mac-first. `windows/` is the original Windows edition and stays
-unchanged until it gets its own design. A Mac feature does not need a Windows
-counterpart. The Windows workflow on GitHub runs only when started by hand.
-
-`contracts/shelf-behavior.json` describes the original shelves. Its Mac half is
-retired: only the Windows suite still executes it. Do not edit it to match the
-panel. `windows/locales.js` is frozen too; the Mac catalogs no longer generate it.
+Heybe is a Mac app only. The original's Windows edition was removed on
+2026-12-23 and stays in the git history. When taking a change from the original,
+leave its Windows half out.
 
 ## Website
 
@@ -33,7 +29,6 @@ update key from the Keychain; never print, export or replace either one, since
 installed copies accept only these. Publishing needs the user's request: first
 the GitHub release with the zip, then `build/release/appcast.xml` as
 `site/appcast.xml` on `main`. Installed copies offer the update from then on.
-`release-version.json` is the original's shared version; leave it alone.
 
 ## Checks
 
@@ -42,8 +37,6 @@ Run before every commit that changes behavior:
 - `bash scripts/test-fast.sh` (or `swift test`)
 - `swift scripts/check-strings.swift`: every `L("…")` key exists in all nine
   catalogs and no key is unused
-- `python3 scripts/test-cross-platform-parity.py`
-- `python3 scripts/check-release-version.py --require-windows`
 - `python3 scripts/audit-public.py` and `python3 scripts/check-secrets.py`
 
 No source-text or implementation-mirroring checks as behavioral proof.

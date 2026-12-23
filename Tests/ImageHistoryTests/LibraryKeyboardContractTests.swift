@@ -1,11 +1,10 @@
 import AppKit
-import CryptoKit
 #if !STANDALONE_TESTS
 import XCTest
 @testable import Tendedero
 #endif
 
-/// Executes the portable Library contract through the shipping model, Store and
+/// Executes the Library contract through the shipping model, Store and
 /// keyboard bindings. This intentionally proves model state rather than native
 /// first-responder placement; native pane/editor tests cover physical focus.
 @MainActor final class LibraryKeyboardContractTests: HistoryTestCase {
@@ -23,15 +22,6 @@ import XCTest
         }
         XCTAssertFalse(model.loading, "Library query did not finish: \(step)")
         XCTAssertEqual(model.pendingPageCount, 0, "Library summaries did not finish: \(step)")
-    }
-    private func revision() throws -> String {
-        if let value = ProcessInfo.processInfo.environment["GITHUB_SHA"] { return value }
-        let process = Process(); process.executableURL = URL(fileURLWithPath: "/usr/bin/git")
-        process.arguments = ["rev-parse", "HEAD"]; process.currentDirectoryURL = checkout
-        let output = Pipe(); process.standardOutput = output; process.standardError = Pipe()
-        try process.run(); process.waitUntilExit()
-        guard process.terminationStatus == 0 else { throw CocoaError(.fileReadUnknown) }
-        return String(decoding: output.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
     }
     private func event(_ step: [String: Any]) throws -> NSEvent {
         let code = try required(step["code"], String.self)
@@ -79,7 +69,7 @@ import XCTest
         let values = try required(contract["records"], [[String: Any]].self)
         let views = try required(contract["views"], [String: [String]].self)
         let scenarios = try required(contract["scenarios"], [[String: Any]].self)
-        var observations = [[String: Any]](), errors = [String]()
+        var observations = 0, errors = [String]()
         for scenario in scenarios {
             let scenarioID = try required(scenario["id"], String.self)
             let fixture = try SyntheticFixture(); defer { fixture.cleanup() }
@@ -108,7 +98,7 @@ import XCTest
             defer { _ = model.suspendUpdates(); board.releaseGlobally() }
             model.columns = try required(scenario["columns"], Int.self)
             // This acknowledges callback intent only. Native first responder
-            // placement is deliberately absent from these report observations.
+            // placement is deliberately absent from these observations.
             model.onContentFocus = {}
             if let mode = scenario["searchMode"] as? String { model.setSearchMode(try XCTUnwrap(LibraryQuery.SearchMode(rawValue: mode))) }
             waitForModel(model, step: "\(scenarioID):seed")
@@ -142,33 +132,12 @@ import XCTest
                 let actual = try snapshot(model, aliases: aliases, order: order)
                 var expected = try required(step["expect"], [String: Any].self)
                 expected["visible"] = try XCTUnwrap(views[try required(expected["visible"], String.self)])
-                observations.append(["scenarioId": scenarioID, "step": index, "actual": actual])
+                observations += 1
                 let matches = NSDictionary(dictionary: actual).isEqual(to: expected)
                 if !matches { errors.append(label) }
                 XCTAssertTrue(matches, "Shared Library contract \(label): expected \(expected), received \(actual)")
             }
         }
-        let report: [String: Any] = [
-            "schemaVersion": 1, "contractId": try required(contract["contractId"], String.self),
-            "contractSHA256": SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined(),
-            "platform": "macos", "hostPlatform": "darwin", "mode": "model", "sourceRevision": try revision(),
-            "observations": observations, "errors": errors
-        ]
-        if let destination = ProcessInfo.processInfo.environment["CLIPBOARDLINE_LIBRARY_KEYBOARD_REPORT"], !destination.isEmpty {
-            let path = URL(fileURLWithPath: destination, relativeTo: checkout)
-            try FileManager.default.createDirectory(at: path.deletingLastPathComponent(), withIntermediateDirectories: true)
-            try JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted, .sortedKeys]).write(to: path, options: .atomic)
-        }
-        // Existing CI uploads its shelf report as a single file. Keep the
-        // additional, independently hashed contract in that same authenticated
-        // artifact without expanding workflow or credential permissions.
-        if ProcessInfo.processInfo.environment["CLIPBOARDLINE_LIBRARY_KEYBOARD_REPORT"] == nil,
-           let destination = ProcessInfo.processInfo.environment["CLIPBOARDLINE_PARITY_REPORT"], !destination.isEmpty {
-            let path = URL(fileURLWithPath: destination, relativeTo: checkout)
-            var envelope = try required(JSONSerialization.jsonObject(with: Data(contentsOf: path)), [String: Any].self)
-            envelope["libraryKeyboard"] = report
-            try JSONSerialization.data(withJSONObject: envelope, options: [.prettyPrinted, .sortedKeys]).write(to: path, options: .atomic)
-        }
-        XCTAssertTrue(!observations.isEmpty && errors.isEmpty)
+        XCTAssertTrue(observations > 0 && errors.isEmpty)
     }
 }

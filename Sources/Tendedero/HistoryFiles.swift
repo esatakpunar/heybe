@@ -70,7 +70,7 @@ struct HistoryFiles {
         return original.deletingPathExtension().lastPathComponent + (url.pathExtension.isEmpty ? "" : "." + url.pathExtension)
     }
 
-    /// An item the user named exports under that name, as on Windows; the file keeps its extension.
+    /// An item the user named exports under that name; the file keeps its extension.
     static func exportName(for url: URL, originalPath: String?, title: String?) -> String {
         let base = exportName(for: url, originalPath: originalPath)
         var label = (title ?? "").components(separatedBy: CharacterSet(charactersIn: "/\\:").union(.controlCharacters)).joined(separator: "-")
