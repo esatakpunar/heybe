@@ -78,10 +78,11 @@ import XCTest
     }
     func testVisibleSlotCountsFromFirstVisibleRow() throws {
         let f = try SyntheticFixture(); defer { f.cleanup() }; let s = try setup(f, ["a", "b", "c"])
-        XCTAssertEqual(s.model.id(atVisibleSlot: 0, firstVisible: s.ids[1]), s.ids[1])
-        XCTAssertEqual(s.model.id(atVisibleSlot: 1, firstVisible: s.ids[1]), s.ids[0])
-        XCTAssertNil(s.model.id(atVisibleSlot: 2, firstVisible: s.ids[1]))
-        XCTAssertEqual(s.model.id(atVisibleSlot: 0, firstVisible: nil), s.ids[2])
+        s.model.firstVisibleIndex = { 1 }
+        XCTAssertEqual(s.model.id(atVisibleSlot: 0), s.ids[1])
+        XCTAssertEqual(s.model.id(atVisibleSlot: 1), s.ids[0])
+        XCTAssertNil(s.model.id(atVisibleSlot: 2))
+        s.model.firstVisibleIndex = { 0 }; XCTAssertEqual(s.model.id(atVisibleSlot: 0), s.ids[2])
     }
     func testRowsNeverShowTheGeneratedNameOfACopiedImage() throws {
         let f = try SyntheticFixture(); defer { f.cleanup() }

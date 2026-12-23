@@ -64,4 +64,14 @@ import XCTest
         for (code, text) in [(0, "a"), (9, "v"), (7, "x"), (125, "\u{F701}")] { XCTAssertNil(command(panelKey(UInt16(code), text, .command))) }
         XCTAssertNil(command(panelKey(125, "\u{F701}", .option)))
     }
+    func testCommandLettersWorkOnNonLatinLayouts() {
+        func key(_ code: UInt16, _ characters: String, _ plain: String, _ flags: NSEvent.ModifierFlags = .command) -> NSEvent {
+            NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags, timestamp: 0, windowNumber: 0, context: nil,
+                characters: characters, charactersIgnoringModifiers: plain, isARepeat: false, keyCode: code)!
+        }
+        XCTAssertEqual(command(key(40, "k", "ㅏ")), .actions); XCTAssertEqual(command(key(8, "c", "с")), .copy)
+        XCTAssertEqual(command(key(35, "ㅔ", "ㅔ")), .pin, "The key's position decides when no Latin letter is reported")
+        XCTAssertEqual(command(key(3, "f", "ㄹ", [.command, .shift])), .pinnedOnly)
+        XCTAssertNil(command(key(43, ";", ";")), "A Latin layout is never second-guessed")
+    }
 }

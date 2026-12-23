@@ -15,6 +15,14 @@ struct QuickPanelKeyState {
 /// The panel's fixed keys. Anything that returns nil belongs to the search field.
 enum QuickPanelKey {
     private static let digits: [UInt16] = [18, 19, 20, 21, 23, 22, 26, 28, 25]
+    private static let positions: [UInt16: String] = [8: "c", 6: "z", 16: "y", 35: "p", 37: "l", 43: ",", 40: "k", 31: "o", 3: "f"]
+
+    /// Korean, Russian and similar layouts report their own letter unless
+    /// Command is taken into account. The key's position is the last resort.
+    private static func latinCharacter(_ event: NSEvent) -> String? {
+        [event.characters, event.charactersIgnoringModifiers].lazy.compactMap { $0?.lowercased() }
+            .first { !$0.isEmpty && $0.unicodeScalars.allSatisfy { (0x21...0x7E).contains($0.value) } } ?? positions[event.keyCode]
+    }
 
     static func command(for event: NSEvent, state: QuickPanelKeyState) -> QuickPanelCommand? {
         guard event.type == .keyDown, !state.isComposing else { return nil }
@@ -35,7 +43,7 @@ enum QuickPanelKey {
         }
         // Letters and punctuation follow the typed character: the comma key,
         // for one, sits elsewhere on a Turkish keyboard.
-        let character = event.charactersIgnoringModifiers?.lowercased()
+        let character = latinCharacter(event)
         if flags == [.command, .shift] { return character == "f" ? .pinnedOnly : nil }
         guard flags == .command else { return nil }
         if let slot = digits.firstIndex(of: event.keyCode) { return .copySlot(slot) }

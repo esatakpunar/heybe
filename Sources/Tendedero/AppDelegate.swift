@@ -196,7 +196,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         workspace.addObserver(forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated {
                 guard let self, self.isRevealed, self.quickPanel?.isOnActiveSpace == false else { return }
-                self.setRevealed(false, restoreApplication: false)
+                self.closePanelAndItsWindows(restoreApplication: false)
             }
         }
         NotificationCenter.default.addObserver(
@@ -357,11 +357,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func hangCapture(_ url: URL) { line.hang(url) }
 
     @objc func toggle() {
-        if isRevealed {
-            // Unsaved edits that cannot be stored keep their preview open.
-            guard flushPreviewEdits() else { return }
-            setRevealed(false); closePreview()
-        } else { setRevealed(true) }
+        if isRevealed { closePanelAndItsWindows() } else { setRevealed(true) }
+    }
+
+    private func closePanelAndItsWindows(restoreApplication: Bool = true) {
+        // Unsaved edits that cannot be stored keep their preview open.
+        guard flushPreviewEdits() else { return }
+        setRevealed(false, restoreApplication: restoreApplication); closePreview()
+    }
+    /// Hiding a parent only hides its child windows: left open, a picker would
+    /// come back later with the items it was opened for.
+    private func closePickers(of parents: [NSWindow]) {
+        for window in [commandPalette?.window, pinFolderPicker?.window, tagPicker?.window, nameAndPinPicker?.window] {
+            if let window, let parent = window.parent, parents.contains(parent) { window.close() }
+        }
     }
 
     func setRevealed(_ on: Bool, restoreApplication: Bool = true) {
@@ -375,8 +384,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 panel.focusSearch()
             }
         } else {
-            let hadFocus = panel.isKeyWindow, application = previousApplication
+            let hadFocus = panel.isKeyWindow || panel.childWindows?.contains { $0.isKeyWindow } == true, application = previousApplication
             previousApplication = nil
+            closePickers(of: [panel, previewWindow].compactMap { $0 })
             panel.dismiss()
             if hadFocus && restoreApplication { application?.activate(options: []) }
         }
@@ -437,7 +447,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         case .copyAndClose: if copyFromPanel(model.actionIDs) { dismissAfterCopy() }
         case .copy: if copyFromPanel(model.actionIDs) { flashCopied() }
         case let .copySlot(slot):
-            if let id = model.id(atVisibleSlot: slot, firstVisible: model.firstVisibleID), copyFromPanel([id]) { dismissAfterCopy() }
+            if let id = model.id(atVisibleSlot: slot), copyFromPanel([id]) { dismissAfterCopy() }
         case .paste: pasteItems(model.actionIDs)
         case .preview: if let id = model.focusedID { showPanelPreview(id) }
         case .pin: model.togglePin()

@@ -16,8 +16,11 @@ import Combine
     @Published private(set) var isLoading = false
     @Published var notice: String?
     var onVisibleLinks: (([UUID]) -> Void)?
-    /// Reported by the view while scrolling; ⌘1–⌘9 count from here.
-    var firstVisibleID: UUID?
+    /// The index of the top row on screen, asked from the view at the moment a
+    /// numbered key needs it: rows can move without the list scrolling.
+    var firstVisibleIndex: () -> Int = { 0 }
+    /// Changes whenever the list has to show its first row again.
+    @Published private(set) var returnsToTop = 0
 
     let store: LibraryStore
     let pasteboard: NSPasteboard
@@ -33,6 +36,7 @@ import Combine
     /// Steps a held arrow key asked for beyond the loaded rows.
     private var owed: (delta: Int, extending: Bool)?
     private var waiting = [() -> Void]()
+    private var restarts = 0
     private var subscriptions = Set<AnyCancellable>()
 
     init(store: LibraryStore, pasteboard: NSPasteboard = .general, debounce: TimeInterval = 0.08) {
@@ -71,7 +75,7 @@ import Combine
     func togglePinnedOnly() { pinnedOnly.toggle(); restart() }
 
     private func restart(after delay: TimeInterval = 0) {
-        limit = Self.pageSize; selectsFirst = true; owed = nil
+        limit = Self.pageSize; selectsFirst = true; owed = nil; restarts += 1
         load(after: delay)
     }
 
@@ -108,8 +112,8 @@ import Combine
             self.isLoading = false
             if let owed = self.owed { self.owed = nil; self.move(owed.delta, extending: owed.extending) }
             guard !self.isLoading else { return }
-            let actions = self.waiting; self.waiting.removeAll()
-            actions.forEach { $0() }
+            // An action can start another load; the ones after it wait for that.
+            while !self.isLoading, !self.waiting.isEmpty { self.waiting.removeFirst()() }
         }
     }
 
@@ -123,6 +127,7 @@ import Combine
             return
         }
         let position = selectsFirst ? 0 : previous ?? 0
+        if selectsFirst { returnsToTop += 1 }
         selectsFirst = false
         selectOnly(records.isEmpty ? nil : records[min(position, records.count - 1)].id)
     }
@@ -154,6 +159,13 @@ import Combine
     /// Follows a batch rename without giving up the selection it works through.
     func focus(_ id: UUID) { if index(of: id) != nil { focusedID = id } }
     func move(_ delta: Int, extending: Bool = false) {
+        if isLoading, selectsFirst {
+            // The rows on screen are about to be replaced. The step belongs to
+            // the new ones, unless the query or filter changes once more.
+            let asked = restarts
+            waiting.append { [weak self] in if let self, self.restarts == asked { self.move(delta, extending: extending) } }
+            return
+        }
         guard let current = index(of: focusedID) else { return }
         if let pending = owed { owed = (pending.delta + delta, extending); return }
         let target = current + delta, next = max(0, min(rows.count - 1, target))
@@ -212,8 +224,8 @@ import Combine
         perform { items = try LibraryTransfer.dragItems(store.records(ids), store: store) }
         return items
     }
-    func id(atVisibleSlot slot: Int, firstVisible: UUID?) -> UUID? {
-        let index = (index(of: firstVisible) ?? 0) + slot
+    func id(atVisibleSlot slot: Int) -> UUID? {
+        let index = max(0, firstVisibleIndex()) + slot
         return rows.indices.contains(index) ? rows[index].id : nil
     }
     @discardableResult private func perform(_ work: () throws -> Void) -> Bool {

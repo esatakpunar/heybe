@@ -102,7 +102,7 @@ import XCTest
         s.app.nameAndPinPicker?.window.close(); s.spin(); XCTAssertTrue(s.app.isRevealed)
         let other = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 80, height: 40), styleMask: [.titled, .nonactivatingPanel], backing: .buffered, defer: false)
         other.isReleasedWhenClosed = false; defer { other.close() }
-        other.makeKeyAndOrderFront(nil); s.spin()
+        other.makeKeyAndOrderFront(nil); wait { !s.app.isRevealed }
         XCTAssertFalse(s.app.isRevealed); XCTAssertFalse(s.panel.isVisible)
     }
     func testNewCaptureNeverRevealsPanel() throws {
@@ -151,5 +151,45 @@ import XCTest
         s.app.textPreview?.controls.onMove(1); XCTAssertEqual(s.model.focusedID, session.currentID); XCTAssertEqual(session.record?.text, "b")
         s.app.textPreview?.controls.onPin(); settle(s.model); XCTAssertTrue(session.pinned)
         XCTAssertTrue(s.app.previewWindow === window); XCTAssertEqual(s.app.textPreview?.controls.position.stringValue, "2 / 3")
+    }
+    private func scrollView(in view: NSView?) -> NSScrollView? {
+        (view as? NSScrollView) ?? view?.subviews.lazy.compactMap { self.scrollView(in: $0) }.first
+    }
+    func testNumberedKeysCopyTheRowOnScreenAfterANewCopyArrives() throws {
+        let s = try Setup(); defer { s.close() }
+        s.open(); s.spin(0.2); s.app.toggle()
+        s.fixture.date.addTimeInterval(1); s.app.receiveCopiedText("newest"); s.open(); s.spin(0.2)
+        s.send(.copySlot(0)); XCTAssertEqual(s.board.string(forType: .string), "newest")
+        s.open(); s.spin(0.2)
+        s.fixture.date.addTimeInterval(1); s.app.receiveCopiedText("arrived while open"); settle(s.model); s.spin(0.2)
+        s.send(.copySlot(0)); XCTAssertEqual(s.board.string(forType: .string), "arrived while open")
+    }
+    func testNumberedKeysFollowScrollingAndReopeningReturnsToTheTop() throws {
+        let s = try Setup(texts: (0..<60).map { "row \($0)" }); defer { s.close() }
+        s.open(); s.spin(0.2)
+        let scroll = try XCTUnwrap(scrollView(in: s.panel.contentView)), top = scroll.contentView.bounds.origin.y
+        scroll.contentView.scroll(to: NSPoint(x: 0, y: top + 440)); scroll.reflectScrolledClipView(scroll.contentView); s.spin(0.2)
+        s.send(.copySlot(0)); XCTAssertEqual(s.board.string(forType: .string), "row 49")
+        s.open(); s.spin(0.3)
+        XCTAssertEqual(s.model.focusedID, s.model.rows.first?.id)
+        XCTAssertEqual(try XCTUnwrap(scrollView(in: s.panel.contentView)).contentView.bounds.origin.y, top, accuracy: 8)
+        s.send(.copySlot(0)); XCTAssertEqual(s.board.string(forType: .string), "row 59")
+    }
+    func testClosingWithTheShortcutClosesOpenPickers() throws {
+        let s = try Setup(); defer { s.close() }
+        s.open(); s.app.showNameAndPin(s.model.actionIDs); s.spin(); XCTAssertNotNil(s.app.nameAndPinPicker)
+        s.app.toggle(); s.spin()
+        XCTAssertNil(s.app.nameAndPinPicker); XCTAssertFalse(s.app.isRevealed)
+        s.open(); s.send(.actions); s.spin(); XCTAssertNotNil(s.app.commandPalette)
+        s.app.toggle(); s.spin()
+        XCTAssertNil(s.app.commandPalette); XCTAssertFalse(s.app.isRevealed); XCTAssertFalse(s.panel.isVisible)
+    }
+    func testArrowPressedWhileResultsLoadIsKeptUntilTypingContinues() throws {
+        let s = try Setup(texts: ["note a", "note b", "note c", "other"]); defer { s.close() }
+        s.open(); s.model.setQuery("note"); s.panel.onCommand?(.move(1, extending: false)); s.panel.onCommand?(.copyAndClose); settle(s.model)
+        XCTAssertEqual(s.board.string(forType: .string), "note b")
+        s.open(); s.model.setQuery("not"); s.panel.onCommand?(.move(1, extending: false))
+        s.model.setQuery("note"); s.panel.onCommand?(.copyAndClose); settle(s.model)
+        XCTAssertEqual(s.board.string(forType: .string), "note c")
     }
 }

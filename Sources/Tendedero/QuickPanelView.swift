@@ -66,25 +66,13 @@ struct QuickPanelView: View {
                                 .onAppear { model.rowBecameVisible(record.id) }
                         }
                     }.padding(.horizontal, 8)
-                }.background(GeometryReader { geometry in
-                    Color.clear.preference(key: ScrollOffset.self, value: -geometry.frame(in: .named("panel-list")).minY)
-                })
+                }.background(QuickPanelScrollProbe(model: model))
             }
-            .coordinateSpace(name: "panel-list")
             .contentMargins(.vertical, 6, for: .scrollContent)
-            .onPreferenceChange(ScrollOffset.self) { offset in
-                MainActor.assumeIsolated {
-                    // A row counts as visible once most of it is.
-                    let index = max(0, Int((offset / Self.rowHeight + 0.6).rounded(.down)))
-                    model.firstVisibleID = model.rows.indices.contains(index) ? model.rows[index].id : nil
-                }
-            }
             .onChange(of: model.focusedID) { _, id in if let id { scroll.scrollTo(id) } }
+            // The first row can be selected already while the list is scrolled away from it.
+            .onChange(of: model.returnsToTop) { if let id = model.rows.first?.id { scroll.scrollTo(id, anchor: .top) } }
         }
-    }
-    private struct ScrollOffset: PreferenceKey {
-        static let defaultValue: CGFloat = 0
-        static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
     }
 
     private var placeholder: some View {
@@ -119,6 +107,22 @@ struct QuickPanelView: View {
     private func hint(_ key: String, _ title: String) -> some View {
         HStack(spacing: 4) { Text(key).fontWeight(.semibold); Text(title) }.fixedSize().contentShape(Rectangle())
     }
+}
+
+/// Sits behind the rows and answers which one is at the top of the scroll view.
+private struct QuickPanelScrollProbe: NSViewRepresentable {
+    let model: QuickPanelModel
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        model.firstVisibleIndex = { [weak view] in
+            guard let view, let clip = view.enclosingScrollView?.contentView else { return 0 }
+            let offset = clip.bounds.minY - view.convert(view.bounds, to: clip).minY
+            // A row counts as visible once most of it is.
+            return max(0, Int((offset / QuickPanelView.rowHeight + 0.6).rounded(.down)))
+        }
+        return view
+    }
+    func updateNSView(_ view: NSView, context: Context) {}
 }
 
 private struct QuickPanelSearchField: NSViewRepresentable {
