@@ -510,3 +510,6 @@
 "Nothing copied yet" = "Rien de copié pour l’instant";
 "Collect text" = "Collecter les textes";
 "Collect images" = "Collecter les images";
+"Pixelate" = "Pixelliser";
+"Edit image" = "Modifier l’image";
+"Paste text from image" = "Coller le texte de l’image";

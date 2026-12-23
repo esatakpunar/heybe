@@ -32,6 +32,7 @@ import XCTest
             (panelKey(3, "F", [.command, .shift]), .pinnedOnly), (panelKey(51, "\u{7F}", .command), .remove),
             (panelKey(6, "z", .command), .undo), (panelKey(37, "l", .command), .library),
             (panelKey(43, ",", .command), .settings), (panelKey(40, "k", .command), .actions),
+            (panelKey(14, "e", .command), .edit), (panelKey(36, "\r", [.command, .shift]), .pasteText), (panelKey(76, "\u{3}", [.command, .shift]), .pasteText),
             (panelKey(31, "o", .command), .openLink), (panelKey(53, "\u{1B}"), .cancel)
         ]
         for (event, expected) in table { XCTAssertEqual(command(event), expected) }

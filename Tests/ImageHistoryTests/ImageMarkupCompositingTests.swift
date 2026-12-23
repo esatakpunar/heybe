@@ -40,7 +40,7 @@ import XCTest
         NSBezierPath(rect: canvas.bounds).addClip()
         canvas.image?.draw(in: canvas.imageFrame, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true,
                            hints: [.interpolation: NSImageInterpolation.high])
-        ImageMarkupRenderer.draw(elements: canvas.document.elements, in: canvas.imageFrame)
+        ImageMarkupRenderer.draw(elements: canvas.document.elements, in: canvas.imageFrame, base: nil)
     }
     private func displayLayers(_ layer: CALayer) {
         layer.displayIfNeeded(); layer.sublayers?.forEach(displayLayers)

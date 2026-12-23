@@ -9,7 +9,7 @@ import XCTest
         let fixture: SyntheticFixture, store: LibraryStore, line: Line, app: AppDelegate, board: NSPasteboard
         var model: QuickPanelModel { app.panelModel! }
         var panel: QuickPanelWindow { app.quickPanel! }
-        var frontmost: pid_t? = 101, field = NSObject(), written = 0, pastedTo = [pid_t]()
+        var frontmost: pid_t? = 101, field = NSObject(), written = 0, writtenText = [String](), pastedTo = [pid_t]()
 
         init(texts: [String] = ["older", "newer"]) throws {
             _ = NSApplication.shared
@@ -22,7 +22,7 @@ import XCTest
                 frontmostPID: { me?.frontmost }, running: { $0 == 101 },
                 focusedField: { $0 == 101 ? me.map { .init(identity: $0.field, editable: true, secure: false) } : nil },
                 sameField: { $0.identity === $1.identity }, activate: { me?.frontmost = $0; return true },
-                write: { _ in me?.written += 1; return true }, sendPaste: { me?.pastedTo.append($0); return true },
+                write: { items in me?.written += 1; me?.writtenText += items.compactMap { $0.string(forType: .string) }; return true }, sendPaste: { me?.pastedTo.append($0); return true },
                 pause: { await Task.yield() }, inputReleased: { true }, ownsKeyboardFocus: { false })
             app = AppDelegate(line: line, watchesFiles: false, copyPasteboard: board, directPaste: DirectPasteCoordinator(environment: environment), ownsKeyboardFocus: { false })
             me = self
@@ -126,6 +126,52 @@ import XCTest
         try run(.removeFromLine); XCTAssertFalse(s.model.rows.contains { $0.id == first })
         XCTAssertEqual(s.model.rows.map(\.text), ["older"]); XCTAssertEqual(s.model.focusedID, s.model.rows.first?.id)
         try run(.undoRemoveFromLine); XCTAssertEqual(s.model.focusedID, first)
+    }
+    func testEditOpensTheEditorForTheSelectedKind() throws {
+        let s = try Setup(texts: ["note"]); defer { s.close() }
+        s.open(); XCTAssertEqual(s.model.editableRow?.kind, .text)
+        s.send(.edit); XCTAssertEqual(s.app.textPreview?.isEditing, true)
+        s.app.previewWindow?.close(); s.app.setRevealed(false); s.fixture.date.addTimeInterval(1)
+        let image = try s.store.captureImage(s.fixture.image())
+        s.open(); XCTAssertEqual(s.model.editableRow?.id, image.id)
+        s.send(.edit); XCTAssertEqual(s.app.preview?.isMarkupEditing, true)
+        s.app.previewWindow?.close(); s.app.setRevealed(false); s.fixture.date.addTimeInterval(1)
+        try s.store.captureLink(URL(string: "https://example.com")!)
+        s.open(); XCTAssertEqual(s.model.rows.first?.kind, .link); XCTAssertNil(s.model.editableRow)
+        s.send(.edit); XCTAssertNil(s.app.previewWindow)
+    }
+    func testSeveralSelectedRowsCannotBeEditedTogether() throws {
+        let s = try Setup(); defer { s.close() }
+        s.open(); s.model.move(1, extending: true); XCTAssertNil(s.model.editableRow)
+        s.send(.edit); XCTAssertNil(s.app.previewWindow)
+    }
+    private func recognized(_ text: String, _ record: LibraryRecord, _ store: LibraryStore) throws {
+        let url = try XCTUnwrap(record.fileURL), key = try XCTUnwrap(ImageSearchWorker.fingerprint(url))
+        try LibraryDatabase(url: store.databaseURL, verify: false).execute("INSERT OR REPLACE INTO image_analysis VALUES(?,?,?,?,?,?,?)",
+            [.text(record.id.uuidString), .text(url.path), .text(key), .text("vision-ocr-v1"), .text(text.searchFolded), .text(text), .blob(Data())])
+    }
+    func testPasteTextSendsTheImagesTextInsteadOfTheImage() throws {
+        let s = try Setup(texts: []); defer { s.close() }
+        let image = try s.store.captureImage(s.fixture.image()); try recognized("error: 42", image, s.store)
+        s.open(); s.send(.pasteText); wait { !s.pastedTo.isEmpty }
+        XCTAssertEqual(s.pastedTo, [101]); XCTAssertEqual(s.writtenText, ["error: 42"]); XCTAssertFalse(s.app.isRevealed)
+    }
+    func testPasteTextWithoutTextStaysOpenAndPastesNothing() throws {
+        let s = try Setup(texts: []); defer { s.close() }
+        let image = try s.store.captureImage(s.fixture.image()); try recognized(" \n", image, s.store)
+        s.open(); s.send(.pasteText); wait { s.model.notice == L("No text found in image") }
+        XCTAssertTrue(s.app.isRevealed); XCTAssertEqual(s.written, 0); XCTAssertTrue(s.pastedTo.isEmpty)
+    }
+    func testClosingThePanelDropsAPendingTextPaste() throws {
+        let s = try Setup(texts: []); defer { s.close() }
+        let image = try s.store.captureImage(s.fixture.image()); try recognized("late", image, s.store)
+        s.open(); s.panel.onCommand?(.pasteText); s.app.setRevealed(false); s.open(); s.spin(0.4)
+        XCTAssertEqual(s.written, 0); XCTAssertTrue(s.pastedTo.isEmpty); XCTAssertTrue(s.app.isRevealed)
+    }
+    func testPasteTextOnATextRowPastesIt() throws {
+        let s = try Setup(texts: ["plain"]); defer { s.close() }
+        s.open(); s.send(.pasteText); wait { !s.pastedTo.isEmpty }
+        XCTAssertEqual(s.writtenText, ["plain"])
     }
     func testActionsNoLongerOfferShelves() throws {
         let s = try Setup(); defer { s.close() }

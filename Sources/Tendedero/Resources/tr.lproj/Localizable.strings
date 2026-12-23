@@ -510,3 +510,6 @@
 "Nothing copied yet" = "Henüz kopyalanan bir şey yok";
 "Collect text" = "Metinleri topla";
 "Collect images" = "Görselleri topla";
+"Pixelate" = "Pikselleştir";
+"Edit image" = "Görseli düzenle";
+"Paste text from image" = "Görseldeki metni yapıştır";

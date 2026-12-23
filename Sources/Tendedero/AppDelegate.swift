@@ -63,6 +63,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var libraryHotKey: HotKey?
     private let directPaste: DirectPasteCoordinator
     private var pasteFocusHandoffDepth = 0
+    /// The image whose text is being read for a paste, until the panel opens or closes.
+    private var textPasteID: UUID?
     private lazy var imageTextCopy: ImageTextCopy? = line.library.map { store in
         ImageTextCopy(store: store, writeText: { [weak self] text in
             ClipboardTransfer.write(ClipboardTransfer.textItems([text]), to: self?.isolatedCopyBoard ?? .general)
@@ -375,7 +377,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func setRevealed(_ on: Bool, restoreApplication: Bool = true) {
         guard on != isRevealed, let panel = quickPanel, let model = panelModel else { return }
-        isRevealed = on
+        isRevealed = on; textPasteID = nil
         if on {
             withPasteTargetForFocusHandoff {
                 model.reset()
@@ -433,7 +435,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         case .library: showLibrary()
         case .settings: showSettings()
         case .cancel: if model.query.isEmpty { setRevealed(false) } else { model.setQuery("") }
-        case .copyAndClose, .copy, .paste, .copySlot, .preview, .pin, .remove, .undo, .actions, .openLink:
+        case .copyAndClose, .copy, .paste, .pasteText, .copySlot, .preview, .edit, .pin, .remove, .undo, .actions, .openLink:
             // These act on a row, so they wait until the rows match the query.
             model.whenSettled { [weak self] in
                 guard let self, self.isRevealed else { return }
@@ -449,7 +451,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         case let .copySlot(slot):
             if let id = model.id(atVisibleSlot: slot), copyFromPanel([id]) { dismissAfterCopy() }
         case .paste: pasteItems(model.actionIDs)
+        case .pasteText:
+            // Anything but a single image already is its own text.
+            if let row = model.editableRow, row.kind == .image { pasteImageText(row.id) } else { pasteItems(model.actionIDs) }
         case .preview: if let id = model.focusedID { showPanelPreview(id) }
+        case .edit:
+            guard let id = model.editableRow?.id else { return }
+            showPanelPreview(id)
+            if previewDisplayedID == id { preview?.beginMarkup(); textPreview?.beginEditing() }
         case .pin: model.togglePin()
         case .remove: model.removeFromList()
         case .undo: model.undoRemoval()
@@ -941,6 +950,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
     private func handlePreviewKey(_ event: NSEvent, session: PanelPreviewSession) -> Bool {
         let context: KeyboardContext = textPreview != nil ? .textPreview : linkPreview != nil ? .linkPreview : .imagePreview
+        // ⌘E works here as in the panel, so it never has to be tried twice.
+        if QuickPanelKey.command(for: event, state: .init(queryIsEmpty: true, hasTextSelection: false, isComposing: false)) == .edit {
+            preview?.toggleMarkup(); textPreview?.beginEditing(); return true
+        }
         guard let action = line.keyboardBindings.action(for: event, in: context) else { return false }
         switch action {
         case .paste: if let id = actionablePreviewID { pasteItems([id]) }
@@ -1025,34 +1038,55 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         do {
             let records = try store.records(ids)
             guard records.allSatisfy({ $0.deletedAt == nil }) else { return }
-            let items = try LibraryTransfer.pasteboardItems(records)
-            isPasting = true
-            directPaste.paste(items: items, dismiss: { [weak self] in
-                self?.dismissBrowsingForPaste()
-            }, completion: { [weak self] result in
-                guard let self else { return }; self.isPasting = false
-                switch result {
-                case .pasted:
-                    try? store.markCopied(ids)
-                    self.reportActionStatus(L("Pasted"))
-                case .permissionRequired:
-                    self.reportActionStatus(L("Accessibility permission is needed to paste into another app."))
-                    let alert = NSAlert()
-                    if #available(macOS 27, *) {
-                        alert.messageText = L("Allow this app in Privacy & Security → Device Control and Data Access to paste into another app.")
-                        alert.addButton(withTitle: L("Open Device Control and Data Access"))
-                    } else {
-                        alert.messageText = L("Accessibility permission is needed to paste into another app.")
-                        alert.addButton(withTitle: L("Open Accessibility Settings"))
-                    }
-                    alert.addButton(withTitle: L("Cancel"))
-                    if alert.runModal() == .alertFirstButtonReturn { self.showPastePermission() }
-                case .noTarget: self.reportFailure(L("Select a text field in another app, then reopen the panel."))
-                case .focusChanged: self.reportFailure(L("The target text field changed. Reopen the panel and try again."))
-                case .copyFailed, .pasteFailed: self.reportFailure(L("Could not paste into the target app."))
-                }
-            })
+            paste(try LibraryTransfer.pasteboardItems(records), of: ids, store: store)
         } catch { reportActionStatus(error.localizedDescription) }
+    }
+    private func paste(_ items: [NSPasteboardItem], of ids: [UUID], store: LibraryStore) {
+        isPasting = true
+        directPaste.paste(items: items, dismiss: { [weak self] in
+            self?.dismissBrowsingForPaste()
+        }, completion: { [weak self] result in
+            guard let self else { return }; self.isPasting = false
+            switch result {
+            case .pasted:
+                try? store.markCopied(ids)
+                self.reportActionStatus(L("Pasted"))
+            case .permissionRequired:
+                self.reportActionStatus(L("Accessibility permission is needed to paste into another app."))
+                let alert = NSAlert()
+                if #available(macOS 27, *) {
+                    alert.messageText = L("Allow this app in Privacy & Security → Device Control and Data Access to paste into another app.")
+                    alert.addButton(withTitle: L("Open Device Control and Data Access"))
+                } else {
+                    alert.messageText = L("Accessibility permission is needed to paste into another app.")
+                    alert.addButton(withTitle: L("Open Accessibility Settings"))
+                }
+                alert.addButton(withTitle: L("Cancel"))
+                if alert.runModal() == .alertFirstButtonReturn { self.showPastePermission() }
+            case .noTarget: self.reportFailure(L("Select a text field in another app, then reopen the panel."))
+            case .focusChanged: self.reportFailure(L("The target text field changed. Reopen the panel and try again."))
+            case .copyFailed, .pasteFailed: self.reportFailure(L("Could not paste into the target app."))
+            }
+        })
+    }
+    private func pasteImageText(_ id: UUID) {
+        guard let store = line.library, flushPreviewEdits(), libraryController?.flush() ?? true else { return }
+        reportActionStatus(L("Reading image text…"))
+        textPasteID = id; var text = ""
+        imageTextCopy?.copy(id, write: { text = $0; return true }) { [weak self] result in
+            guard let self, self.textPasteID == id else { return }
+            self.textPasteID = nil
+            if result == .copied { self.paste(ClipboardTransfer.textItems([text]), of: [id], store: store) }
+            else { self.reportImageText(result) }
+        }
+    }
+    private func reportImageText(_ result: ImageTextCopy.Outcome) {
+        switch result {
+        case .copied: reportActionStatus(L("Image text copied"))
+        case .noText: reportActionStatus(L("No text found in image"))
+        case .unavailable: reportActionStatus(L("Image text unavailable"))
+        case .failed: reportActionStatus(L("Could not copy image text"))
+        }
     }
     private func dismissAfterCopy() {
         let application = previousApplication
@@ -1073,14 +1107,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func copyImageText(_ id: UUID) {
         guard let record = try? line.library?.item(id), record.kind == .image, record.deletedAt == nil else { return }
         reportActionStatus(L("Reading image text…"))
-        imageTextCopy?.copy(id) { [weak self] result in
-            switch result {
-            case .copied: self?.reportActionStatus(L("Image text copied"))
-            case .noText: self?.reportActionStatus(L("No text found in image"))
-            case .unavailable: self?.reportActionStatus(L("Image text unavailable"))
-            case .failed: self?.reportActionStatus(L("Could not copy image text"))
-            }
-        }
+        textPasteID = nil
+        imageTextCopy?.copy(id) { [weak self] in self?.reportImageText($0) }
     }
     private func showTagPicker(_ ids: [UUID]) {
         guard !ids.isEmpty, let store = line.library, flushPreviewEdits() else { return }
@@ -1283,13 +1311,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         case .tag:
             if snapshot.inLibrary { libraryController?.promptTag(ids: snapshot.ids) } else { showTagPicker(snapshot.ids) }
         case .copyImageText: if let id = snapshot.singleID { copyImageText(id) }
+        case .pasteImageText: if let id = snapshot.singleID { pasteImageText(id) }
         case .pinnedOnly:
             if snapshot.inLibrary { libraryController?.model.togglePinnedOnly() }
             else if snapshot.origin == .panelPreview, let session = previewSession { session.toggleFavorites { [weak self] in self?.updatePreview(session) } }
             else { panelModel?.togglePinnedOnly() }
         case .open:
             if let id = snapshot.singleID, let record = try? line.library?.item(id), let url = record.linkURL { ExternalOpen.openWebURL(url) }
-        case .editText, .finishEditing, .cropImage, .markup, .markupSelect, .markupPen, .markupMarker, .markupRectangle, .markupEllipse, .markupArrow, .markupLine, .markupText:
+        case .editText, .finishEditing, .cropImage, .markup, .markupSelect, .markupPen, .markupMarker, .markupRectangle, .markupEllipse, .markupArrow, .markupLine, .markupText, .markupPixelate:
             if snapshot.inLibrary { _ = libraryController?.performPreviewAction(action, id: snapshot.singleID) }
             else {
                 if !snapshot.inPreview { showActionBarPreview(snapshot) }

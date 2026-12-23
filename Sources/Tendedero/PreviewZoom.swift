@@ -18,8 +18,6 @@ struct PreviewZoom {
 final class ZoomScrollView: NSScrollView {
     private(set) var zoom = PreviewZoom()
     var fittedSize = NSSize(width: 640, height: 420)
-    var onHover: ((Bool) -> Void)?
-    private var hoverTracking: NSTrackingArea?
     private var panStart: (point: NSPoint, origin: NSPoint)?
     var canPan: Bool { zoom.scale > PreviewZoom.range.lowerBound }
     /// Clip/document coordinates share the image's orientation. NSScrollView's
@@ -54,14 +52,6 @@ final class ZoomScrollView: NSScrollView {
             y: max(0, min(max(0, documentView.frame.height - contentView.bounds.height), point.y))))
         reflectScrolledClipView(contentView)
     }
-    override func updateTrackingAreas() {
-        super.updateTrackingAreas()
-        if let hoverTracking { removeTrackingArea(hoverTracking) }
-        let area = NSTrackingArea(rect: bounds, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect], owner: self, userInfo: nil)
-        addTrackingArea(area); hoverTracking = area
-    }
-    override func mouseEntered(with event: NSEvent) { onHover?(true) }
-    override func mouseExited(with event: NSEvent) { onHover?(false) }
     var onZoom: ((CGFloat) -> Void)?
     override func magnify(with event: NSEvent) {
         let old = zoom.scale

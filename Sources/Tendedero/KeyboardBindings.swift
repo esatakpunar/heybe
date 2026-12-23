@@ -41,9 +41,9 @@ enum KeyboardAction: String, CaseIterable, Identifiable {
     case copy, paste, selectAll, pin, pinnedOnly, preview, close, export, trash
     case library, search, allTypes, images, texts, links, tag, open, editText, finishEditing
     case removeFromLine, undoRemoveFromLine, pinToFolder, searchShelf
-    case copyImageText, commandPalette, nameAndPin
+    case copyImageText, pasteImageText, commandPalette, nameAndPin
     case focusNextPane, focusPreviousPane, undoTrash, newNote, newFolder
-    case markup, cropImage, markupSelect, markupPen, markupMarker, markupRectangle, markupEllipse, markupArrow, markupLine, markupText
+    case markup, cropImage, markupSelect, markupPen, markupMarker, markupRectangle, markupEllipse, markupArrow, markupLine, markupText, markupPixelate
     var id: Self { self }
     /// Actions whose keys can be changed. The panel's own keys are fixed, so
     /// commands that exist only there or in the action list have no row.
@@ -52,7 +52,7 @@ enum KeyboardAction: String, CaseIterable, Identifiable {
         switch self {
         case .previous, .next, .first, .last, .previousPage, .nextPage, .up, .down, .extendPrevious, .extendNext, .extendUp, .extendDown, .selectAll: 1
         case .export, .trash, .search, .allTypes, .images, .texts, .links, .tag, .focusNextPane, .focusPreviousPane, .undoTrash, .newNote, .newFolder,
-             .cropImage, .markupSelect, .markupPen, .markupMarker, .markupRectangle, .markupEllipse, .markupArrow, .markupLine, .markupText: 2
+             .cropImage, .markupSelect, .markupPen, .markupMarker, .markupRectangle, .markupEllipse, .markupArrow, .markupLine, .markupText, .markupPixelate: 2
         default: 0
         }
     }
@@ -89,6 +89,7 @@ enum KeyboardAction: String, CaseIterable, Identifiable {
         case .tag: L("Add tag…"); case .open: L("Open in browser"); case .editText: L("Edit text"); case .finishEditing: L("Finish editing")
         case .paste: L("Paste into previous app")
         case .copyImageText: L("Copy text from image")
+        case .pasteImageText: L("Paste text from image")
         case .commandPalette: L("Actions")
         case .markup: L("Image markup")
         case .cropImage: L("Crop image")
@@ -100,15 +101,16 @@ enum KeyboardAction: String, CaseIterable, Identifiable {
         case .markupArrow: L("Arrow")
         case .markupLine: L("Line")
         case .markupText: L("Text annotation")
+        case .markupPixelate: L("Pixelate")
         }
     }
     var contexts: Set<KeyboardContext> {
         switch self {
         case .markup: [.library, .imagePreview, .imageMarkup]
         case .cropImage: [.library, .imagePreview, .imageMarkup]
-        case .markupSelect, .markupPen, .markupMarker, .markupRectangle, .markupEllipse, .markupArrow, .markupLine, .markupText: [.imageMarkup]
+        case .markupSelect, .markupPen, .markupMarker, .markupRectangle, .markupEllipse, .markupArrow, .markupLine, .markupText, .markupPixelate: [.imageMarkup]
         case .copy, .paste, .commandPalette: Set(KeyboardContext.allCases)
-        case .library, .searchShelf: []
+        case .library, .searchShelf, .pasteImageText: []
         case .search, .allTypes, .images, .texts, .links: [.library]
         case .focusNextPane, .focusPreviousPane, .undoTrash, .newNote, .newFolder: [.library]
         case .copyImageText: [.library, .imagePreview]
@@ -135,7 +137,7 @@ enum KeyboardAction: String, CaseIterable, Identifiable {
         case .pinnedOnly: [key(3,"F"),key(3,"F",cmdKey | shiftKey)]
         case .preview: [key(49,"Space")]; case .close: [key(53,"Esc")]
         case .export: [key(14,"E",cmdKey | shiftKey)]; case .trash: [key(1,"S"),key(117,"⌦"),key(51,"⌫",cmdKey)]
-        case .library, .searchShelf: []
+        case .library, .searchShelf, .pasteImageText: []
         case .search: [key(3,"F",cmdKey)]
         case .removeFromLine: [key(1,"S")]
         case .undoRemoveFromLine: [key(51,"⌫")]
@@ -163,6 +165,7 @@ enum KeyboardAction: String, CaseIterable, Identifiable {
         case .markupArrow: [key(0,"A")]
         case .markupLine: [key(2,"D")]
         case .markupText: [key(17,"T")]
+        case .markupPixelate: [key(7,"X")]
         }
     }
 }

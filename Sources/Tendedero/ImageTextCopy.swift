@@ -33,8 +33,10 @@ struct ImageTextSource: Equatable, Sendable {
         task = nil
     }
 
-    func copy(_ id: UUID, completion: @escaping (Outcome) -> Void) {
+    /// `write` receives the text instead of the clipboard, for a direct paste.
+    func copy(_ id: UUID, write: ((String) -> Bool)? = nil, completion: @escaping (Outcome) -> Void) {
         cancel()
+        let writeText = write ?? self.writeText
         let token = generation
         task = Task { [weak self] in
             guard let self else { return }

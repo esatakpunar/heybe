@@ -48,7 +48,10 @@ final class ClipboardTransferTests: HistoryTestCase {
     }
     @MainActor func testBorderlessPreviewHasNoFooterAndCannotZoomBelowFit() throws {
         try fixture { f in
-            let preview = try XCTUnwrap(ImagePreview(url: try f.image()))
+            let url = try f.image(), bitmap = try XCTUnwrap(NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 600, pixelsHigh: 400, bitsPerSample: 8,
+                samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+            try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(to: url)
+            let preview = try XCTUnwrap(ImagePreview(url: url))
             XCTAssertFalse(preview.window.styleMask.contains(.titled)); XCTAssertTrue(preview.window.canBecomeKey)
             XCTAssertFalse(preview.window.hidesOnDeactivate); XCTAssertEqual(preview.scroll.fittedSize, preview.window.frame.size)
             XCTAssertEqual(preview.scroll.documentView?.frame.size, preview.scroll.fittedSize)

@@ -6,7 +6,7 @@ import UniformTypeIdentifiers
 /// with the origin at the bottom left. A zoom or a Retina screen never changes
 /// either the document or the resolution of the exported image.
 enum ImageMarkupTool: String, Codable, CaseIterable {
-    case select, pen, marker, rectangle, ellipse, arrow, line, text
+    case select, pen, marker, rectangle, ellipse, arrow, line, text, pixelate
 }
 
 struct MarkupPoint: Codable, Equatable {
@@ -104,7 +104,7 @@ struct ImageMarkupElement: Codable, Equatable, Identifiable {
             let size = ((text ?? "") as NSString).size(withAttributes: attributes)
             return NSRect(origin: first.position(in: rect), size: size)
         }
-        let inset = lineWidth * scale * (tool == .arrow ? 4 : 0.5)
+        let inset = tool == .pixelate ? 0 : lineWidth * scale * (tool == .arrow ? 4 : 0.5)
         return NSRect(x: minX, y: minY, width: maxX - minX, height: maxY - minY).insetBy(dx: -inset, dy: -inset)
     }
 }
@@ -148,7 +148,7 @@ struct ImageMarkupDocument: Codable, Equatable {
             case .select: throw ImageMarkupError.invalidDocument
             case .pen, .marker:
                 guard !element.points.isEmpty else { throw ImageMarkupError.invalidDocument }
-            case .rectangle, .ellipse, .arrow, .line:
+            case .rectangle, .ellipse, .arrow, .line, .pixelate:
                 guard element.points.count == 2 else { throw ImageMarkupError.invalidDocument }
             case .text:
                 guard element.points.count == 1, let text = element.text,
@@ -188,7 +188,7 @@ enum ImageMarkupRenderer {
         context.draw(image, in: rect)
         NSGraphicsContext.saveGraphicsState()
         NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: false)
-        draw(document: document, in: rect)
+        draw(document: document, in: rect, base: image)
         NSGraphicsContext.restoreGraphicsState()
         guard let composite = context.makeImage() else { throw ImageMarkupError.renderFailed }
         let output: CGImage
@@ -232,18 +232,68 @@ enum ImageMarkupRenderer {
 
     /// Draws into the active AppKit graphics context. The caller's view must use
     /// AppKit's normal bottom-left origin, as does the full-resolution renderer.
-    static func draw(document: ImageMarkupDocument, in rect: NSRect) { draw(elements: document.elements, in: rect) }
+    /// `base` is the unmarked image, which pixelated areas are computed from.
+    static func draw(document: ImageMarkupDocument, in rect: NSRect, base: CGImage?) { draw(elements: document.elements, in: rect, base: base) }
 
-    static func draw(elements: [ImageMarkupElement], in rect: NSRect) {
+    static func draw(elements: [ImageMarkupElement], in rect: NSRect, base: CGImage?) {
         guard rect.width > 0, rect.height > 0 else { return }
         NSGraphicsContext.saveGraphicsState()
         NSBezierPath(rect: rect).addClip()
-        for element in elements { draw(element, in: rect) }
+        for element in elements {
+            if element.tool == .pixelate { drawPixelated(element, in: rect, base: base) } else { draw(element, in: rect) }
+        }
         NSGraphicsContext.restoreGraphicsState()
     }
 
+    /// Covers the box with opaque blocks. Only one average per block is ever
+    /// drawn, so the detail below is absent from an exported image.
+    private static func drawPixelated(_ element: ImageMarkupElement, in rect: NSRect, base: CGImage?) {
+        guard let context = NSGraphicsContext.current?.cgContext else { return }
+        // Whole units on every side: a soft edge would let the image through.
+        var box = element.bounds(in: rect)
+        box = NSRect(x: box.minX, y: box.minY, width: max(1, box.width), height: max(1, box.height)).integral
+        NSGraphicsContext.saveGraphicsState(); defer { NSGraphicsContext.restoreGraphicsState() }
+        context.setShouldAntialias(false); context.interpolationQuality = .none
+        if let base, let blocks = pixelBlocks(element, of: base) { context.draw(blocks, in: box) }
+        else { NSColor.gray.setFill(); box.fill() }
+    }
+
+    /// One pixel per block, averaged over white.
+    private static func pixelBlocks(_ element: ImageMarkupElement, of base: CGImage) -> CGImage? {
+        let image = NSRect(x: 0, y: 0, width: base.width, height: base.height)
+        var box = element.bounds(in: image)
+        box = NSRect(x: min(box.minX, image.maxX - 1), y: min(box.minY, image.maxY - 1), width: max(1, box.width), height: max(1, box.height))
+            .integral.intersection(image)
+        // At least as large as ordinary text, and never more than five rows
+        // across a box drawn tightly around one large line.
+        let block = max(32, min(image.width, image.height) * 0.03, min(box.width, box.height) / 5)
+        let columns = max(1, Int(box.width / block)), rows = max(1, Int(box.height / block)), samples = 8
+        let width = columns * samples, height = rows * samples
+        guard let part = base.cropping(to: NSRect(x: box.minX, y: image.maxY - box.maxY, width: box.width, height: box.height)),
+              let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let sampled = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4, space: space,
+                                      bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue),
+              let output = CGContext(data: nil, width: columns, height: rows, bitsPerComponent: 8, bytesPerRow: columns * 4, space: space,
+                                     bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue),
+              let from = sampled.data?.assumingMemoryBound(to: UInt8.self), let to = output.data?.assumingMemoryBound(to: UInt8.self) else { return nil }
+        let area = CGRect(x: 0, y: 0, width: width, height: height)
+        sampled.setFillColor(CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 1)); sampled.fill(area)
+        sampled.interpolationQuality = .medium; sampled.draw(part, in: area)
+        for row in 0..<rows {
+            for column in 0..<columns {
+                for channel in 0..<3 {
+                    var sum = 0
+                    for y in 0..<samples { for x in 0..<samples { sum += Int(from[((row * samples + y) * width + column * samples + x) * 4 + channel]) } }
+                    to[(row * columns + column) * 4 + channel] = UInt8(sum / (samples * samples))
+                }
+                to[(row * columns + column) * 4 + 3] = 255
+            }
+        }
+        return output.makeImage()
+    }
+
     private static func draw(_ element: ImageMarkupElement, in rect: NSRect) {
-        guard element.tool != .select, let first = element.points.first else { return }
+        guard element.tool != .select, element.tool != .pixelate, let first = element.points.first else { return }
         let points = element.points.map { $0.position(in: rect) }
         let start = first.position(in: rect), scale = min(rect.width, rect.height)
         let width = max(0.1, element.lineWidth * scale)
@@ -252,7 +302,7 @@ enum ImageMarkupRenderer {
         let color = element.color.nsColor.withAlphaComponent(element.color.alpha * (element.tool == .marker ? 0.32 : 1))
         color.setStroke(); color.setFill()
         switch element.tool {
-        case .select: return
+        case .select, .pixelate: return
         case .pen, .marker:
             if points.count == 1 {
                 NSBezierPath(ovalIn: NSRect(x: start.x - width / 2, y: start.y - width / 2, width: width, height: width)).fill()

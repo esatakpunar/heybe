@@ -510,3 +510,6 @@
 "Nothing copied yet" = "まだ何もコピーしていません";
 "Collect text" = "テキストを保存する";
 "Collect images" = "画像を保存する";
+"Pixelate" = "モザイク";
+"Edit image" = "画像を編集";
+"Paste text from image" = "画像のテキストを貼り付け";

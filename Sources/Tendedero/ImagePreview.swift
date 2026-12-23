@@ -27,7 +27,8 @@ enum ImageMarkupCommand: CaseIterable, Equatable {
     private var sourceURL: URL
     private var savedDocument = ImageMarkupDocument()
     private let surface: ImagePreviewSurface
-    private var hovering = false
+    /// Images too small to hold the controls sit below them in a frame.
+    private var isFramed = false
     private var preferredImageSize: NSSize
     private var browsingFrame: NSRect?
     private var saveError: String?
@@ -79,9 +80,8 @@ enum ImageMarkupCommand: CaseIterable, Equatable {
         controls.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([controls.topAnchor.constraint(equalTo: surface.topAnchor, constant: 10),
             controls.trailingAnchor.constraint(equalTo: surface.trailingAnchor, constant: -10)])
-        toolbar.isHidden = true; controls.isHidden = true
+        toolbar.isHidden = true
         surface.arrange = { [weak self] in self?.layoutSurface() }
-        scroll.onHover = { [weak self] value in self?.hovering = value; self?.updateControlsVisibility() }
         canvas.onChange = { [weak self] in self?.saveError = nil; self?.refreshCanvasGeometry(); self?.refreshToolbar() }
         canvas.onSelection = { [weak self] in self?.refreshCanvasGeometry(); self?.refreshToolbar() }
         controls.onMarkup = { [weak self] in self?.toggleMarkup() }
@@ -104,6 +104,7 @@ enum ImageMarkupCommand: CaseIterable, Equatable {
         toolbar.onCancelCrop = { [weak self] in self?.cancelCrop() }
         toolbar.onResetCrop = { [weak self] in self?.canvas.resetCropSelection() }
         if existing == nil { window.setFrameOrigin(NSPoint(x: visible.midX - size.width / 2, y: visible.midY - size.height / 2)) }
+        fitBrowsingWindow(); refreshToolbar()
     }
     func configureMarkup(document: ImageMarkupDocument, sourceURL: URL) {
         guard let image = makeThumbnail(sourceURL, maxPixels: 4000) else { return }
@@ -130,24 +131,21 @@ enum ImageMarkupCommand: CaseIterable, Equatable {
         catch { saveError = error.localizedDescription; controls.position.stringValue = error.localizedDescription; return }
         browsingFrame = window.frame; isMarkupEditing = true; canvas.isMarkupEditing = true
         window.isMovableByWindowBackground = false; toolbar.isHidden = false
-        controls.installLeadingAccessory(toolbar)
-        surface.wantsLayer = true; surface.layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
-        surface.layer?.cornerRadius = 16; surface.layer?.masksToBounds = true
+        controls.setMarkupEditing(true); controls.installLeadingAccessory(toolbar); updateSurfaceBackground()
         let visible = window.screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1000, height: 750)
-        let size = NSSize(width: min(visible.width * 0.94, max(820, window.frame.width)), height: min(visible.height * 0.88, max(480, window.frame.height)))
+        let size = NSSize(width: min(visible.width * 0.94, max(860, window.frame.width)), height: min(visible.height * 0.88, max(480, window.frame.height)))
         let center = NSPoint(x: window.frame.midX, y: window.frame.midY)
         window.setFrame(NSRect(x: max(visible.minX, min(visible.maxX - size.width, center.x - size.width / 2)),
             y: max(visible.minY, min(visible.maxY - size.height, center.y - size.height / 2)), width: size.width, height: size.height), display: true)
         layoutSurface(); scroll.resetZoom(); window.makeFirstResponder(canvas)
-        refreshToolbar(); updateControlsVisibility()
+        refreshToolbar()
     }
     @discardableResult func finishMarkup() -> Bool {
         guard flushEdits() else { return false }
         isMarkupEditing = false; canvas.isMarkupEditing = false; canvas.spaceHeld = false; cropEntryWasMarkupEditing = nil
-        toolbar.closeTransientUI(); toolbar.isHidden = true; controls.installLeadingAccessory(nil)
+        toolbar.closeTransientUI(); toolbar.isHidden = true; controls.installLeadingAccessory(nil); controls.setMarkupEditing(false)
         window.isMovableByWindowBackground = true
-        surface.layer?.backgroundColor = NSColor.clear.cgColor
-        fitBrowsingWindow(); browsingFrame = nil; updateControlsVisibility(); return true
+        fitBrowsingWindow(); browsingFrame = nil; refreshToolbar(); return true
     }
     func toggleMarkup() { if isMarkupEditing { _ = finishMarkup() } else { beginMarkup() } }
     func beginCrop() {
@@ -177,7 +175,7 @@ enum ImageMarkupCommand: CaseIterable, Equatable {
     }
     @discardableResult func perform(_ action: KeyboardAction) -> Bool {
         let tools: [KeyboardAction: ImageMarkupTool] = [.markupSelect: .select, .markupPen: .pen, .markupMarker: .marker,
-            .markupRectangle: .rectangle, .markupEllipse: .ellipse, .markupArrow: .arrow, .markupLine: .line, .markupText: .text]
+            .markupRectangle: .rectangle, .markupEllipse: .ellipse, .markupArrow: .arrow, .markupLine: .line, .markupText: .text, .markupPixelate: .pixelate]
         if let tool = tools[action] {
             beginMarkup()
             guard isMarkupEditing else { return false }
@@ -286,9 +284,16 @@ enum ImageMarkupCommand: CaseIterable, Equatable {
             selectionTool: canvas.selected?.tool, fontSize: canvas.selected?.fontSize ?? canvas.fontSize, isError: saveError != nil, isDirty: hasUnsavedMarkup)
         toolbar.refreshKeyHints(controls.keyboardBindings)
         controls.markupButton?.contentTintColor = isMarkupEditing ? .controlAccentColor : .labelColor
-        controls.markupButton?.toolTip = L("Markup image") + " · " + controls.keyboardBindings.title(.markup)
+        controls.markupButton?.toolTip = (isMarkupEditing ? L("Finish editing") : L("Edit image")) + " · " + controls.keyboardBindings.title(.markup)
     }
-    private func updateControlsVisibility() { controls.isHidden = !(isMarkupEditing || hovering) || window.frame.width < 280 }
+    private func updateSurfaceBackground() {
+        let shown = isMarkupEditing || isFramed
+        surface.wantsLayer = true
+        surface.layer?.backgroundColor = (shown ? NSColor.windowBackgroundColor : .clear).cgColor
+        surface.layer?.cornerRadius = shown ? 16 : 0; surface.layer?.masksToBounds = shown
+    }
+    /// The controls' height with the space above and below them.
+    private var controlsInset: CGFloat { controls.fittingSize.height + 22 }
     private var displayedImageSize: NSSize {
         let crop = isCropping ? MarkupCrop.full : canvas.document.crop ?? .full
         return NSSize(width: max(1, preferredImageSize.width * crop.width), height: max(1, preferredImageSize.height * crop.height))
@@ -301,14 +306,16 @@ enum ImageMarkupCommand: CaseIterable, Equatable {
     }
     private func layoutSurface() {
         guard surface.bounds.width > 0, surface.bounds.height > 0 else { return }
-        if isMarkupEditing {
-            toolbar.setCompact(surface.bounds.width - 20 < controls.baseWidth + ImageMarkupToolbar.expandedWidth + 11)
-            controls.installLeadingAccessory(toolbar)
+        if isMarkupEditing || isFramed {
+            if isMarkupEditing {
+                toolbar.setCompact(surface.bounds.width - 20 < controls.baseWidth + ImageMarkupToolbar.expandedWidth + 11)
+                controls.installLeadingAccessory(toolbar)
+            }
             controls.layoutSubtreeIfNeeded()
-            let topInset = controls.fittingSize.height + 22
+            let topInset = controlsInset
             let area = NSRect(x: 12, y: 12, width: max(1, surface.bounds.width - 24), height: max(1, surface.bounds.height - topInset - 12))
             let imageSize = displayedImageSize
-            let fit = min(area.width / imageSize.width, area.height / imageSize.height)
+            let fit = min(isMarkupEditing ? .greatestFiniteMagnitude : 1, area.width / imageSize.width, area.height / imageSize.height)
             let size = NSSize(width: imageSize.width * fit, height: imageSize.height * fit)
             scroll.frame = NSRect(x: area.midX - size.width / 2, y: area.midY - size.height / 2, width: size.width, height: size.height)
             if scroll.fittedSize != size { scroll.fittedSize = size; scroll.resetZoom() }
@@ -321,7 +328,13 @@ enum ImageMarkupCommand: CaseIterable, Equatable {
         let visible = window.screen?.visibleFrame ?? QuickPanelWindow.screenUnderPointer()?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1000, height: 750)
         let imageSize = displayedImageSize
         let fit = min(1, min(visible.width * 0.88 / imageSize.width, visible.height * 0.82 / imageSize.height))
-        let size = NSSize(width: imageSize.width * fit, height: imageSize.height * fit)
+        var size = NSSize(width: imageSize.width * fit, height: imageSize.height * fit)
+        let needed = controls.contentWidth + 20
+        isFramed = size.width < needed || size.height < 150
+        if isFramed {
+            size = NSSize(width: min(visible.width, max(needed, size.width + 24)), height: min(visible.height, size.height + controlsInset + 12))
+        }
+        updateSurfaceBackground()
         let frame = browsingFrame ?? window.frame
         window.setFrame(NSRect(x: max(visible.minX, min(visible.maxX - size.width, frame.midX - size.width / 2)),
             y: max(visible.minY, min(visible.maxY - size.height, frame.midY - size.height / 2)), width: size.width, height: size.height), display: true)

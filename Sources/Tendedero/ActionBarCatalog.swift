@@ -101,7 +101,7 @@ enum ActionBarMenuAction: String, CaseIterable {
         // Frequently used operations lead the unfiltered list. Every other
         // browsing shortcut remains discoverable, including navigation.
         let leading: [KeyboardAction] = [.searchShelf, .library, .copy, .paste, .preview, .pin, .pinToFolder, .nameAndPin,
-            .tag, .cropImage, .markupMarker, .markup, .editText, .copyImageText, .pinnedOnly]
+            .tag, .cropImage, .markupMarker, .markup, .editText, .copyImageText, .pasteImageText, .pinnedOnly]
         let keyboard = leading + KeyboardAction.allCases.filter { ![.commandPalette, .newNote, .newFolder].contains($0) && !leading.contains($0) }
         for action in keyboard {
             let availability = keyboardAvailability(action, c)
@@ -188,7 +188,7 @@ enum ActionBarMenuAction: String, CaseIterable {
             if action == .paste && c.isTextEditing { return (false, L("Finish editing first")) }
             return require(selected, L("Select an item first"))
         case .open: return require(c.isLink, L("Select a link first"))
-        case .cropImage, .markup, .markupSelect, .markupPen, .markupMarker, .markupRectangle, .markupEllipse, .markupArrow, .markupLine, .markupText, .copyImageText:
+        case .cropImage, .markup, .markupSelect, .markupPen, .markupMarker, .markupRectangle, .markupEllipse, .markupArrow, .markupLine, .markupText, .markupPixelate, .copyImageText, .pasteImageText:
             return require(c.isImage, L("Select one image first"))
         case .editText: return require(c.isText, L("Select a text item first"))
         case .finishEditing: return require(c.isTextEditing, L("Start editing text first"))
@@ -216,7 +216,7 @@ enum ActionBarMenuAction: String, CaseIterable {
         case .searchShelf: return c.isLibrary ? L("Search this view") + " · " + L("Library") : L("Search the panel: text, links and image OCR")
         case .search: return L("Search this view") + " · " + L("Library")
         case .library: return L("Panel")
-        case .cropImage, .markup, .markupSelect, .markupPen, .markupMarker, .markupRectangle, .markupEllipse, .markupArrow, .markupLine, .markupText: return L("Image markup")
+        case .cropImage, .markup, .markupSelect, .markupPen, .markupMarker, .markupRectangle, .markupEllipse, .markupArrow, .markupLine, .markupText, .markupPixelate: return L("Image markup")
         case .editText, .finishEditing: return L("Text preview")
         case .allTypes, .images, .texts, .links, .focusNextPane, .focusPreviousPane, .undoTrash, .newNote, .newFolder: return L("Library")
         case .first, .last, .previousPage, .nextPage: return c.isLibrary ? L("Library") : L("Panel")
@@ -230,6 +230,8 @@ enum ActionBarMenuAction: String, CaseIterable {
         switch action {
         case .copy: "⌘C"
         case .paste: "⌘↩"
+        case .pasteImageText: "⇧⌘↩"
+        case .markup, .editText: "⌘E"
         case .preview: "Space / ⌘Y"
         case .pin: "⌘P"
         case .pinnedOnly: "⇧⌘F"
@@ -256,7 +258,8 @@ enum ActionBarMenuAction: String, CaseIterable {
         let inPanel = c.origin == .panel || c.origin == .application
         // An item opens in its preview first, where the remappable keys work.
         let opened = inPanel ? "Space" : bindings.title(.preview, in: .library)
-        let tools: [KeyboardAction] = [.markupSelect, .markupPen, .markupMarker, .markupRectangle, .markupEllipse, .markupArrow, .markupLine, .markupText]
+        let tools: [KeyboardAction] = [.markupSelect, .markupPen, .markupMarker, .markupRectangle, .markupEllipse, .markupArrow, .markupLine, .markupText, .markupPixelate]
+        if inPanel, action == .markup || action == .editText { return panelHint(action) }
         if action == .cropImage || action == .markup {
             if c.origin == .library { return bindings.title(action, in: .library) }
             let hint = bindings.title(action, in: c.isMarkupEditing ? .imageMarkup : .imagePreview)
@@ -330,6 +333,7 @@ enum ActionBarMenuAction: String, CaseIterable {
         case .nameAndPin: return (organization, "pencil", ["name", "rename", "pin", "title", "isim", "ad", "sabitle", "başlık"])
         case .tag: return (organization, "tag", ["tag", "label", "etiket", "organize", "düzenle"])
         case .pinnedOnly: return (L("View"), "pin.fill", ["pinned", "favorite", "favourite", "filter", "sabitlenen", "favori", "filtre"])
+        case .pasteImageText: return (selection, "text.insert", ["OCR", "image", "text", "paste", "görsel", "metin", "yapıştır"])
         case .copyImageText: return (selection, "text.viewfinder", ["OCR", "image", "text", "copy", "görsel", "metin", "kopyala"])
         case .editText: return (selection, "square.and.pencil", ["text", "edit", "metin", "düzenle"])
         case .finishEditing: return (selection, "checkmark", ["text", "finish", "save", "metin", "tamamla", "kaydet", "bitti"])
@@ -351,6 +355,7 @@ enum ActionBarMenuAction: String, CaseIterable {
         case .markupEllipse: return (markup, "circle", ["ellipse", "circle", "shape", "elips", "daire", "şekil"])
         case .markupArrow: return (markup, "arrow.up.right", ["arrow", "draw", "ok", "çiz"])
         case .markupLine: return (markup, "line.diagonal", ["line", "draw", "çizgi", "çiz"])
+        case .markupPixelate: return (markup, "checkerboard.rectangle", ["pixelate", "blur", "hide", "redact", "mosaic", "gizle", "bulanık", "sansür", "mozaik"])
         case .markupText: return (markup, "textformat", ["text", "annotation", "add", "metin", "yazı", "ekle"])
         case .allTypes: return (L("Library views"), "square.grid.2x2", ["all", "types", "filter", "tümü", "tür", "filtre"])
         case .images: return (L("Library views"), "photo", ["images", "photos", "filter", "görsel", "fotoğraf", "filtre"])

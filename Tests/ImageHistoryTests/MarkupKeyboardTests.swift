@@ -21,7 +21,7 @@ import XCTest
         }
         let tools: [(UInt16, String, KeyboardAction)] = [(9,"v",.markupSelect), (11,"b",.markupPen),
             (4,"h",.markupMarker), (15,"r",.markupRectangle), (31,"o",.markupEllipse),
-            (0,"a",.markupArrow), (2,"d",.markupLine), (17,"t",.markupText)]
+            (0,"a",.markupArrow), (2,"d",.markupLine), (17,"t",.markupText), (7,"x",.markupPixelate)]
         for (code, text, action) in tools {
             XCTAssertEqual(bindings.action(for: key(code, text), in: .imageMarkup), action)
             XCTAssertEqual(action.contexts, [.imageMarkup])

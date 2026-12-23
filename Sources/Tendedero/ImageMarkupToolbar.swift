@@ -52,9 +52,9 @@ import AppKit
         (.pen, "pencil.tip", L("Pen")), (.marker, "highlighter", L("Marker")),
         (.rectangle, "rectangle", L("Rectangle")), (.ellipse, "circle", L("Ellipse")),
         (.arrow, "arrow.up.right", L("Arrow")), (.line, "line.diagonal", L("Line")),
-        (.text, "textformat", L("Text annotation"))
+        (.text, "textformat", L("Text annotation")), (.pixelate, "checkerboard.rectangle", L("Pixelate"))
     ] }
-    static let expandedWidth: CGFloat = 494
+    static let expandedWidth: CGFloat = 524
     var preferredWidth: CGFloat { isCropping ? 124 : isCompact ? 238 : Self.expandedWidth }
     var ownsKeyboardInput: Bool {
         stylePopover.isShown || morePopover.isShown || (colorWell.isActive && NSColorPanel.shared.isKeyWindow)
@@ -214,7 +214,7 @@ import AppKit
         cropButton.toolTip = L("Crop image") + (cropHint.isEmpty ? "" : " · " + cropHint)
         let actions: [(ImageMarkupTool, KeyboardAction)] = [(.select, .markupSelect), (.pen, .markupPen),
             (.marker, .markupMarker), (.rectangle, .markupRectangle), (.ellipse, .markupEllipse),
-            (.arrow, .markupArrow), (.line, .markupLine), (.text, .markupText)]
+            (.arrow, .markupArrow), (.line, .markupLine), (.text, .markupText), (.pixelate, .markupPixelate)]
         for (tool, action) in actions {
             let hint = bindings.title(action)
             let title = action.title + (hint.isEmpty ? "" : " · " + hint)

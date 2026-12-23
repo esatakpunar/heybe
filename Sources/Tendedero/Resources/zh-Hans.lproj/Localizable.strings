@@ -510,3 +510,6 @@
 "Nothing copied yet" = "尚未复制任何内容";
 "Collect text" = "收集文本";
 "Collect images" = "收集图片";
+"Pixelate" = "马赛克";
+"Edit image" = "编辑图像";
+"Paste text from image" = "粘贴图像中的文字";

@@ -50,6 +50,15 @@ import Combine
 
     private var trimmedQuery: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
     var actionIDs: [UUID] { rows.lazy.map(\.id).filter(selectedIDs.contains) }
+    /// The one selected row, when Heybe has an editor for it.
+    var editableRow: LibraryRecord? {
+        guard selectedIDs.count == 1, let row = rows.first(where: { selectedIDs.contains($0.id) }) else { return nil }
+        switch row.kind {
+        case .text: return row
+        case .image: return row.fileURL.map(isRecordingFile) == false ? row : nil
+        case .link: return nil
+        }
+    }
     func index(of id: UUID?) -> Int? { id.flatMap { id in rows.firstIndex { $0.id == id } } }
 
     // MARK: Filters

@@ -162,8 +162,8 @@ import QuartzCore
 #endif
         NSGraphicsContext.saveGraphicsState()
         NSBezierPath(rect: bounds).addClip()
-        ImageMarkupRenderer.draw(elements: document.elements, in: imageFrame)
-        if let draft { ImageMarkupRenderer.draw(elements: [draft], in: imageFrame) }
+        ImageMarkupRenderer.draw(elements: document.elements, in: imageFrame, base: retainedBaseImage)
+        if let draft { ImageMarkupRenderer.draw(elements: [draft], in: imageFrame, base: retainedBaseImage) }
         if isCropping { drawCropOverlay() }
         else if isMarkupEditing, tool == .select, textEditor == nil, let selected {
             let box = selected.bounds(in: imageFrame).insetBy(dx: -4, dy: -4)
@@ -400,7 +400,7 @@ import QuartzCore
             var end = p
             if event.modifierFlags.contains(.shift) {
                 let dx = p.x - start.x, dy = p.y - start.y
-                if tool == .ellipse || tool == .rectangle {
+                if tool == .ellipse || tool == .rectangle || tool == .pixelate {
                     let side = min(abs(dx), abs(dy)); end = NSPoint(x: start.x + (dx < 0 ? -side : side), y: start.y + (dy < 0 ? -side : side))
                 } else {
                     let angle = (atan2(dy, dx) / (.pi / 4)).rounded() * (.pi / 4), length = hypot(dx, dy)
@@ -431,7 +431,7 @@ import QuartzCore
         document.elements.reversed().first { element in
             let box = element.bounds(in: imageFrame).insetBy(dx: -7, dy: -7)
             guard box.contains(point) else { return false }
-            if element.tool == .text || (element.fill && (element.tool == .rectangle || element.tool == .ellipse)) { return true }
+            if element.tool == .text || element.tool == .pixelate || (element.fill && (element.tool == .rectangle || element.tool == .ellipse)) { return true }
             if element.tool == .ellipse {
                 let ellipse = element.bounds(in: imageFrame)
                 let x = (point.x - ellipse.midX) / max(1, ellipse.width / 2), y = (point.y - ellipse.midY) / max(1, ellipse.height / 2)

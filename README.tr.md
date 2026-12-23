@@ -46,8 +46,10 @@ Kendin derlersen bu adım gerekmez. Otomatik güncelleme yok: yeni sürümü ind
 | `Return` | Kopyala ve kapat |
 | `⌘C` | Kopyala, panel açık kalsın |
 | `⌘Return` | Önceki uygulamaya yapıştır (Erişilebilirlik izni ister) |
+| `⇧⌘Return` | Seçili görselin içindeki metni yapıştır |
 | `⌘1`–`⌘9` | Görünen o satırı kopyala ve kapat |
 | `Space` | Arama boşken önizle |
+| `⌘E` | Seçili görseli veya metni düzenle |
 | `⌘Y` | Her durumda önizle |
 | `⌘P` | Sabitle veya kaldır |
 | `⇧⌘F` | Yalnız sabitlenenleri göster |
@@ -62,7 +64,8 @@ Panel tuşları sabittir. Kütüphane ve önizleme tuşları Ayarlar → Klavye 
 
 - **Kütüphane.** Izgara ve liste görünümü, klasörler, etiketler, notlar ve yazdıkça kaydeden bir denetçisi olan normal bir pencere. İsteğe bağlı modeller pakete eklenirse görselleri içeriğine göre de cihaz üzerinde arar.
 - **Önizleme.** Görseller %100'den %400'e yakınlaşır, metinler yerinde düzenlenir, linkler başlık ve resmini gösterir. Ok tuşları geldiğin filtreli listeyi izler.
-- **İşaretleme ve kırpma.** Kalem, fosforlu kalem, şekiller, oklar ve metin. Orijinaller ve düzenlenebilir işaretler saklanır.
+- **İşaretleme ve kırpma.** Görsel seçiliyken ⌘E: kalem, fosforlu kalem, şekiller, oklar, metin ve pikselleştirme. Orijinaller ve düzenlenebilir işaretler saklanır.
+- **Pikselleştirme.** Görselin bir bölümünü iri karelere çevirir. Kopyalanan, yapıştırılan veya dışa aktarılan görselde orada ne yazdığı artık bulunmaz; orijinal, Mac'inde Heybe'de kalır. Parolalar için içi dolu dikdörtgen daha da güvenlidir, çünkü kareler ortalama renkleri korur.
 - **Ekran kayıtları.** MP4 ve MOV dosyaları önizlenir ve kırpılır.
 - **Geçmiş.** Metin, görsel ve linklerin her birinin kendi süresi vardır: 1, 3, 7, 15 veya 30 gün. Aynı metni yeniden kopyalamak yeni kayıt eklemez, var olanı tazeler.
 - **Kurtarma.** Listeden kaldırılan öğeler ⌘Z ile döner. Kütüphane'nin çöp kutusundakiler, sen kalıcı olarak silene kadar geri alınabilir.
@@ -83,7 +86,7 @@ Panel tuşları sabittir. Kütüphane ve önizleme tuşları Ayarlar → Klavye 
 | `⌘O` | Linki tarayıcıda aç |
 | `⇧⌘E` | Kopyaları dışa aktar |
 
-İşaretlerken: `V` seç, `B` kalem, `H` fosforlu kalem, `R` dikdörtgen, `O` elips, `A` ok, `D` çizgi, `T` metin, `⌘Z / ⇧⌘Z` geri al ve yinele, `⌘S` kaydet.
+İşaretlerken: `V` seç, `B` kalem, `H` fosforlu kalem, `R` dikdörtgen, `O` elips, `A` ok, `D` çizgi, `T` metin, `X` pikselleştir, `⌘Z / ⇧⌘Z` geri al ve yinele, `⌘S` kaydet.
 
 ## Yerel arşiv. Açıkça seçilen bağlantılar.
 

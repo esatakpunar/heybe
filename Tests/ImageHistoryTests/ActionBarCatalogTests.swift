@@ -106,7 +106,7 @@ import XCTest
         try bindings.set([KeyShortcut(keyCode: 35, modifiers: controlKey | optionKey, keyLabel: "P")], for: .pin)
         XCTAssertEqual(try command(.keyboard(.pin), context: context, bindings: bindings).keyHint, "⌘P", "The panel's own keys are fixed")
         XCTAssertEqual(try command(.keyboard(.markupMarker), context: context, bindings: bindings).keyHint, "Space → M → H")
-        XCTAssertEqual(try command(.keyboard(.markup), context: context, bindings: bindings).keyHint, "Space → M")
+        XCTAssertEqual(try command(.keyboard(.markup), context: context, bindings: bindings).keyHint, "⌘E")
         XCTAssertEqual(try command(.keyboard(.trash), context: context, bindings: bindings).keyHint, "")
         context.origin = .library
         XCTAssertEqual(try command(.keyboard(.pin), context: context, bindings: bindings).keyHint, "⌃⌥P")

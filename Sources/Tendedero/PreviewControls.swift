@@ -75,7 +75,8 @@ final class PreviewControls: NSVisualEffectView {
     private var accessoryWidth: NSLayoutConstraint?
     private var accessoryHeight: NSLayoutConstraint?
     private(set) var leadingAccessory: NSView?
-    private var fixedControlsWidth: CGFloat = 0
+    private var fixedControls = [NSView]()
+    private var fixedControlsWidth: CGFloat { CGFloat(fixedControls.count) * 5 + 16 + fixedControls.reduce(0) { $0 + max(26, $1.fittingSize.width) } }
     var baseWidth: CGFloat { fixedControlsWidth + max(46, position.intrinsicContentSize.width) }
     var contentWidth: CGFloat { baseWidth + (leadingAccessory?.intrinsicContentSize.width ?? 0) + (leadingAccessory == nil ? 0 : 11) }
 
@@ -111,7 +112,14 @@ final class PreviewControls: NSVisualEffectView {
 
     init(editable: Bool = false, markup: Bool = false) {
         pinButton = Self.button("pin", L("Pin favorite"))
-        markupButton = markup ? Self.button("pencil.tip.crop.circle", L("Markup image")) : nil
+        if markup {
+            let button = NSButton(title: L("Edit image"), image: NSImage(systemSymbolName: "pencil.tip.crop.circle", accessibilityDescription: nil)!, target: nil, action: nil)
+            button.bezelStyle = .inline; button.isBordered = false; button.imagePosition = .imageLeading
+            button.setAccessibilityLabel(L("Edit image")); button.toolTip = L("Edit image")
+            button.widthAnchor.constraint(greaterThanOrEqualToConstant: 26).isActive = true
+            button.heightAnchor.constraint(equalToConstant: 26).isActive = true
+            markupButton = button
+        } else { markupButton = nil }
         actionsButton = Self.button("command", L("Actions"))
         if editable {
             let button = NSButton(title: L("Edit text"), image: NSImage(systemSymbolName: "pencil", accessibilityDescription: nil)!, target: nil, action: nil)
@@ -142,7 +150,7 @@ final class PreviewControls: NSVisualEffectView {
             stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
             stack.topAnchor.constraint(equalTo: topAnchor, constant: 6), stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -6),
             position.widthAnchor.constraint(greaterThanOrEqualToConstant: 46)])
-        fixedControlsWidth = CGFloat(views.count - 1) * 5 + 16 + views.filter { $0 !== position }.reduce(0) { $0 + max(26, $1.fittingSize.width) }
+        fixedControls = views.filter { $0 !== position }
         for (button, action) in [(previous, #selector(previousItem)), (next, #selector(nextItem)),
             (copy, #selector(copyItem)), (pinButton, #selector(pinItem)), (close, #selector(closePreview))] {
             button.target = self; button.action = action
@@ -174,6 +182,11 @@ final class PreviewControls: NSVisualEffectView {
     private func refreshCommandsHint() {
         let hint = keyboardBindings.title(.commandPalette)
         actionsButton.toolTip = L("Actions") + (hint.isEmpty ? "" : " · " + hint)
+    }
+    /// The tools need the room while editing, so the button keeps only its icon.
+    func setMarkupEditing(_ editing: Bool) {
+        markupButton?.imagePosition = editing ? .imageOnly : .imageLeading
+        invalidateIntrinsicContentSize(); needsLayout = true
     }
     func setEditing(_ editing: Bool) {
         editButton?.title = editing ? L("Done") : L("Edit text")

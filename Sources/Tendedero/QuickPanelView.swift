@@ -98,6 +98,9 @@ struct QuickPanelView: View {
                 Spacer()
             } else {
                 hint("↵", L("Copy")); hint("⌘↵", L("Paste")); hint("Space", L("Preview"))
+                if let row = model.editableRow {
+                    Button { send(.edit) } label: { hint("⌘E", row.kind == .image ? L("Edit image") : L("Edit text")) }.buttonStyle(.plain)
+                }
                 Spacer()
                 if model.actionIDs.count > 1 { Text(String(format: L("%d selected"), model.actionIDs.count)).monospacedDigit() }
                 Button { send(.actions) } label: { hint("⌘K", L("Actions")) }.buttonStyle(.plain)
