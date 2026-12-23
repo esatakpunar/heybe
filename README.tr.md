@@ -10,7 +10,15 @@ Kısayola bas, birkaç harf yaz, Return'e bas. Kopyaladığın metinler, linkler
 
 > Bu, [ClipBoardLine](https://github.com/orkunisitmak/clipboardline) projesinin bağımsız bir fork'udur. Mac'te asılı rafların yerine ortada açılan tek bir liste paneli koyar. Yakalama, saklama, Kütüphane, önizleme ve işaretleme özellikleri orijinalden gelir. `windows/` klasörü orijinal Windows sürümünü değişmeden tutar.
 
-Swift, AppKit, SwiftUI, Vision ve Core ML kullanır; Apple silicon veya Intel üzerinde macOS 14 ya da üstünü ister. Henüz imzalı indirmesi yok: [aşağıdaki](#kaynak-kodundan-derleme-ve-test) gibi kaynaktan derle.
+Swift, AppKit, SwiftUI, Vision ve Core ML kullanır; Apple silicon veya Intel üzerinde macOS 14 ya da üstünü ister. [İndir](#kurulum) veya [kaynaktan derle](#kaynak-kodundan-derleme-ve-test).
+
+## Kurulum
+
+1. [Releases](https://github.com/esatakpunar/heybe/releases) sayfasından `Heybe-<sürüm>.zip` dosyasını indir, aç ve Heybe'yi Uygulamalar'a taşı.
+2. Heybe'yi aç. macOS ilk seferde izin vermez, çünkü uygulama Apple Developer ID ile imzalı değil ve Apple tarafından denetlenmedi.
+3. Bu kaynağa güveniyorsan Sistem Ayarları → Gizlilik ve Güvenlik'te Heybe ile ilgili mesajı bul ve **Yine de Aç**'ı seç.
+
+Kendin derlersen bu adım gerekmez. Otomatik güncelleme yok: yeni sürümü indirip uygulamanın yerine koy. macOS iki sürümün aynı geliştiriciden geldiğini anlayamadığı için Erişilebilirlik iznini yeniden ister. Geçmişin kalır.
 
 ## İlk beş dakikan
 
@@ -102,7 +110,7 @@ CLIPBOARDLINE_BUNDLE_MODELS=1 bash scripts/build-community.sh
 bash scripts/build-ui-tests.sh
 ```
 
-`build-community.sh`, `build/Heybe.app` üretir. Kendi kimliği (`local.heybe`) ve kendi deposu vardır, otomatik güncellemesi yoktur; ClipBoardLine geçmişine dokunmaz. İkisi de varsayılan olarak ⌃⌥T'yi ve aynı macOS ekran görüntüsü ayarını kullanır; Heybe'yi denemeden önce ClipBoardLine'dan çık.
+`build-community.sh`, `build/Heybe.app` üretir. Kendi kimliği (`io.github.esatakpunar.heybe`) ve kendi deposu vardır, otomatik güncellemesi yoktur; ClipBoardLine geçmişine dokunmaz. İkisi de varsayılan olarak ⌃⌥T'yi ve aynı macOS ekran görüntüsü ayarını kullanır; Heybe'yi denemeden önce ClipBoardLine'dan çık.
 
 ## Emeği geçenler
 

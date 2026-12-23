@@ -19,7 +19,7 @@
 "Change Shortcut…" = "ショートカットを変更…";
 "Changes could not be saved; keep this draft open" = "変更を保存できませんでした。下書きを開いたままにします";
 "Changes saved" = "変更を保存しました";
-"Check upstream releases…" = "上流リリースを確認…";
+"See releases on GitHub…" = "GitHubでリリースを見る…";
 "Choose a valid destination or a unique name (1–64 characters)" = "有効な保存先または重複しない名前を指定してください（1～64文字）";
 "Clear filters" = "フィルタをクリア";
 "Clipboard" = "クリップボード";

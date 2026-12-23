@@ -383,11 +383,13 @@ private struct SettingsView: View {
                 Text(L("Image, text and link history, with a private local library."))
                     .foregroundStyle(.secondary)
             }
-            Section {
-                Button(L("Check for updates…")) { model.section = .updates; model.updates.manualCheck() }
+            if model.updates.isConfigured {
+                Section {
+                    Button(L("Check for updates…")) { model.section = .updates; model.updates.manualCheck() }
+                }
             }
             Section {
-                Button(L("Check upstream releases…")) { NSWorkspace.shared.open(AppDelegate.updatesURL) }
+                Button(L("See releases on GitHub…")) { NSWorkspace.shared.open(AppDelegate.updatesURL) }
             }
         }
     }

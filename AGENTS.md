@@ -27,6 +27,10 @@ unless the user explicitly asks. Work on a branch; push only to the user's own
 fork and only when asked. Do not publish releases, change the signed update
 feeds or reuse the original's release identity.
 
+To prepare a Heybe release: raise `VERSION`, commit, run
+`bash scripts/package-release.sh`. Publishing the zip needs the user's request.
+`release-version.json` is the original's shared version; leave it alone.
+
 ## Checks
 
 Run before every commit that changes behavior:
@@ -44,7 +48,7 @@ No source-text or implementation-mirroring checks as behavioral proof.
 
 - Try the app with `bash scripts/build-community.sh`: separate identity and
   storage, no updates. Quit the original first; both use ⌃⌥T. The bundle
-  identifier is `local.heybe`; changing it loses preferences and permissions.
+  identifier is `io.github.esatakpunar.heybe`; changing it loses preferences and permissions.
 - Keep `LICENSE`, `THIRD_PARTY_NOTICES.md` and the attribution in the READMEs.
   Do not use the Tendedero or ClipBoardLine name or icon for this app. The app
   and menu bar icons share one shape in `Sources/Tendedero/HeybeIcon.swift`.

@@ -19,7 +19,7 @@
 "Change Shortcut…" = "단축키 변경…";
 "Changes could not be saved; keep this draft open" = "변경 사항을 저장할 수 없습니다. 초안을 열어 둡니다";
 "Changes saved" = "변경 사항 저장됨";
-"Check upstream releases…" = "상위 릴리스 확인…";
+"See releases on GitHub…" = "GitHub에서 릴리스 보기…";
 "Choose a valid destination or a unique name (1–64 characters)" = "올바른 대상 위치를 선택하거나 중복되지 않는 이름을 입력하세요(1~64자)";
 "Clear filters" = "필터 지우기";
 "Clipboard" = "클립보드";

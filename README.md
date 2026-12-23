@@ -10,7 +10,15 @@ Press a shortcut, type a few letters, press Return. Copied text, links and image
 
 > This is an independent fork of [ClipBoardLine](https://github.com/orkunisitmak/clipboardline). On the Mac it replaces the hanging shelves with one centered list panel. The capture, storage, Library, preview and markup features come from the original. The `windows/` folder still holds the original Windows edition, unchanged.
 
-It uses Swift, AppKit, SwiftUI, Vision and Core ML, and needs macOS 14 or later on Apple silicon or Intel. There is no signed download yet: build it from source as described [below](#build-and-test-from-source).
+It uses Swift, AppKit, SwiftUI, Vision and Core ML, and needs macOS 14 or later on Apple silicon or Intel. [Download it](#install) or [build it from source](#build-and-test-from-source).
+
+## Install
+
+1. Download `Heybe-<version>.zip` from [Releases](https://github.com/esatakpunar/heybe/releases), open it and move Heybe to Applications.
+2. Open Heybe. macOS refuses the first time, because the app is not signed with an Apple Developer ID or checked by Apple.
+3. If you trust this source, go to System Settings → Privacy & Security, find the message about Heybe and choose **Open Anyway**.
+
+Building it yourself avoids that step. There are no automatic updates: download the new version and replace the app. macOS then asks for the Accessibility permission again, because it cannot tell that both versions come from the same developer. Your history stays.
 
 ## Your first five minutes
 
@@ -102,7 +110,7 @@ CLIPBOARDLINE_BUNDLE_MODELS=1 bash scripts/build-community.sh
 bash scripts/build-ui-tests.sh
 ```
 
-`build-community.sh` creates `build/Heybe.app`. It has its own identity (`local.heybe`), its own storage and no automatic updates, so it does not touch ClipBoardLine's history. Both use ⌃⌥T by default and the same macOS screenshot setting, so quit ClipBoardLine before trying Heybe.
+`build-community.sh` creates `build/Heybe.app`. It has its own identity (`io.github.esatakpunar.heybe`), its own storage and no automatic updates, so it does not touch ClipBoardLine's history. Both use ⌃⌥T by default and the same macOS screenshot setting, so quit ClipBoardLine before trying Heybe.
 
 ## Credits
 

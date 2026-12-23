@@ -1,5 +1,6 @@
 #!/bin/bash
-# Self-built developer application only. Official release signing is separate.
+# Builds Heybe, ad-hoc signed. scripts/package-release.sh uses it for downloads.
+# HEYBE_ARCHS="arm64 x86_64" builds a universal app; HEYBE_APP sets the output.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
@@ -8,9 +9,9 @@ case "$CONFIG" in debug|release) ;; *) echo "Usage: bash scripts/build-community
 case "${CLIPBOARDLINE_BUNDLE_MODELS:-0}" in 0|1) ;; *) echo "CLIPBOARDLINE_BUNDLE_MODELS must be 0 or 1" >&2; exit 2 ;; esac
 test -f Sources/Tendedero/main.swift || { echo "Run from a complete Heybe source checkout" >&2; exit 1; }
 OUT="$ROOT/.build/community"
-APP="$ROOT/build/Heybe.app"
+APP="${HEYBE_APP:-$ROOT/build/Heybe.app}"
 FRAMEWORK="$ROOT/.build/artifacts/sparkle/Sparkle/Sparkle.xcframework/macos-arm64_x86_64/Sparkle.framework"
-mkdir -p "$OUT/Sources" "$OUT/ModuleCache" "$ROOT/build"
+mkdir -p "$OUT/Sources" "$OUT/ModuleCache" "$(dirname "$APP")"
 if [ -L "$APP" ] || [ -L "$OUT/Sources" ]; then
   echo "Refusing a symbolic-link development output" >&2; exit 1
 fi
@@ -19,8 +20,13 @@ mkdir -p "$OUT/Sources"
 swift package resolve
 test -d "$FRAMEWORK" || { echo "The pinned Sparkle 2.10.0 framework is missing" >&2; exit 1; }
 SDK="${SDKROOT:-$(xcrun --show-sdk-path)}"
-ARCH="$(uname -m)"
-case "$ARCH" in arm64|x86_64) ;; *) echo "Unsupported build architecture" >&2; exit 1 ;; esac
+ARCHS="${HEYBE_ARCHS:-$(uname -m)}"
+for ARCH in $ARCHS; do
+  case "$ARCH" in arm64|x86_64) ;; *) echo "Unsupported build architecture" >&2; exit 1 ;; esac
+done
+VERSION="$(cat VERSION)"
+[[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "VERSION must be major.minor.patch" >&2; exit 1; }
+BUILD="$(git rev-list --count HEAD 2>/dev/null || echo 1)"
 
 python3 - "$ROOT" "$OUT" <<'PY'
 import pathlib, sys
@@ -38,16 +44,21 @@ for source in sorted((root / 'Sources/Tendedero').glob('*.swift')):
             raise SystemExit('Review the development-only link-preview default before building')
         text = text.replace(previous, 'UserDefaults.standard.object(forKey: "linkMetadataEnabled") as? Bool ?? false')
     text = text.replace('Tendedero', 'Heybe')
-    text = text.replace('"local.clipboardline.recovery"', '"local.heybe.recovery"')
+    text = text.replace('"local.clipboardline.recovery"', '"io.github.esatakpunar.heybe.recovery"')
     (out / 'Sources' / source.name).write_text(text)
 PY
 OPT=(-O)
 if [ "$CONFIG" = debug ]; then OPT=(-Onone -g); fi
+BINARIES=()
+for ARCH in $ARCHS; do
 swiftc "${OPT[@]}" -swift-version 5 -sdk "$SDK" -target "$ARCH-apple-macosx14.0" \
   -file-prefix-map "$ROOT=." -module-cache-path "$OUT/ModuleCache" \
   -F "$(dirname "$FRAMEWORK")" -framework Sparkle \
   -Xlinker -rpath -Xlinker @executable_path/../Frameworks \
-  "$OUT"/Sources/*.swift -o "$OUT/Heybe"
+  "$OUT"/Sources/*.swift -o "$OUT/Heybe-$ARCH"
+BINARIES+=("$OUT/Heybe-$ARCH")
+done
+lipo -create "${BINARIES[@]}" -output "$OUT/Heybe"
 
 # Refuse an unrelated target. The builder never installs or launches anything.
 if [ -e "$APP" ]; then
@@ -57,7 +68,8 @@ app = pathlib.Path(sys.argv[1])
 if app.is_symlink() or not app.is_dir():
     raise SystemExit('The development output is not a normal application directory')
 info = plistlib.loads((app / 'Contents/Info.plist').read_bytes())
-if info.get('CFBundleIdentifier') != 'local.heybe':
+# local.heybe was the identifier before the first release.
+if info.get('CFBundleIdentifier') not in ('io.github.esatakpunar.heybe', 'local.heybe'):
     raise SystemExit('Refusing to replace a different application')
 PY
 fi
@@ -76,9 +88,10 @@ swiftc -sdk "$SDK" -file-prefix-map "$ROOT=." -parse-as-library \
   Sources/Tendedero/HeybeIcon.swift scripts/make-app-icon.swift -o "$OUT/make-icon"
 "$OUT/make-icon" "$OUT/icon.png"
 sips -z 512 512 "$OUT/icon.png" --out "$OUT/icon512.png" >/dev/null
-python3 - "$ROOT" "$OUT" "$STAGE" <<'PY'
+python3 - "$ROOT" "$OUT" "$STAGE" "$VERSION" "$BUILD" <<'PY'
 import pathlib, plistlib, struct, sys
-root, out, app = map(pathlib.Path, sys.argv[1:])
+root, out, app = map(pathlib.Path, sys.argv[1:4])
+version, build = sys.argv[4:]
 records = []
 for kind, path in [(b'ic09', out / 'icon512.png'), (b'ic10', out / 'icon.png')]:
     data = path.read_bytes()
@@ -93,9 +106,9 @@ for folder in sorted((root / 'Sources/Tendedero/Resources').glob('*.lproj')):
     (destination / 'Localizable.strings').write_text((folder / 'Localizable.strings').read_text().replace('Tendedero', 'Heybe'))
 info = {
     'CFBundleName': 'Heybe', 'CFBundleDisplayName': 'Heybe',
-    'CFBundleIdentifier': 'local.heybe', 'CFBundleExecutable': 'Heybe',
+    'CFBundleIdentifier': 'io.github.esatakpunar.heybe', 'CFBundleExecutable': 'Heybe',
     'CFBundleIconFile': 'Heybe', 'CFBundlePackageType': 'APPL',
-    'CFBundleShortVersionString': '0.0.0', 'CFBundleVersion': '1',
+    'CFBundleShortVersionString': version, 'CFBundleVersion': build,
     'CFBundleDevelopmentRegion': 'en', 'CFBundleLocalizations': languages,
     'LSMinimumSystemVersion': '14.0', 'LSUIElement': True, 'NSHighResolutionCapable': True,
     'SUEnableAutomaticChecks': False, 'SUAutomaticallyUpdate': False, 'SUAllowsAutomaticUpdates': False,
@@ -116,8 +129,7 @@ if [ "${CLIPBOARDLINE_BUNDLE_MODELS:-0}" = 1 ]; then
   bash scripts/bundle-search-models.sh "$STAGE"
 fi
 
-# Ad-hoc signing is ONLY for this separate developer bundle. Never use this
-# script to replace the official application's fixed release identity.
+# Ad-hoc signed: there is no Developer ID certificate, so nothing is notarized.
 EMBEDDED="$STAGE/Contents/Frameworks/Sparkle.framework/Versions/B"
 codesign --force --sign - --options 0 --timestamp=none "$EMBEDDED/XPCServices/Installer.xpc"
 codesign --force --sign - --options 0 --timestamp=none --preserve-metadata=entitlements "$EMBEDDED/XPCServices/Downloader.xpc"
@@ -130,4 +142,4 @@ if [ -d "$APP" ]; then rm -rf "$APP"; fi
 ditto "$STAGE" "$APP"
 codesign --verify --deep --strict "$APP"
 echo "Built: $APP"
-echo "Separate developer app; official updates disabled. Not installed or launched."
+echo "Heybe $VERSION ($BUILD), $ARCHS. No automatic updates. Not installed or launched."

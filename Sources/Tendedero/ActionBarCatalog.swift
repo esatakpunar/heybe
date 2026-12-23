@@ -527,7 +527,7 @@ enum ActionBarMenuAction: String, CaseIterable {
         case .openScreenshotsFolder: return (L("Open screenshots folder"), app, "folder", ["screenshots", "folder", "open", "ekran görüntüsü", "klasör", "aç"])
         case .checkUpdates: return (L("Check for updates…"), app, "arrow.clockwise", ["check", "update", "release", "kontrol", "güncelleme", "sürüm"])
         case .installUpdate: return (L("Install update…"), app, "arrow.down.circle", ["install", "update", "download", "yükle", "güncelleme", "indir"])
-        case .upstreamReleases: return (L("Check upstream releases…"), app, "arrow.up.right.square", ["upstream", "original", "release", "orijinal", "sürüm"])
+        case .upstreamReleases: return (L("See releases on GitHub…"), app, "arrow.up.right.square", ["github", "release", "version", "download", "indir", "sürüm"])
         case .quit: return (String(format: L("Quit %@"), AppIdentity.name), app, "power", ["quit", "exit", "app", "çık", "kapat", "uygulama"])
         }
     }

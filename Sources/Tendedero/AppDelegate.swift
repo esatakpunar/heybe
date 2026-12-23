@@ -740,8 +740,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     static var updatesURL: URL {
-        // Release notes only: official binaries do not contain this fork’s features.
-        URL(string: "https://github.com/alejandrobujan/tendedero/releases")!
+        URL(string: "https://github.com/esatakpunar/heybe/releases")!
     }
 
     func showPanelPreview(_ id: UUID) {

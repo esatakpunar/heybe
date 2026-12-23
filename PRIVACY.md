@@ -10,7 +10,7 @@ History and library records can include copied text, image files, URLs, custom n
 
 The macOS library uses a local SQLite database and files restricted to the current user. These files are not encrypted by Heybe. Your operating system's account permissions, disk encryption and backup settings remain relevant. Avoid treating the app as a secret manager. A saved API key is still a key, even when you give its card a friendly name.
 
-Heybe uses `~/Library/Application Support/Heybe/Screenshots/` and preferences under `local.heybe`. It does not import or change the history of ClipBoardLine, the app it is based on. Keep the apps' global shortcuts distinct if both are running.
+Heybe uses `~/Library/Application Support/Heybe/Screenshots/` and preferences under `io.github.esatakpunar.heybe`. It does not import or change the history of ClipBoardLine, the app it is based on. Keep the apps' global shortcuts distinct if both are running.
 
 ### Capture and network choices
 
@@ -31,7 +31,7 @@ Geçmiş; metin, görsel, URL, verdiğiniz isim, sabitleme, klasör, etiket, lin
 
 macOS'taki veritabanı ve dosyalar kullanıcıya özel izinlerle saklanır, ancak uygulama tarafından şifrelenmez. İşletim sistemi hesap izinleri, disk şifrelemesi ve yedekleme tercihleri önemini korur. Uygulamayı parola kasası olarak kullanmayın; bir API anahtarına isim vermek onu hassas olmaktan çıkarmaz.
 
-Heybe `~/Library/Application Support/Heybe/Screenshots/` klasörünü ve `local.heybe` ayar alanını kullanır. Temel aldığı ClipBoardLine uygulamasının geçmişini içe aktarmaz veya değiştirmez.
+Heybe `~/Library/Application Support/Heybe/Screenshots/` klasörünü ve `io.github.esatakpunar.heybe` ayar alanını kullanır. Temel aldığı ClipBoardLine uygulamasının geçmişini içe aktarmaz veya değiştirmez.
 
 - macOS'ta görsel ve metin yakalama ayrı, isteğe bağlı ayarlardır. Bilinen özel pano işaretleri atlanır; her uygulama hassas içeriği işaretlemez.
 - Link yakalama ve link önizlemesi ayrı ayarlardır. Önizleme varsayılan olarak kapalıdır. Açarsanız ilgili siteye veya YouTube'a ağ isteği gönderebilir; istemiyorsanız kapalı bırakın.

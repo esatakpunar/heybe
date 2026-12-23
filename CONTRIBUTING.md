@@ -18,7 +18,7 @@ swift scripts/check-strings.swift
 bash scripts/build-community.sh
 ```
 
-The last command creates `build/Heybe.app` for your Mac's architecture. It does not install or launch it. The development app is ad-hoc signed, uses bundle identifier `local.heybe`, and stores history separately at `~/Library/Application Support/Heybe/Screenshots/`. Link enrichment defaults to off in this build. There are no in-app updates yet.
+The last command creates `build/Heybe.app` for your Mac's architecture. It does not install or launch it. The development app is ad-hoc signed, uses bundle identifier `io.github.esatakpunar.heybe`, and stores history separately at `~/Library/Application Support/Heybe/Screenshots/`. Link enrichment defaults to off in this build. There are no in-app updates yet.
 
 Optional semantic image search models can be bundled explicitly:
 
@@ -55,7 +55,7 @@ This project is maintained by one person, with automated help. To keep reviews f
 
 Heybe, ClipBoardLine'ın bağımsız bir fork'udur. Bir dalda çalışıp sorunu, yeni davranışı ve doğrulamayı anlatan PR açın. Klavye akışını, düzenlenebilir önizlemeleri, geçmiş sürelerini, geri alınabilir silmeyi ve gizlilik tercihlerini koruyun.
 
-macOS geliştirmesi için seçilmiş bir Xcode/Swift araç zinciri ve Python 3 gerekir. Yukarıdaki testlerden sonra `bash scripts/build-community.sh`, `build/Heybe.app` oluşturur; uygulamayı kurmaz veya açmaz. Uygulama kendi `local.heybe` kimliğini ve ayrı veri klasörünü kullanır. Link önizlemesi varsayılan olarak kapalıdır; uygulama içi güncelleme henüz yoktur.
+macOS geliştirmesi için seçilmiş bir Xcode/Swift araç zinciri ve Python 3 gerekir. Yukarıdaki testlerden sonra `bash scripts/build-community.sh`, `build/Heybe.app` oluşturur; uygulamayı kurmaz veya açmaz. Uygulama kendi `io.github.esatakpunar.heybe` kimliğini ve ayrı veri klasörünü kullanır. Link önizlemesi varsayılan olarak kapalıdır; uygulama içi güncelleme henüz yoktur.
 
 Anlamsal arama modelleri isteğe bağlıdır: `CLIPBOARDLINE_BUNDLE_MODELS=1 bash scripts/build-community.sh`. Model olmadan yerel Vision OCR kullanılabilir. Çıplak `swift run` yerine, kaynakları ve ayrı veri alanı hazırlanan Dev paketini UI testi için kullanın.
 
