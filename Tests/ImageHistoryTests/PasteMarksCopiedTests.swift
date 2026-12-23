@@ -9,7 +9,7 @@ import XCTest
         let f = try SyntheticFixture(); defer { f.cleanup() }
         _ = NSApplication.shared
         let store = try LibraryStore(defaults: f.defaults, inbox: f.inbox, now: { f.date }, moveToTrash: fixtureTrash(f.folder))
-        let line = Line(defaults: f.defaults, inbox: f.inbox, now: { f.date }, breeze: false, copyImage: { _ in }, copyText: { _ in }, library: store)
+        let line = Line(defaults: f.defaults, inbox: f.inbox, now: { f.date }, library: store)
         let older = try XCTUnwrap(line.links.add(URL(string: "https://example.com/older")!)); f.date.addTimeInterval(60)
         _ = line.links.add(URL(string: "https://example.com/newer")!); f.date.addTimeInterval(60)
         let field = NSObject(); var frontmost: pid_t? = 101

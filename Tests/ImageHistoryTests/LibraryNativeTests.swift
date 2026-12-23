@@ -56,7 +56,7 @@ import XCTest
         let work = try store.createCollection("Work"), personal = try store.createCollection("Personal")
         _ = try store.createCollection("2024", parent: work); _ = try store.createCollection("2024", parent: personal)
         let note = try XCTUnwrap(store.captureText("Quarterly plan")); try store.retain([note.id])
-        let controller = LibraryWindowController(store: store, line: Line(defaults: f.defaults, inbox: f.inbox, breeze: false, library: store))
+        let controller = LibraryWindowController(store: store, line: Line(defaults: f.defaults, inbox: f.inbox, library: store))
         let model = controller.model, window = try XCTUnwrap(controller.window)
         defer { window.contentViewController = nil }
         wait { model.ids == [note.id] && model.collections.count == 4 && !model.loading }
@@ -109,7 +109,7 @@ import XCTest
         let f = try SyntheticFixture(); defer { f.cleanup() }
         let store = try LibraryStore(defaults: f.defaults, inbox: f.inbox, moveToTrash: { $0 })
         let note = try XCTUnwrap(store.captureText("Quarterly plan")); _ = try store.createCollection("Work"); try store.trash([note.id])
-        let controller = LibraryWindowController(store: store, line: Line(defaults: f.defaults, inbox: f.inbox, breeze: false, library: store))
+        let controller = LibraryWindowController(store: store, line: Line(defaults: f.defaults, inbox: f.inbox, library: store))
         let model = controller.model, window = try XCTUnwrap(controller.window)
         defer { window.contentViewController = nil }
         model.changeScope(.trash); wait { model.ids == [note.id] && !model.loading }
@@ -131,7 +131,7 @@ import XCTest
         let f = try SyntheticFixture(); defer { f.cleanup() }
         let store = try LibraryStore(defaults: f.defaults, inbox: f.inbox)
         let first = try XCTUnwrap(store.captureText("first temporary note"))
-        let controller = LibraryWindowController(store: store, line: Line(defaults: f.defaults, inbox: f.inbox, breeze: false, library: store))
+        let controller = LibraryWindowController(store: store, line: Line(defaults: f.defaults, inbox: f.inbox, library: store))
         let model = controller.model, window = try XCTUnwrap(controller.window)
         defer { window.contentViewController = nil }
         model.changeScope(.recent); wait { model.ids == [first.id] && model.cardSummary(first.id) != nil && !model.loading }
@@ -179,7 +179,7 @@ import XCTest
         let store = try LibraryStore(defaults: f.defaults, inbox: f.inbox)
         let record = try XCTUnwrap(store.captureText("native window fixture")); try store.retain([record.id])
         let before = try store.item(record.id)
-        let controller = LibraryWindowController(store: store, line: Line(defaults: f.defaults, inbox: f.inbox, breeze: false, library: store))
+        let controller = LibraryWindowController(store: store, line: Line(defaults: f.defaults, inbox: f.inbox, library: store))
         let window = try XCTUnwrap(controller.window)
         defer { window.contentViewController = nil }
         XCTAssertEqual(window.toolbarStyle, .unified)
@@ -220,7 +220,7 @@ import XCTest
         let f = try SyntheticFixture(); defer { f.cleanup() }
         let store = try LibraryStore(defaults: f.defaults, inbox: f.inbox)
         let parent = try store.createCollection("Parent"), child = try store.createCollection("Child", parent: parent)
-        let controller = LibraryWindowController(store: store, line: Line(defaults: f.defaults, inbox: f.inbox, breeze: false, library: store))
+        let controller = LibraryWindowController(store: store, line: Line(defaults: f.defaults, inbox: f.inbox, library: store))
         let window = try XCTUnwrap(controller.window); defer { window.contentViewController = nil }
         func outlineIn(_ view: NSView) -> NSOutlineView? { if let outline = view as? NSOutlineView { return outline }; return view.subviews.lazy.compactMap { outlineIn($0) }.first }
         let outline = try XCTUnwrap(outlineIn(controller.splitController.sidebar.view))
@@ -294,7 +294,7 @@ import XCTest
             return record
         }
         try store.importRecords(records)
-        let model = LibraryModel(store: store), line = Line(defaults: f.defaults, inbox: f.inbox, breeze: false, library: store)
+        let model = LibraryModel(store: store), line = Line(defaults: f.defaults, inbox: f.inbox, library: store)
         let controller = LibraryCollectionController(model: model, line: line)
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1000, height: 700), styleMask: [.titled], backing: .buffered, defer: false)
         window.contentViewController = controller

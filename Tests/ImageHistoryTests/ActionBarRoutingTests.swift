@@ -9,8 +9,8 @@ import XCTest
         _ = NSApplication.shared
         let fixture = try SyntheticFixture()
         let store = try LibraryStore(defaults: fixture.defaults, inbox: fixture.inbox, now: { fixture.date })
-        let line = Line(defaults: fixture.defaults, inbox: fixture.inbox, now: { fixture.date }, breeze: false,
-            copyImage: { _ in }, copyText: { _ in }, library: store)
+        let line = Line(defaults: fixture.defaults, inbox: fixture.inbox, now: { fixture.date },
+            copyImage: { _ in }, library: store)
         let board = NSPasteboard(name: .init("action-bar-routing-\(UUID())"))
         return (fixture, store, line, AppDelegate(line: line, watchesFiles: false, copyPasteboard: board))
     }

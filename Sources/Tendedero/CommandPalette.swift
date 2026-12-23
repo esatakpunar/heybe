@@ -1,6 +1,6 @@
 import AppKit
 
-/// A native, keyboard-first command list using the shelf search HUD's sizing,
+/// A native, keyboard-first command list using the panel search field's sizing,
 /// plain field editor, typography and rounded material surface.
 @MainActor final class CommandPalette: NSObject, NSWindowDelegate, NSTextFieldDelegate, NSTableViewDataSource, NSTableViewDelegate {
     struct Command {
@@ -190,7 +190,7 @@ import AppKit
 
     func show(relativeTo parent: NSWindow?) {
         executed = false; shouldRestoreParentFocus = true
-        let screen = parent?.screen?.visibleFrame ?? LinePanel.screenUnderPointer()?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1000, height: 750)
+        let screen = parent?.screen?.visibleFrame ?? QuickPanelWindow.screenUnderPointer()?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1000, height: 750)
         // Keep the command panel steady while typing rather than resizing for
         // every filter. A compact screen gets a shorter scrollable result list.
         let availableHeight = min(465, screen.height - 32)
@@ -306,7 +306,7 @@ import AppKit
 }
 
 /// Keep the result highlight in the same quiet, rounded visual language as
-/// the shelf search HUD while NSTableView retains selection accessibility.
+/// the panel search field while NSTableView retains selection accessibility.
 private final class PaletteRowView: NSTableRowView {
     override func drawSelection(in dirtyRect: NSRect) {
         guard isSelected else { return }

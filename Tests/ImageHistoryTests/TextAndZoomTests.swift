@@ -80,8 +80,7 @@ final class TextAndZoomTests: HistoryTestCase {
             }
             f.date.addTimeInterval(31 * 86400); texts.prune(); XCTAssertEqual(texts.entries.map(\.id), [pin])
             let restart = f.texts(); XCTAssertEqual(restart.entries, texts.entries)
-            restart.setFavoritesOnly(true); XCTAssertEqual(restart.displayEntries.count, 1)
-            restart.togglePin(pin); XCTAssertTrue(restart.displayEntries.isEmpty)
+            restart.togglePin(pin)
             restart.prune(); XCTAssertTrue(restart.entries.isEmpty)
             XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: f.folder.appendingPathComponent(".test-trash").path).count, 2)
         }
@@ -107,22 +106,6 @@ final class TextAndZoomTests: HistoryTestCase {
             let original = f.folder.appendingPathComponent("private-test-original.txt"); let bytes = Data("synthetic marker".utf8); try bytes.write(to: original)
             try FileManager.default.createSymbolicLink(at: texts.archive, withDestinationURL: original)
             let linked = f.texts(); XCTAssertFalse(linked.add("ignored")); XCTAssertEqual(try Data(contentsOf: original), bytes)
-        }
-    }
-    @MainActor func testTextKeyboardAndWheelDoNotChangeImageScrollOrTriggerImageActions() throws {
-        try fixture { f in
-            let line = f.line(); line.setViewportWidth(350); line.hang(try f.image(), quietly: true)
-            for i in 0..<20 { line.texts.add("synthetic text \(i)") }
-            line.showingTexts = true; var imageActions = 0; var textCopied: UUID?, textPreviewed: UUID?
-            let keyboard = LineKeyboard(line: line, onCopy: { _ in imageActions += 1 }, onPreview: { _ in imageActions += 1 },
-                onClose: {}, onTextCopy: { textCopied = $0 }, onTextPreview: { textPreviewed = $0 })
-            for _ in 0..<8 { _ = keyboard.handle(key(124)) }
-            _ = keyboard.handle(key(36)); _ = keyboard.handle(key(49))
-            XCTAssertEqual(textCopied, line.texts.focusedID); XCTAssertEqual(textPreviewed, line.texts.focusedID)
-            XCTAssertEqual(imageActions, 0); XCTAssertEqual(line.scrollOffset, 0); XCTAssertTrue(line.texts.scrollOffset > 0)
-            line.texts.scroll(-100000, width: 350); XCTAssertEqual(line.texts.scrollOffset, Layout.maximumOffset(count: 20, width: 350))
-            line.texts.scroll(100000, width: 350); XCTAssertEqual(line.texts.scrollOffset, 0)
-            line.texts.scroll(.nan, width: 350); XCTAssertEqual(line.texts.scrollOffset, 0)
         }
     }
     @MainActor func testZoomBoundsResetAndInvalidDeltas() throws {

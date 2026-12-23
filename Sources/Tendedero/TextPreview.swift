@@ -33,7 +33,7 @@ final class TextPreview: NSObject, NSWindowDelegate, NSTextViewDelegate {
 
     init(text: String, copyPasteboard: NSPasteboard? = nil, keyboardBindings: KeyboardBindings? = nil, window existing: ActionPreviewPanel? = nil) {
         self.keyboardBindings = keyboardBindings ?? KeyboardBindings(defaults: .standard)
-        let visible = (existing?.screen ?? LinePanel.screenUnderPointer())?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1000, height: 750)
+        let visible = (existing?.screen ?? QuickPanelWindow.screenUnderPointer())?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1000, height: 750)
         let width = min(680, visible.width * 0.8)
         let lines = min(18, max(4, text.prefix(10000).split(separator: "\n", omittingEmptySubsequences: false).count))
         let height = min(visible.height * 0.72, max(260, CGFloat(lines) * 24 + 100))

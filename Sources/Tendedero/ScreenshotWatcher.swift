@@ -2,7 +2,7 @@ import Foundation
 
 /// Watches the folder macOS saves screenshots to and reports new ones.
 /// Tendedero never takes screenshots itself: you keep your usual shortcut
-/// (or CleanShot, or anything else) and the line just picks them up.
+/// (or CleanShot, or anything else) and the history just picks them up.
 final class ScreenshotWatcher {
     let folder: URL
     /// On the Desktop we only accept real screenshots, tagged by macOS with an

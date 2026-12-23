@@ -1,5 +1,4 @@
 /* Upstream translations retained; untranslated fork additions fall back to English. */
-"%d app copies will move to recoverable Trash. %d original files stay in place; only their history entries are removed." = "앱 복사본 %d개는 복구 가능한 휴지통으로 이동합니다. 원본 파일 %d개는 그대로 두고 기록 항목만 삭제합니다.";
 "%d items" = "%d개 항목";
 "%d items copied" = "%d개 항목 복사됨";
 "%d selected" = "%d개 선택됨";
@@ -12,11 +11,8 @@
 "All" = "전체";
 "Also watch folders" = "다른 폴더도 지켜보기";
 "Any time" = "언제든지";
-"Appearance" = "모양";
 "Application" = "응용 프로그램";
 "Apply domain" = "도메인 적용";
-"Both shelves" = "두 선반";
-"Bring the line down" = "빨랫줄 내리기";
 "Cancel" = "취소";
 "Capture copied links" = "복사한 링크 저장";
 "Change Shortcut" = "단축키 변경";
@@ -29,21 +25,16 @@
 "Clipboard" = "클립보드";
 "Close" = "닫기";
 "Close preview" = "미리보기 닫기";
-"Colors" = "색상";
 "Contacts the linked website or YouTube in the background. Private markers, local addresses and links with known secret parameters are skipped." = "연결된 웹사이트 또는 YouTube에 백그라운드로 접속합니다. 비공개 표식, 로컬 주소, 알려진 비밀 매개변수가 포함된 링크는 건너뜁니다.";
 "Content type" = "콘텐츠 유형";
 "Copied" = "복사됨";
-"Copied web addresses appear here when link capture is enabled" = "링크 캡처를 켜면 복사한 웹 주소가 여기에 표시됩니다";
 "Copies are saved locally. Text and link capture is silent. A single web address goes to Links; paragraphs stay as text." = "복사본은 로컬에 저장됩니다. 텍스트와 링크는 알림 없이 캡처됩니다. 웹 주소 하나는 링크에, 문단은 텍스트로 저장됩니다.";
 "Copy" = "복사하기";
 "Copy latest image" = "최신 이미지 복사";
 "Copy-latest shortcut" = "최신 항목 복사 단축키";
 "Could not change the login setting" = "로그인 설정을 변경할 수 없음";
 "Could not copy selected items" = "선택한 항목을 복사할 수 없습니다";
-"Could not export copies" = "복사본을 내보낼 수 없습니다";
-"Could not save a favorite copy" = "즐겨찾기 복사본을 저장할 수 없습니다";
 "Could not save text history" = "텍스트 기록을 저장할 수 없습니다";
-"Discard" = "버리기";
 "Dismiss" = "닫기";
 "Domain, e.g. youtube.com" = "도메인(예: youtube.com)";
 "Edit text" = "텍스트 편집";
@@ -63,13 +54,13 @@
 "Folders" = "폴더";
 "General" = "일반";
 "Handle screenshots" = "스크린샷 관리";
-"Hang copied images" = "복사한 이미지 걸기";
-"Hang copied text" = "복사한 텍스트 걸기";
-"Hide line" = "빨랫줄 가리기";
+"Save copied images" = "복사한 이미지 저장";
+"Save copied text" = "복사한 텍스트 저장";
+"Hide panel" = "패널 가리기";
 "History" = "기록";
 "Image" = "이미지";
 "Image preview" = "이미지 미리보기";
-"Image, text and link shelves, with a private local library." = "이미지, 텍스트, 링크 선반과 비공개 로컬 라이브러리.";
+"Image, text and link history, with a private local library." = "이미지, 텍스트, 링크 기록과 비공개 로컬 라이브러리.";
 "Images" = "이미지";
 "Its contents stay in your library." = "내용은 라이브러리에 보관됩니다.";
 "Keep for %d days" = "%d일 동안 보관";
@@ -91,20 +82,15 @@
 "Links" = "링크";
 "Loading" = "로드 중";
 "Loading…" = "로드 중…";
-"Markup" = "마크업";
 "Medium" = "중간";
 "Move %d items to recoverable Trash?" = "항목 %d개를 복구 가능한 휴지통으로 옮길까요?";
 "Move ClipBoardLine to the Applications folder and try again." = "ClipBoardLine을 응용 프로그램 폴더로 옮긴 다음 다시 시도하세요.";
-"Move app copies to Trash" = "앱 복사본을 휴지통으로 이동";
-"Move selected texts to recoverable Trash?" = "선택한 텍스트를 복구 가능한 휴지통으로 옮길까요?";
-"Move this text to recoverable Trash?" = "이 텍스트를 복구 가능한 휴지통으로 옮길까요?";
 "Move to Trash" = "휴지통으로 이동";
 "Move to Trash…" = "휴지통으로 이동…";
 "Move to folder" = "폴더로 이동";
 "My library" = "내 라이브러리";
-"Neutral glass" = "중립 유리";
 "New folder" = "새 폴더";
-"New images saved to this folder will hang on the line." = "이 폴더에 새로 저장되는 이미지가 빨랫줄에 걸려요.";
+"New images saved to this folder will be added to the history." = "이 폴더에 새로 저장되는 이미지가 기록에 추가됩니다.";
 "New note" = "새 메모";
 "New subfolder" = "새 하위 폴더";
 "Newest first" = "최신순";
@@ -116,8 +102,7 @@
 "Nothing here yet" = "아직 항목이 없습니다";
 "Off" = "끔";
 "Oldest first" = "오래된 순";
-"On the line" = "빨랫줄";
-"Open" = "열기";
+"Panel" = "패널";
 "Open at login" = "로그인 시 열기";
 "Open data folder" = "데이터 폴더 열기";
 "Open file" = "파일 열기";
@@ -125,7 +110,6 @@
 "Open in browser" = "브라우저에서 열기";
 "Open library" = "라이브러리 열기";
 "Open screenshots folder" = "스크린샷 폴더 열기";
-"Over full screen apps" = "전체 화면 앱 위에서도";
 "Pin favorite" = "고정";
 "Press a key with Control or Command" = "Control 또는 Command와 함께 키를 누르세요";
 "Press the new shortcut" = "새 단축키를 누르세요";
@@ -138,8 +122,6 @@
 "Record shortcut…" = "단축키 기록…";
 "Refresh link preview" = "링크 미리보기 새로 고침";
 "Remove folder" = "폴더 제거";
-"Remove history entries" = "기록 항목 제거";
-"Remove selected images?" = "선택한 이미지를 제거할까요?";
 "Remove tag" = "태그 제거";
 "Remove this folder?" = "이 폴더를 제거할까요?";
 "Remove this tag?" = "이 태그를 제거할까요?";
@@ -152,47 +134,37 @@
 "Save to Desktop" = "데스크탑에 저장";
 "Save to library" = "라이브러리에 저장";
 "Screenshots" = "스크린샷";
-"Screenshots hang instantly and skip the Desktop. Your macOS screenshot settings are restored when the app quits." = "스크린샷은 즉시 빨랫줄에 걸려 바탕화면에 저장되지 않습니다. 앱을 종료하면 macOS 스크린샷 설정을 복원합니다.";
-"Screenshots will hang on the line the instant you take them, without the floating thumbnail, and will not pile up on your Desktop. Drag one to a folder to keep it, or discard it with the cross. You can turn this off in Settings, and your settings come back when ClipBoardLine quits." = "스크린샷을 찍는 즉시 떠 있는 썸네일 없이 빨랫줄에 걸리고 바탕화면에 쌓이지 않습니다. 보관하려면 폴더로 드래그하고, 십자 버튼으로 버릴 수 있습니다. 설정에서 끌 수 있으며 ClipBoardLine을 종료하면 설정이 복원됩니다.";
+"Screenshots go straight to the history and skip the Desktop. Your macOS screenshot settings are restored when the app quits." = "스크린샷은 바로 기록에 추가되고 바탕화면에 저장되지 않습니다. 앱을 종료하면 macOS 스크린샷 설정을 복원합니다.";
+"Screenshots will go straight to the history, without the floating thumbnail, and will not pile up on your Desktop. Drag one to a folder to keep a copy there. You can turn this off in Settings, and your settings come back when ClipBoardLine quits." = "스크린샷은 떠 있는 썸네일 없이 바로 기록에 추가되고 바탕화면에 쌓이지 않습니다. 폴더로 드래그하면 복사본을 보관할 수 있습니다. 설정에서 끌 수 있으며 ClipBoardLine을 종료하면 설정이 복원됩니다.";
 "Search this view" = "이 보기 검색";
 "Select an item to view its details" = "자세히 보려면 항목을 선택하세요";
 "Selected files could not be read; nothing was copied" = "선택한 파일을 읽을 수 없어 아무것도 복사되지 않았습니다";
 "Set copy-latest shortcut" = "최신 복사 항목 단축키 설정";
 "Settings" = "설정";
 "Settings…" = "설정…";
-"Shelf settings" = "선반 설정";
 "Shortcut" = "단축키";
 "Shortcut unavailable; the previous shortcut is kept" = "단축키를 사용할 수 없습니다. 이전 단축키를 유지합니다";
 "Show details" = "세부 정보 보기";
 "Show in Finder" = "Finder에서 보기";
-"Show line" = "빨랫줄 보기";
-"Show or hide the line" = "빨랫줄 표시/가리기";
-"Size" = "크기";
+"Show panel" = "패널 보기";
+"Show or hide the panel" = "패널 표시/가리기";
 "Small" = "작게";
-"Soft colors" = "부드러운 색상";
 "Some app copies could not be moved to Trash" = "일부 앱 복사본을 휴지통으로 옮길 수 없습니다";
 "Some text copies could not be moved to Trash" = "일부 텍스트 복사본을 휴지통으로 옮길 수 없습니다";
 "Sort" = "정렬";
-"Sounds" = "사운드";
 "Sources" = "출처";
 "Space" = "스페이스";
 "Stop Watching" = "지켜보기 중단";
-"Switch shelf" = "선반 전환";
-"Tab switches the active shelf" = "Tab 키로 활성 선반 전환";
 "Tag" = "태그";
 "Tags" = "태그";
 "Tags (match all)" = "태그(모두 일치)";
-"Take a screenshot and it will hang here" = "스크린샷을 찍으면 여기에 걸려요";
-"Take down" = "걷어내기";
-"Take down everything to the left" = "왼쪽 모두 걷어내기";
-"Take down everything to the right" = "오른쪽 모두 걷어내기";
+"Remove from list" = "목록에서 제거";
 "Text" = "텍스트";
 "Text archive could not be opened; the existing file is kept" = "텍스트 보관 파일을 열 수 없습니다. 기존 파일은 유지됩니다";
 "Text archive is full; new text was not saved" = "텍스트 보관 파일이 가득 차 새 텍스트를 저장하지 못했습니다";
 "Text copied" = "텍스트 복사됨";
 "Text preview" = "텍스트 미리보기";
 "Texts" = "텍스트";
-"Texts appear here after you enable Hang copied text" = "복사한 텍스트 걸기를 켜면 여기에 텍스트가 표시됩니다";
 "This selection is too large to copy; select fewer items" = "선택 항목이 너무 커서 복사할 수 없습니다. 항목 수를 줄이세요";
 "Title" = "제목";
 "Toggle full screen" = "전체 화면 전환";
@@ -212,8 +184,6 @@
 "View recent copies" = "최근 복사 항목 보기";
 "Watch" = "지켜보기";
 "Watch up to three folders for new images. Removing a folder leaves its files untouched." = "새 이미지를 감시할 폴더를 최대 3개까지 지정할 수 있습니다. 폴더를 제거해도 파일은 그대로 둡니다.";
-"When something new hangs" = "새 항목이 걸릴 때";
-"When the pointer rests in the menu bar" = "포인터가 메뉴 막대에 머무를 때";
 "You can restore them from Library → Trash. Original files stay in place." = "라이브러리 → 휴지통에서 복원할 수 있습니다. 원본 파일은 그대로 둡니다.";
 
 // Standard text editing
@@ -242,10 +212,9 @@
 "Select previous item" = "이전 항목 선택";
 "Set shortcut" = "단축키 설정";
 "Show pinned items" = "고정된 항목 표시";
-"Single keys work while browsing the line, Library or a preview. Typing and standard editing shortcuts stay with the editor." = "빨랫줄, 라이브러리 또는 미리보기를 탐색할 때는 단일 키를 사용할 수 있습니다. 입력 및 표준 편집 단축키는 편집기에서 작동합니다.";
+"Single keys work while browsing Library or a preview. The panel’s own keys are fixed. Typing and standard editing shortcuts stay with the editor." = "라이브러리 또는 미리보기를 탐색할 때는 단일 키를 사용할 수 있습니다. 패널 자체의 키는 고정되어 있습니다. 입력 및 표준 편집 단축키는 편집기에서 작동합니다.";
 "This shortcut is already used for %@" = "이 단축키는 이미 %@에 사용 중입니다";
-"This shortcut opens Library from other apps. The browsing shortcut above works on the line." = "이 단축키는 다른 앱에서 라이브러리를 엽니다. 위의 탐색 단축키는 빨랫줄에서 작동합니다.";
-"Visible shelves" = "표시할 선반";
+"This shortcut opens Library from other apps. In the panel, press ⌘L." = "이 단축키는 다른 앱에서 라이브러리를 엽니다. 패널에서는 ⌘L을 누르세요.";
 
 "Browsing shortcuts" = "탐색 단축키";
 "Navigation and selection" = "이동 및 선택";
@@ -257,8 +226,8 @@
 "Reopen to apply language" = "언어를 적용하려면 다시 열기";
 "Open edits are saved before the app reopens." = "앱을 다시 열기 전에 열려 있는 편집 내용을 저장합니다.";
 "The app could not reopen. Quit and open it to apply the language." = "앱을 다시 열 수 없습니다. 언어를 적용하려면 앱을 종료한 뒤 다시 여세요.";
-"The line is empty" = "빨랫줄이 비어 있음";
-"%d images · %d texts · %d links on the line" = "빨랫줄의 이미지 %d개 · 텍스트 %d개 · 링크 %d개";
+"The history is empty" = "기록이 비어 있음";
+"%d images · %d texts · %d links in the history" = "기록의 이미지 %d개 · 텍스트 %d개 · 링크 %d개";
 "Reading images… %d of %d" = "이미지 읽는 중… %d/%d";
 "Search in" = "검색 위치";
 "Text and visual content" = "텍스트 및 시각 콘텐츠";
@@ -280,39 +249,30 @@
 
 "Hide details" = "세부사항 가리기";
 
-"Undo take down" = "내리기 실행 취소";
-"Toggle link shelf" = "링크 선반 전환";
-"Toggle text shelf" = "텍스트 선반 전환";
-"Toggle image shelf" = "이미지 선반 전환";
+"Undo remove from list" = "목록에서 제거 실행 취소";
 "Pin to folder…" = "폴더에 고정…";
 "Pin %d items to a folder" = "항목 %d개를 폴더에 고정";
 "Pin without folder" = "폴더 없이 고정";
 
-/* Search across the visible shelves. */
-"Clear search" = "검색 지우기";
-"Search text and OCR" = "텍스트 및 OCR 검색";
+/* Search and Library entry points. */
 
 "Browse results" = "결과 탐색";
 
-"Search shelves" = "선반 검색";
-"Search visible shelves…" = "표시된 선반 검색…";
+"Search history" = "기록 검색";
 
-/* Jump to either end of the active shelf. */
+/* Jump to either end of the current list. */
 "First item" = "첫 번째 항목";
 "Last item" = "마지막 항목";
 
 /* Keyboard workflow */
 "Paste into previous app" = "이전 앱에 붙여넣기";
 "Copy text from image" = "이미지의 텍스트 복사";
-"Select item %d" = "%d번 항목 선택";
 "Search folders…" = "폴더 검색…";
 "Search tags…" = "태그 검색…";
 "Add tag to %d items" = "%d개 항목에 태그 추가";
 "Create tag “%@”" = "“%@” 태그 만들기";
 "No matching folders" = "일치하는 폴더가 없습니다";
 "No matching tags" = "일치하는 태그가 없습니다";
-"Search shelves from other apps" = "다른 앱에서 선반 검색";
-"This shortcut opens the shelves with search ready." = "이 단축키는 바로 검색할 수 있도록 선반을 엽니다.";
 "Reading image text…" = "이미지의 텍스트를 읽는 중…";
 "Image text copied" = "이미지의 텍스트를 복사했습니다";
 "No text found in image" = "이미지에서 텍스트를 찾지 못했습니다";
@@ -320,8 +280,8 @@
 "Could not copy image text" = "이미지의 텍스트를 복사하지 못했습니다";
 "Accessibility permission is needed to paste into another app." = "다른 앱에 붙여넣으려면 손쉬운 사용 권한이 필요합니다.";
 "Open Accessibility Settings" = "손쉬운 사용 설정 열기";
-"Select a text field in another app, then reopen the shelves." = "다른 앱에서 텍스트 입력란을 선택한 다음 선반을 다시 여세요.";
-"The target text field changed. Reopen the shelves and try again." = "대상 텍스트 입력란이 변경되었습니다. 선반을 다시 열고 다시 시도하세요.";
+"Select a text field in another app, then reopen the panel." = "다른 앱에서 텍스트 입력란을 선택한 다음 패널을 다시 여세요.";
+"The target text field changed. Reopen the panel and try again." = "대상 텍스트 입력란이 변경되었습니다. 패널을 다시 열고 다시 시도하세요.";
 "Could not paste into the target app." = "대상 앱에 붙여넣지 못했습니다.";
 "Pasted" = "붙여넣었습니다";
 
@@ -443,37 +403,35 @@
 "More annotation actions" = "추가 주석 작업";
 "Annotation tool" = "주석 도구";
 
-"Previous shelf page" = "이전 선반 페이지";
+"Previous page" = "이전 페이지";
 
-"Next shelf page" = "다음 선반 페이지";
+"Next page" = "다음 페이지";
 
 /* Searchable action bar. */
 "Actions" = "동작";
-"Available on the shelves" = "선반에서 사용할 수 있음";
+"Available in the panel" = "패널에서 사용할 수 있음";
 "Available in Library" = "라이브러리에서 사용할 수 있음";
-"Available on the shelves or in Library" = "선반 또는 라이브러리에서 사용할 수 있음";
+"Available in the panel or Library" = "패널 또는 라이브러리에서 사용할 수 있음";
 "Edit item details" = "항목 세부사항 편집";
 "Finish editing first" = "먼저 편집을 완료하세요";
 "Library unavailable" = "라이브러리를 사용할 수 없음";
 "Library views" = "라이브러리 보기";
 "No annotations to clear" = "지울 주석이 없음";
 "No filters to clear" = "지울 필터가 없음";
-"No images on the line" = "선반에 이미지가 없음";
+"No images in the history" = "기록에 이미지가 없음";
 "No items in this view" = "이 보기에 항목이 없음";
-"No items to the left" = "왼쪽에 항목이 없음";
-"No items to the right" = "오른쪽에 항목이 없음";
 "No matching actions" = "일치하는 동작이 없음";
 "No update available" = "사용 가능한 업데이트가 없음";
 "Nothing to redo" = "다시 실행할 작업이 없음";
 "Nothing to undo" = "실행 취소할 작업이 없음";
-"Open a shelf or Library first" = "먼저 선반 또는 라이브러리를 여세요";
+"Open the panel or Library first" = "먼저 패널 또는 라이브러리를 여세요";
 "Organization" = "정리";
 "Run action" = "동작 실행";
 "Search" = "검색";
 "Search actions…" = "동작 검색…";
 "Search contents" = "콘텐츠 검색";
 "Search library" = "라이브러리 검색";
-"Search visible shelves: text, links and image OCR" = "표시된 선반 검색: 텍스트, 링크 및 이미지 OCR";
+"Search the panel: text, links and image OCR" = "패널 검색: 텍스트, 링크 및 이미지 OCR";
 "Select a folder first" = "먼저 폴더를 선택하세요";
 "Select a link first" = "먼저 링크를 선택하세요";
 "Select a tag first" = "먼저 태그를 선택하세요";
@@ -488,7 +446,6 @@
 "Select one image first" = "먼저 이미지 하나를 선택하세요";
 "Select one item first" = "먼저 항목 하나를 선택하세요";
 "Selected item" = "선택한 항목";
-"Shelves" = "선반";
 "Start editing text first" = "먼저 텍스트 편집을 시작하세요";
 "Start image markup first" = "먼저 이미지 마크업을 시작하세요";
 "Trim video" = "동영상 다듬기";
@@ -524,7 +481,6 @@
 
 "%d unsaved copies will move to recoverable Library Trash. Pinned items, saved items, folders, tags and original files are kept." = "저장하지 않은 복사본 %d개가 복구 가능한 라이브러리 휴지통으로 이동합니다. 고정한 항목, 저장한 항목, 폴더, 태그 및 원본 파일은 유지됩니다.";
 
-
 "A shortcut could not be restored after recording. Choose another combination in Settings." = "기록 후 단축키를 복원하지 못했습니다. 설정에서 다른 키 조합을 선택하세요.";
 
 "Focus next pane" = "다음 패널로 포커스 이동";
@@ -538,7 +494,6 @@
 "This image could not be opened for markup." = "이 이미지를 마크업용으로 열 수 없습니다.";
 "Markup supports images up to 80 megapixels." = "마크업은 최대 8천만 화소의 이미지를 지원합니다.";
 "The marked image could not be rendered." = "마크업한 이미지를 렌더링할 수 없습니다.";
-
 
 /* Permanent deletion from Trash. */
 "Delete %d items permanently?" = "%d개 항목을 영구적으로 삭제하겠습니까?";

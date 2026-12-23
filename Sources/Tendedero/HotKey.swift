@@ -120,7 +120,7 @@ final class HotKey {
     deinit { invalidate() }
 }
 
-/// The shortcut that shows and hides the line: ⌃⌥T unless changed, or none.
+/// The shortcut that shows and hides the panel: ⌃⌥T unless changed, or none.
 struct Shortcut: Equatable {
     var keyCode: Int
     var modifiers: NSEvent.ModifierFlags
@@ -191,7 +191,7 @@ struct Shortcut: Equatable {
 
 /// Asks for a new shortcut in a small window: the next key press with
 /// Command, Control or Option becomes it. Escape cancels and Delete leaves
-/// the line without a shortcut.
+/// the panel without a shortcut.
 @MainActor
 final class ToggleShortcutRecorder: NSObject, NSWindowDelegate {
     static let shared = ToggleShortcutRecorder()

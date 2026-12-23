@@ -1,5 +1,11 @@
 # One product on macOS and Windows
 
+> **Status in this fork.** The Mac app no longer has shelves: it uses one centered
+> list panel, so the Mac half of the shelf contract below is retired and Mac CI no
+> longer produces a parity report. The contract, this document and the Windows
+> suite describe the original product and are kept for the unchanged `windows/`
+> edition. See `AGENTS.md`.
+
 ClipBoardLine is one product on two operating systems. A user-visible feature,
 shortcut or behavior change applies to both platforms by default. Implement and
 validate both sides in the same change. An operating-system API difference is an

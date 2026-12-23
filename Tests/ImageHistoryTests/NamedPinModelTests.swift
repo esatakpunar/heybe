@@ -19,10 +19,9 @@ import XCTest
         XCTAssertEqual(value.createdAt, original.createdAt); XCTAssertNotNil(value.retainedAt)
         let restored = try XCTUnwrap(store(f).item(value.id))
         XCTAssertEqual(restored, value)
-        var copied = ""
-        let texts = TextHistory(defaults: f.defaults, folder: f.inbox.appendingPathComponent("Texts"), copyText: { copied = $0 }, library: library)
+        let texts = TextHistory(defaults: f.defaults, folder: f.inbox.appendingPathComponent("Texts"), library: library)
         XCTAssertEqual(texts.entries.first?.title, value.title)
-        texts.copy(value.id); XCTAssertEqual(copied, body)
+        XCTAssertEqual(texts.entries.first?.text, body)
         XCTAssertEqual(try String(contentsOf: texts.materialize(texts.entries[0]), encoding: .utf8), body)
     }
 

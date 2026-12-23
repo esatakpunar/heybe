@@ -25,15 +25,12 @@ final class SettingsModel: ObservableObject {
     @Published var section: SettingsSection = .general
     @Published var shortcutWarning: String?
     var onCommands: () -> Void = {}
-    var setSize: (Layout.Size) -> Void = { _ in }
     var setImages: (Bool) -> Void = { _ in }
     var setTexts: (Bool) -> Void = { _ in }
     var setLinks: (Bool) -> Void = { _ in }
     var setMetadata: (Bool) -> Void = { _ in }
     var setLibraryShortcut: (KeyShortcut?) -> Void = { _ in }
     var recordLibraryShortcut: () -> Void = {}
-    var setSearchShortcut: (KeyShortcut?) -> Void = { _ in }
-    var recordSearchShortcut: () -> Void = {}
     var requestPastePermission: () -> Void = {}
     var recordContextShortcut: (KeyboardAction) -> Void = { _ in }
     var openLibrary: () -> Void = {}
@@ -62,7 +59,7 @@ final class SettingsModel: ObservableObject {
     // Re-read on the existing presentation/activation refresh rather than
     // retaining a warning after the user grants access in System Settings.
     private(set) var needsPastePermission = false
-    // Both are system queries. The view renders on every line change, so it
+    // Both are system queries. The view renders on every history change, so it
     // reads these cached values instead of asking the system each time.
     private(set) var opensAtLogin = false
 
@@ -121,7 +118,7 @@ final class SettingsWindowController: NSWindowController {
     }
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
     /// The window outlives closing, but its view does not: a kept view would
-    /// re-render on every line change while nobody can see it.
+    /// re-render on every history change while nobody can see it.
     @objc private func windowWillClose(_ notification: Notification) { window?.contentView = NSView() }
     func present() {
         if let window, !(window.contentView is NSHostingView<SettingsView>) {
@@ -210,7 +207,7 @@ private struct SettingsView: View {
 
     private var general: some View {
         Group {
-            Section(L("Appearance")) {
+            Section {
                 Picker(L("Language"), selection: model.binding(get: { model.language }, set: { _ = LanguagePreferences.set($0, defaults: model.languageDefaults) })) {
                     Text(L("System default")).tag("")
                     ForEach(LanguagePreferences.available, id: \.self) { Text(LanguagePreferences.name($0)).tag($0) }
@@ -219,25 +216,12 @@ private struct SettingsView: View {
                     Button(L("Reopen to apply language"), action: model.reopenForLanguage)
                     Text(L("Open edits are saved before the app reopens.")).font(.caption).foregroundStyle(.secondary)
                 }
-                ForEach(Shelf.allCases, id: \.self) { shelf in
-                    Toggle(shelf.title, isOn: model.binding(get: { line.presentation.shelves.contains(shelf) }, set: { line.setShelfVisible(shelf, visible: $0) }))
-                        .disabled(line.presentation.shelves == [shelf])
-                }
-                Picker(L("Colors"), selection: model.binding(get: { line.theme }, set: { line.setTheme($0) })) {
-                    ForEach(ShelfTheme.allCases, id: \.self) { Text($0.title).tag($0) }
-                }
-                Picker(L("Size"), selection: model.binding(get: { line.size }, set: model.setSize)) {
-                    Text(L("Small")).tag(Layout.Size.small)
-                    Text(L("Medium")).tag(Layout.Size.medium)
-                    Text(L("Large")).tag(Layout.Size.large)
-                }
             }
             Section {
                 Button(L("Open library"), action: model.openLibrary).disabled(line.library == nil)
                 Text(L("Favorites, folders and tags keep items permanently. Other copies follow your history setting.")).font(.caption).foregroundStyle(.secondary)
             } header: { Text(L("Library")) }
             Section {
-                Toggle(L("Sounds"), isOn: model.binding(get: { line.soundOn }, set: { line.soundOn = $0 }))
                 Toggle(L("Open at login"), isOn: model.binding(get: { model.opensAtLogin }, set: { _ in model.changeLogin() }))
                     .disabled(!model.allowsSystemChanges)
             }
@@ -247,8 +231,8 @@ private struct SettingsView: View {
     private var sources: some View {
         Group {
             Section {
-                Toggle(L("Hang copied images"), isOn: model.binding(get: { ClipboardWatcher.isEnabled }, set: model.setImages))
-                Toggle(L("Hang copied text"), isOn: model.binding(get: { TextClipboardWatcher.isEnabled }, set: model.setTexts))
+                Toggle(L("Save copied images"), isOn: model.binding(get: { ClipboardWatcher.isEnabled }, set: model.setImages))
+                Toggle(L("Save copied text"), isOn: model.binding(get: { TextClipboardWatcher.isEnabled }, set: model.setTexts))
                 Toggle(L("Capture copied links"), isOn: model.binding(get: { LinkHistory.isEnabled }, set: model.setLinks))
             } header: { Text(L("Clipboard")) } footer: {
                 Text(L("Copies are saved locally. Text and link capture is silent. A single web address goes to Links; paragraphs stay as text."))
@@ -262,7 +246,7 @@ private struct SettingsView: View {
                 Toggle(L("Handle screenshots"), isOn: model.binding(get: { Inbox.isEnabled }, set: model.setScreenshots))
                     .disabled(!model.allowsSystemChanges)
             } header: { Text(L("Screenshots")) } footer: {
-                Text(L("Screenshots hang instantly and skip the Desktop. Your macOS screenshot settings are restored when the app quits."))
+                Text(L("Screenshots go straight to the history and skip the Desktop. Your macOS screenshot settings are restored when the app quits."))
             }
             Section {
                 ForEach(AppDelegate.extraFolders, id: \.path) { folder in
@@ -316,14 +300,6 @@ private struct SettingsView: View {
                         .foregroundStyle(.orange).accessibilityIdentifier("shortcut-recording-warning")
                 }
             }
-            Section(L("Search shelves from other apps")) {
-                LabeledContent(L("Shortcut")) { Text(line.globalSearchShortcut?.title ?? L("Off")).monospaced() }
-                HStack {
-                    Button(L("Record shortcut…"), action: model.recordSearchShortcut)
-                    Button(L("Off")) { model.setSearchShortcut(nil); model.refresh() }
-                }
-                Text(L("This shortcut opens the shelves with search ready.")).font(.caption).foregroundStyle(.secondary)
-            }
             Section(L("Paste into previous app")) {
                 if model.needsPastePermission {
                     Text(L("Accessibility permission is needed to paste into another app.")).font(.caption).foregroundStyle(.secondary)
@@ -334,7 +310,7 @@ private struct SettingsView: View {
                     Button(L("Open Accessibility Settings"), action: model.requestPastePermission)
                 }
             }
-            Section(L("Show or hide the line")) {
+            Section(L("Show or hide the panel")) {
                 LabeledContent(L("Shortcut")) { Text(Shortcut.current?.display ?? L("None")).monospaced() }
                 Button(L("Change Shortcut…"), action: model.changeToggleShortcut)
             }
@@ -350,14 +326,13 @@ private struct SettingsView: View {
                 Button(L("Record shortcut…"), action: model.recordCopyShortcut)
             }
             Section(L("Browsing shortcuts")) {
-                Text(L("Single keys work while browsing the line, Library or a preview. Typing and standard editing shortcuts stay with the editor.")).font(.caption).foregroundStyle(.secondary)
-                shortcutRow(.library)
-                ForEach(KeyboardAction.allCases.filter { $0.settingsGroup == 0 && $0 != .library }) { shortcutRow($0) }
+                Text(L("Single keys work while browsing Library or a preview. The panel’s own keys are fixed. Typing and standard editing shortcuts stay with the editor.")).font(.caption).foregroundStyle(.secondary)
+                ForEach(KeyboardAction.remappable.filter { $0.settingsGroup == 0 }) { shortcutRow($0) }
                 DisclosureGroup(L("Navigation and selection")) {
-                    ForEach(KeyboardAction.allCases.filter { $0.settingsGroup == 1 }) { shortcutRow($0) }
+                    ForEach(KeyboardAction.remappable.filter { $0.settingsGroup == 1 }) { shortcutRow($0) }
                 }
                 DisclosureGroup(L("Library actions")) {
-                    ForEach(KeyboardAction.allCases.filter { $0.settingsGroup == 2 }) { shortcutRow($0) }
+                    ForEach(KeyboardAction.remappable.filter { $0.settingsGroup == 2 }) { shortcutRow($0) }
                 }
                 Button(L("Reset all browsing shortcuts")) { do { try line.keyboardBindings.reset(); line.notice = nil } catch { line.notice = error.localizedDescription }; model.refresh() }
                 if let notice = line.notice { Text(notice).font(.caption).foregroundStyle(.secondary) }
@@ -369,7 +344,7 @@ private struct SettingsView: View {
                     Button(L("Record shortcut…"), action: model.recordLibraryShortcut)
                     Button(L("Off")) { model.setLibraryShortcut(nil); model.refresh() }
                 }
-                Text(L("This shortcut opens Library from other apps. The browsing shortcut above works on the line.")).font(.caption).foregroundStyle(.secondary)
+                Text(L("This shortcut opens Library from other apps. In the panel, press ⌘L.")).font(.caption).foregroundStyle(.secondary)
             }
         }
     }
@@ -395,7 +370,7 @@ private struct SettingsView: View {
             Section {
                 LabeledContent(L("Application"), value: AppIdentity.name)
                 LabeledContent(L("Version"), value: "\(AppIdentity.version) (\(AppIdentity.build))")
-                Text(L("Image, text and link shelves, with a private local library."))
+                Text(L("Image, text and link history, with a private local library."))
                     .foregroundStyle(.secondary)
             }
             Section {

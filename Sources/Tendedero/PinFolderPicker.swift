@@ -161,7 +161,7 @@ import AppKit
     func windowWillClose(_ notification: Notification) { window.parent?.removeChildWindow(window); onClose?() }
 }
 
-/// The same quiet native input and rounded search surface as the shelves.
+/// The same quiet native input and rounded search surface as the other pickers.
 @MainActor final class PickerSearchField: NSTextField {
     init(placeholder: String) {
         super.init(frame: .zero)
@@ -226,7 +226,7 @@ import AppKit
     func setEmpty(_ text: String?) { empty.stringValue = text ?? ""; empty.isHidden = text == nil }
     func setMessage(_ text: String?, error: Bool = true) { message.stringValue = text ?? ""; message.textColor = error ? .systemRed : .secondaryLabelColor }
     func show(_ window: NSWindow, relativeTo parent: NSWindow?) {
-        let frame = parent?.screen?.visibleFrame ?? LinePanel.screenUnderPointer()?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1000, height: 750)
+        let frame = parent?.screen?.visibleFrame ?? QuickPanelWindow.screenUnderPointer()?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1000, height: 750)
         let size = NSSize(width: min(520, frame.width - 32), height: min(420, frame.height - 32))
         window.setFrame(NSRect(x: frame.midX - size.width / 2, y: frame.midY - size.height / 2, width: size.width, height: size.height), display: false)
         parent?.addChildWindow(window, ordered: .above); window.makeKeyAndOrderFront(nil)

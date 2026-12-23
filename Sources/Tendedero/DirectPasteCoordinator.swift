@@ -98,7 +98,7 @@ import OSLog
         cancel(); captureTarget(from: pid, afterDeactivation: true)
     }
 
-    /// Call immediately before taking keyboard focus for the line, Library
+    /// Call immediately before taking keyboard focus for the panel, Library
     /// or global search. Opening another ClipboardLine view keeps the target.
     func captureTarget() {
         cancel()

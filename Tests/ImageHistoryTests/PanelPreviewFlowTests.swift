@@ -30,7 +30,7 @@ extension AppDelegate {
         let text = try XCTUnwrap(store.captureText("Synthetic note")); f.date += 1
         let link = try store.captureLink(URL(string: "https://example.com/preview")!)
         let board = NSPasteboard(name: .init("panel-preview-\(UUID())")); board.clearContents()
-        let line = Line(defaults: f.defaults, inbox: f.inbox, now: { f.date }, breeze: false, library: store)
+        let line = Line(defaults: f.defaults, inbox: f.inbox, now: { f.date }, library: store)
         return Setup(f: f, store: store, app: AppDelegate(line: line, watchesFiles: false, copyPasteboard: board, ownsKeyboardFocus: { true }),
                      board: board, image: image, text: text, link: link)
     }

@@ -430,8 +430,7 @@ import XCTest
         let f = try SyntheticFixture(); defer { f.cleanup() }
         let library = try store(f)
         let original = try XCTUnwrap(library.captureText("café"))
-        var copied: String?
-        let texts = TextHistory(defaults: f.defaults, folder: f.inbox.appendingPathComponent("Texts"), now: { f.date }, copyText: { copied = $0 }, library: library)
+        let texts = TextHistory(defaults: f.defaults, folder: f.inbox.appendingPathComponent("Texts"), now: { f.date }, library: library)
         let before = try XCTUnwrap(texts.entries.first)
         let file = try texts.materialize(before), edited = "cafe\u{301}"
         XCTAssertTrue(texts.updateText(original.id, to: edited))
@@ -441,8 +440,6 @@ import XCTest
         XCTAssertEqual(Data(after.text.utf8), Data(edited.utf8))
         XCTAssertEqual(Data(try XCTUnwrap(library.item(original.id)?.text).utf8), Data(edited.utf8))
         XCTAssertEqual(try Data(contentsOf: file), Data(edited.utf8))
-        texts.copy(original.id)
-        XCTAssertEqual(Data(try XCTUnwrap(copied).utf8), Data(edited.utf8))
     }
 
     func testNormalizedRecaptureRejectsUnsafeFilesAndRollsBackFileAfterDatabaseFailure() throws {

@@ -22,7 +22,7 @@ import XCTest
             XCTAssertEqual(bindings.effectiveShortcuts(.cropImage, in: context).map(\.modifiers), [0])
             XCTAssertEqual(bindings.title(.cropImage, in: context), "C")
         }
-        for context in [KeyboardContext.line, .textPreview, .linkPreview] {
+        for context in [KeyboardContext.textPreview, .linkPreview] {
             XCTAssertTrue(bindings.effectiveShortcuts(.cropImage, in: context).isEmpty)
         }
         let replacement = KeyShortcut(keyCode: 8, modifiers: controlKey | optionKey, keyLabel: "C")

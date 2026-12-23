@@ -3,11 +3,10 @@ import Quartz
 
 /// A quick look at a photo without opening it: the same Quick Look window
 /// Finder shows. Force click a photo, or choose Quick Look from its menu.
-/// The arrow keys go through the rest of the line, and Space or Escape
+/// The arrow keys go through the rest of the list, and Space or Escape
 /// closes it.
 ///
-/// The line never takes the keyboard from the app you are in, so Space over
-/// a photo cannot open it; the window takes the keyboard once it is open.
+/// The window takes the keyboard once it is open.
 @MainActor
 final class QuickLook: NSObject, QLPreviewPanelDataSource, QLPreviewPanelDelegate {
     static let shared = QuickLook()
@@ -49,7 +48,7 @@ final class QuickLook: NSObject, QLPreviewPanelDataSource, QLPreviewPanelDelegat
 
     // MARK: QLPreviewPanelDelegate
 
-    /// Left and right go to the photo before or after it on the line.
+    /// Left and right go to the photo before or after it in the list.
     nonisolated func previewPanel(_ panel: QLPreviewPanel!, handle event: NSEvent!) -> Bool {
         guard event.type == .keyDown, let panel else { return false }
         let step: Int

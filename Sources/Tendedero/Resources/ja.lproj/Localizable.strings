@@ -1,5 +1,4 @@
 /* Upstream translations retained; untranslated fork additions fall back to English. */
-"%d app copies will move to recoverable Trash. %d original files stay in place; only their history entries are removed." = "%d個のアプリ内コピーを復元可能なゴミ箱に移動します。元ファイル%d個はそのまま残り、履歴項目のみ削除されます。";
 "%d items" = "%d件";
 "%d items copied" = "%d件をコピーしました";
 "%d selected" = "%d件を選択中";
@@ -12,11 +11,8 @@
 "All" = "すべて";
 "Also watch folders" = "フォルダも監視";
 "Any time" = "いつでも";
-"Appearance" = "外観";
 "Application" = "アプリケーション";
 "Apply domain" = "ドメインを適用";
-"Both shelves" = "両方のシェルフ";
-"Bring the line down" = "ロープを降ろす";
 "Cancel" = "キャンセル";
 "Capture copied links" = "コピーしたリンクを保存";
 "Change Shortcut" = "ショートカットを変更";
@@ -29,21 +25,16 @@
 "Clipboard" = "クリップボード";
 "Close" = "閉じる";
 "Close preview" = "プレビューを閉じる";
-"Colors" = "色";
 "Contacts the linked website or YouTube in the background. Private markers, local addresses and links with known secret parameters are skipped." = "リンク先のウェブサイトまたはYouTubeにバックグラウンドで接続します。非公開マーカー、ローカルアドレス、既知の秘密パラメータを含むリンクは除外されます。";
 "Content type" = "コンテンツの種類";
 "Copied" = "コピーしました";
-"Copied web addresses appear here when link capture is enabled" = "リンクの取得が有効な場合、コピーしたウェブアドレスがここに表示されます";
 "Copies are saved locally. Text and link capture is silent. A single web address goes to Links; paragraphs stay as text." = "コピーはローカルに保存されます。テキストとリンクは通知なしで取得されます。ウェブアドレスが1つだけなら「リンク」に、段落はテキストとして保存されます。";
 "Copy" = "コピー";
 "Copy latest image" = "最新の画像をコピー";
 "Copy-latest shortcut" = "最新の項目をコピーするショートカット";
 "Could not change the login setting" = "ログイン時の設定を変更できませんでした";
 "Could not copy selected items" = "選択した項目をコピーできませんでした";
-"Could not export copies" = "コピーをエクスポートできませんでした";
-"Could not save a favorite copy" = "ピン留めしたコピーを保存できませんでした";
 "Could not save text history" = "テキスト履歴を保存できませんでした";
-"Discard" = "破棄";
 "Dismiss" = "閉じる";
 "Domain, e.g. youtube.com" = "ドメイン（例：youtube.com）";
 "Edit text" = "テキストを編集";
@@ -63,13 +54,13 @@
 "Folders" = "フォルダ";
 "General" = "一般";
 "Handle screenshots" = "スクリーンショットを任せる";
-"Hang copied images" = "コピーした画像を吊るす";
-"Hang copied text" = "コピーしたテキストを吊るす";
-"Hide line" = "ロープを非表示";
+"Save copied images" = "コピーした画像を保存";
+"Save copied text" = "コピーしたテキストを保存";
+"Hide panel" = "パネルを非表示";
 "History" = "履歴";
 "Image" = "画像";
 "Image preview" = "画像プレビュー";
-"Image, text and link shelves, with a private local library." = "画像、テキスト、リンクのシェルフと、プライベートなローカルライブラリ。";
+"Image, text and link history, with a private local library." = "画像、テキスト、リンクの履歴と、プライベートなローカルライブラリ。";
 "Images" = "画像";
 "Its contents stay in your library." = "内容はライブラリに保存されます。";
 "Keep for %d days" = "%d日間保存";
@@ -91,20 +82,15 @@
 "Links" = "リンク";
 "Loading" = "読み込み中";
 "Loading…" = "読み込み中…";
-"Markup" = "マークアップ";
 "Medium" = "中";
 "Move %d items to recoverable Trash?" = "%d件の項目を復元可能なゴミ箱に移動しますか？";
 "Move ClipBoardLine to the Applications folder and try again." = "ClipBoardLineを「アプリケーション」フォルダに移動してから、もう一度お試しください。";
-"Move app copies to Trash" = "アプリ内コピーをゴミ箱に移動";
-"Move selected texts to recoverable Trash?" = "選択したテキストを復元可能なゴミ箱に移動しますか？";
-"Move this text to recoverable Trash?" = "このテキストを復元可能なゴミ箱に移動しますか？";
 "Move to Trash" = "ゴミ箱に入れる";
 "Move to Trash…" = "ゴミ箱に移動…";
 "Move to folder" = "フォルダに移動";
 "My library" = "マイライブラリ";
-"Neutral glass" = "ニュートラルガラス";
 "New folder" = "新規フォルダ";
-"New images saved to this folder will hang on the line." = "このフォルダに保存された新しい画像がロープに吊るされます。";
+"New images saved to this folder will be added to the history." = "このフォルダに保存された新しい画像が履歴に追加されます。";
 "New note" = "新規メモ";
 "New subfolder" = "新規サブフォルダ";
 "Newest first" = "新しい順";
@@ -116,8 +102,7 @@
 "Nothing here yet" = "まだ何もありません";
 "Off" = "オフ";
 "Oldest first" = "古い順";
-"On the line" = "ロープ上";
-"Open" = "開く";
+"Panel" = "パネル";
 "Open at login" = "ログイン時に開く";
 "Open data folder" = "データフォルダを開く";
 "Open file" = "ファイルを開く";
@@ -125,7 +110,6 @@
 "Open in browser" = "ブラウザで開く";
 "Open library" = "ライブラリを開く";
 "Open screenshots folder" = "スクリーンショットのフォルダを開く";
-"Over full screen apps" = "フルスクリーンのアプリの上にも";
 "Pin favorite" = "ピン留め";
 "Press a key with Control or Command" = "ControlまたはCommandと一緒にキーを押してください";
 "Press the new shortcut" = "新しいショートカットを押してください";
@@ -138,8 +122,6 @@
 "Record shortcut…" = "ショートカットを記録…";
 "Refresh link preview" = "リンクのプレビューを更新";
 "Remove folder" = "フォルダを削除";
-"Remove history entries" = "履歴項目を削除";
-"Remove selected images?" = "選択した画像を削除しますか？";
 "Remove tag" = "タグを削除";
 "Remove this folder?" = "このフォルダを削除しますか？";
 "Remove this tag?" = "このタグを削除しますか？";
@@ -152,47 +134,37 @@
 "Save to Desktop" = "デスクトップに保存";
 "Save to library" = "ライブラリに保存";
 "Screenshots" = "スクリーンショット";
-"Screenshots hang instantly and skip the Desktop. Your macOS screenshot settings are restored when the app quits." = "スクリーンショットはすぐにロープに表示され、デスクトップには保存されません。アプリ終了時にmacOSのスクリーンショット設定を元に戻します。";
-"Screenshots will hang on the line the instant you take them, without the floating thumbnail, and will not pile up on your Desktop. Drag one to a folder to keep it, or discard it with the cross. You can turn this off in Settings, and your settings come back when ClipBoardLine quits." = "スクリーンショットを撮ると、フローティングサムネールなしですぐにロープに表示され、デスクトップにたまりません。保存するにはフォルダにドラッグし、×で破棄できます。設定でオフにでき、ClipBoardLineの終了時に設定は元に戻ります。";
+"Screenshots go straight to the history and skip the Desktop. Your macOS screenshot settings are restored when the app quits." = "スクリーンショットは直接履歴に追加され、デスクトップには保存されません。アプリ終了時にmacOSのスクリーンショット設定を元に戻します。";
+"Screenshots will go straight to the history, without the floating thumbnail, and will not pile up on your Desktop. Drag one to a folder to keep a copy there. You can turn this off in Settings, and your settings come back when ClipBoardLine quits." = "スクリーンショットはフローティングサムネールなしで直接履歴に追加され、デスクトップにたまりません。フォルダにドラッグするとコピーを保存できます。設定でオフにでき、ClipBoardLineの終了時に設定は元に戻ります。";
 "Search this view" = "この表示を検索";
 "Select an item to view its details" = "詳細を表示するには項目を選択してください";
 "Selected files could not be read; nothing was copied" = "選択したファイルを読み取れませんでした。何もコピーされませんでした";
 "Set copy-latest shortcut" = "最新の項目をコピーするショートカットを設定";
 "Settings" = "設定";
 "Settings…" = "設定…";
-"Shelf settings" = "シェルフの設定";
 "Shortcut" = "ショートカット";
 "Shortcut unavailable; the previous shortcut is kept" = "ショートカットを使用できません。以前のショートカットは保持されます";
 "Show details" = "詳細を表示";
 "Show in Finder" = "Finderで表示";
-"Show line" = "ロープを表示";
-"Show or hide the line" = "ロープの表示／非表示を切り替え";
-"Size" = "サイズ";
+"Show panel" = "パネルを表示";
+"Show or hide the panel" = "パネルの表示／非表示を切り替え";
 "Small" = "小";
-"Soft colors" = "ソフトカラー";
 "Some app copies could not be moved to Trash" = "一部のアプリ内コピーをゴミ箱に移動できませんでした";
 "Some text copies could not be moved to Trash" = "一部のテキストコピーをゴミ箱に移動できませんでした";
 "Sort" = "並べ替え";
-"Sounds" = "サウンド";
 "Sources" = "ソース";
 "Space" = "スペース";
 "Stop Watching" = "監視を停止";
-"Switch shelf" = "シェルフを切り替え";
-"Tab switches the active shelf" = "Tabキーでアクティブなシェルフを切り替えます";
 "Tag" = "タグ";
 "Tags" = "タグ";
 "Tags (match all)" = "タグ（すべて一致）";
-"Take a screenshot and it will hang here" = "スクリーンショットを撮ると、ここに吊るされます";
-"Take down" = "外す";
-"Take down everything to the left" = "左側をすべて外す";
-"Take down everything to the right" = "右側をすべて外す";
+"Remove from list" = "リストから削除";
 "Text" = "テキスト";
 "Text archive could not be opened; the existing file is kept" = "テキストアーカイブを開けませんでした。既存のファイルは保持されています";
 "Text archive is full; new text was not saved" = "テキストアーカイブがいっぱいのため、新しいテキストは保存されませんでした";
 "Text copied" = "テキストをコピーしました";
 "Text preview" = "テキストのプレビュー";
 "Texts" = "テキスト";
-"Texts appear here after you enable Hang copied text" = "「コピーしたテキストを吊るす」を有効にすると、ここにテキストが表示されます";
 "This selection is too large to copy; select fewer items" = "選択範囲が大きすぎてコピーできません。項目数を減らしてください";
 "Title" = "タイトル";
 "Toggle full screen" = "フルスクリーンを切り替え";
@@ -212,8 +184,6 @@
 "View recent copies" = "最近のコピーを表示";
 "Watch" = "監視";
 "Watch up to three folders for new images. Removing a folder leaves its files untouched." = "新しい画像を検知するため最大3つのフォルダを監視します。フォルダを削除しても、中のファイルはそのまま残ります。";
-"When something new hangs" = "新しいものが吊るされたとき";
-"When the pointer rests in the menu bar" = "ポインタがメニューバーにとどまったとき";
 "You can restore them from Library → Trash. Original files stay in place." = "ライブラリ → ゴミ箱から復元できます。元ファイルはそのまま残ります。";
 
 // Standard text editing
@@ -242,10 +212,9 @@
 "Select previous item" = "前の項目を選択";
 "Set shortcut" = "ショートカットを設定";
 "Show pinned items" = "ピン留めした項目を表示";
-"Single keys work while browsing the line, Library or a preview. Typing and standard editing shortcuts stay with the editor." = "ロープ、ライブラリ、またはプレビューの閲覧中は単独のキーが使えます。文字入力と標準の編集ショートカットはエディタで機能します。";
+"Single keys work while browsing Library or a preview. The panel’s own keys are fixed. Typing and standard editing shortcuts stay with the editor." = "ライブラリまたはプレビューの閲覧中は単独のキーが使えます。パネル自体のキーは固定です。文字入力と標準の編集ショートカットはエディタで機能します。";
 "This shortcut is already used for %@" = "このショートカットはすでに%@に使われています";
-"This shortcut opens Library from other apps. The browsing shortcut above works on the line." = "このショートカットは他のアプリからライブラリを開きます。上のブラウズ用ショートカットはロープ上で機能します。";
-"Visible shelves" = "表示するシェルフ";
+"This shortcut opens Library from other apps. In the panel, press ⌘L." = "このショートカットは他のアプリからライブラリを開きます。パネルでは⌘Lを押します。";
 
 "Browsing shortcuts" = "ブラウズ用ショートカット";
 "Navigation and selection" = "移動と選択";
@@ -257,8 +226,8 @@
 "Reopen to apply language" = "言語を適用するには再度開いてください";
 "Open edits are saved before the app reopens." = "アプリを再度開く前に、編集中の内容は保存されます。";
 "The app could not reopen. Quit and open it to apply the language." = "アプリを再度開けませんでした。言語を適用するには、アプリを終了してから開いてください。";
-"The line is empty" = "ロープは空です";
-"%d images · %d texts · %d links on the line" = "ロープ上に画像%d件 · テキスト%d件 · リンク%d件";
+"The history is empty" = "履歴は空です";
+"%d images · %d texts · %d links in the history" = "履歴に画像%d件 · テキスト%d件 · リンク%d件";
 "Reading images… %d of %d" = "画像を読み込み中… %d/%d";
 "Search in" = "検索対象";
 "Text and visual content" = "テキストとビジュアルコンテンツ";
@@ -280,39 +249,30 @@
 
 "Hide details" = "詳細を非表示";
 
-"Undo take down" = "取り外しを元に戻す";
-"Toggle link shelf" = "リンク棚を切り替え";
-"Toggle text shelf" = "テキスト棚を切り替え";
-"Toggle image shelf" = "画像棚を切り替え";
+"Undo remove from list" = "リストからの削除を取り消す";
 "Pin to folder…" = "フォルダにピン留め…";
 "Pin %d items to a folder" = "%d件をフォルダにピン留め";
 "Pin without folder" = "フォルダなしでピン留め";
 
-/* Search across the visible shelves. */
-"Clear search" = "検索をクリア";
-"Search text and OCR" = "テキストとOCRを検索";
+/* Search and Library entry points. */
 
 "Browse results" = "結果に移動";
 
-"Search shelves" = "棚を検索";
-"Search visible shelves…" = "表示中の棚を検索…";
+"Search history" = "履歴を検索";
 
-/* Jump to either end of the active shelf. */
+/* Jump to either end of the current list. */
 "First item" = "最初の項目";
 "Last item" = "最後の項目";
 
 /* Keyboard workflow */
 "Paste into previous app" = "前のアプリにペースト";
 "Copy text from image" = "画像のテキストをコピー";
-"Select item %d" = "項目 %d を選択";
 "Search folders…" = "フォルダを検索…";
 "Search tags…" = "タグを検索…";
 "Add tag to %d items" = "%d 項目にタグを追加";
 "Create tag “%@”" = "タグ「%@」を作成";
 "No matching folders" = "一致するフォルダはありません";
 "No matching tags" = "一致するタグはありません";
-"Search shelves from other apps" = "ほかのアプリから棚を検索";
-"This shortcut opens the shelves with search ready." = "このショートカットは検索できる状態で棚を開きます。";
 "Reading image text…" = "画像のテキストを読み取り中…";
 "Image text copied" = "画像のテキストをコピーしました";
 "No text found in image" = "画像にテキストが見つかりません";
@@ -320,8 +280,8 @@
 "Could not copy image text" = "画像のテキストをコピーできませんでした";
 "Accessibility permission is needed to paste into another app." = "ほかのアプリにペーストするにはアクセシビリティの許可が必要です。";
 "Open Accessibility Settings" = "アクセシビリティ設定を開く";
-"Select a text field in another app, then reopen the shelves." = "ほかのアプリでテキスト欄を選択してから、棚を開き直してください。";
-"The target text field changed. Reopen the shelves and try again." = "ペースト先のテキスト欄が変わりました。棚を開き直して、もう一度お試しください。";
+"Select a text field in another app, then reopen the panel." = "ほかのアプリでテキスト欄を選択してから、パネルを開き直してください。";
+"The target text field changed. Reopen the panel and try again." = "ペースト先のテキスト欄が変わりました。パネルを開き直して、もう一度お試しください。";
 "Could not paste into the target app." = "ペースト先のアプリにペーストできませんでした。";
 "Pasted" = "ペーストしました";
 
@@ -443,37 +403,35 @@
 "More annotation actions" = "その他の注釈操作";
 "Annotation tool" = "注釈ツール";
 
-"Previous shelf page" = "前の棚ページ";
+"Previous page" = "前のページ";
 
-"Next shelf page" = "次の棚ページ";
+"Next page" = "次のページ";
 
 /* Searchable action bar. */
 "Actions" = "アクション";
-"Available on the shelves" = "シェルフで使用できます";
+"Available in the panel" = "パネルで使用できます";
 "Available in Library" = "ライブラリで使用できます";
-"Available on the shelves or in Library" = "シェルフまたはライブラリで使用できます";
+"Available in the panel or Library" = "パネルまたはライブラリで使用できます";
 "Edit item details" = "項目の詳細を編集";
 "Finish editing first" = "先に編集を完了してください";
 "Library unavailable" = "ライブラリを利用できません";
 "Library views" = "ライブラリの表示";
 "No annotations to clear" = "消去する注釈がありません";
 "No filters to clear" = "消去するフィルターがありません";
-"No images on the line" = "シェルフに画像がありません";
+"No images in the history" = "履歴に画像がありません";
 "No items in this view" = "この表示に項目がありません";
-"No items to the left" = "左側に項目がありません";
-"No items to the right" = "右側に項目がありません";
 "No matching actions" = "一致するアクションがありません";
 "No update available" = "利用可能なアップデートはありません";
 "Nothing to redo" = "やり直す操作がありません";
 "Nothing to undo" = "取り消す操作がありません";
-"Open a shelf or Library first" = "先にシェルフまたはライブラリを開いてください";
+"Open the panel or Library first" = "先にパネルまたはライブラリを開いてください";
 "Organization" = "整理";
 "Run action" = "アクションを実行";
 "Search" = "検索";
 "Search actions…" = "アクションを検索…";
 "Search contents" = "コンテンツを検索";
 "Search library" = "ライブラリを検索";
-"Search visible shelves: text, links and image OCR" = "表示中のシェルフを検索：テキスト、リンク、画像のOCR";
+"Search the panel: text, links and image OCR" = "パネルを検索：テキスト、リンク、画像のOCR";
 "Select a folder first" = "先にフォルダを選択してください";
 "Select a link first" = "先にリンクを選択してください";
 "Select a tag first" = "先にタグを選択してください";
@@ -488,7 +446,6 @@
 "Select one image first" = "先に画像を1つ選択してください";
 "Select one item first" = "先に項目を1つ選択してください";
 "Selected item" = "選択中の項目";
-"Shelves" = "シェルフ";
 "Start editing text first" = "先にテキストの編集を開始してください";
 "Start image markup first" = "先に画像のマークアップを開始してください";
 "Trim video" = "ビデオをトリミング";
@@ -524,7 +481,6 @@
 
 "%d unsaved copies will move to recoverable Library Trash. Pinned items, saved items, folders, tags and original files are kept." = "未保存のコピー%d件を復元可能なライブラリのゴミ箱に移動します。ピン留めした項目、保存済み項目、フォルダ、タグ、元ファイルは保持されます。";
 
-
 "A shortcut could not be restored after recording. Choose another combination in Settings." = "記録後にショートカットを復元できませんでした。設定で別のキーの組み合わせを選択してください。";
 
 "Focus next pane" = "次のペインにフォーカス";
@@ -538,7 +494,6 @@
 "This image could not be opened for markup." = "この画像をマークアップ用に開けませんでした。";
 "Markup supports images up to 80 megapixels." = "マークアップは最大8,000万画素の画像に対応しています。";
 "The marked image could not be rendered." = "マークアップした画像をレンダリングできませんでした。";
-
 
 /* Permanent deletion from Trash. */
 "Delete %d items permanently?" = "%d 項目を完全に削除しますか？";

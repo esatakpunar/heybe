@@ -35,7 +35,7 @@ import XCTest
         _ = NSApplication.shared
         let fixture = try SyntheticFixture(); defer { fixture.cleanup() }
         let store = try LibraryStore(defaults: fixture.defaults, inbox: fixture.inbox)
-        let line = Line(defaults: fixture.defaults, inbox: fixture.inbox, breeze: false, library: store)
+        let line = Line(defaults: fixture.defaults, inbox: fixture.inbox, library: store)
         let library = LibraryWindowController(store: store, line: line)
         let settings = SettingsWindowController(model: SettingsModel(line: line, allowsSystemChanges: false))
         let libraryWindow = try XCTUnwrap(library.window as? LibraryNativeWindow)

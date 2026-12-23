@@ -49,7 +49,7 @@ final class SyntheticFixture {
         return url
     }
     func line() -> Line {
-        Line(defaults: defaults, inbox: inbox, now: { self.date }, breeze: false, moveToTrash: fixtureTrash(folder), copyImage: { _ in }, copyText: { _ in })
+        Line(defaults: defaults, inbox: inbox, now: { self.date }, moveToTrash: fixtureTrash(folder))
     }
     func history() -> ImageHistory {
         ImageHistory(defaults: defaults, inbox: inbox, now: { self.date }, moveToTrash: fixtureTrash(folder))

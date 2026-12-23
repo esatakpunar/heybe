@@ -52,7 +52,7 @@ enum LinkThumbnail {
     private(set) var hasThumbnail = false
     init(record: LibraryRecord, keyboardBindings: KeyboardBindings? = nil, window existing: ActionPreviewPanel? = nil) {
         self.record = record
-        let visible = (existing?.screen ?? LinePanel.screenUnderPointer())?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1000, height: 750)
+        let visible = (existing?.screen ?? QuickPanelWindow.screenUnderPointer())?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1000, height: 750)
         window = makePreviewPanel(size: NSSize(width: min(660, visible.width * 0.8), height: min(650, visible.height * 0.85)), reusing: existing)
         super.init()
         controls.keyboardBindings = keyboardBindings ?? KeyboardBindings(defaults: .standard)

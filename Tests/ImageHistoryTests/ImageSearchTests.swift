@@ -33,7 +33,7 @@ import XCTest
     func testStatusCountsEveryKindAndKeepsExactTotalsWithCappedBadge() throws {
         let f = try SyntheticFixture(); defer { f.cleanup() }
         let store = try LibraryStore(defaults: f.defaults, inbox: f.inbox, now: { f.date })
-        let line = Line(defaults: f.defaults, inbox: f.inbox, now: { f.date }, breeze: false, library: store); _ = line.hang(try f.image(), quietly: true)
+        let line = Line(defaults: f.defaults, inbox: f.inbox, now: { f.date }, library: store); _ = line.hang(try f.image())
         _ = line.texts.add("One"); _ = line.texts.add("Two")
         _ = line.links.add(try XCTUnwrap(URL(string: "https://example.com/one")))
         XCTAssertEqual(StatusSummary(line: line), StatusSummary(images: 1, texts: 2, links: 1))

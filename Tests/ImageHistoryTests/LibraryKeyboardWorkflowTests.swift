@@ -49,7 +49,7 @@ import XCTest
     private func board() -> NSPasteboard { NSPasteboard(name: .init("library-keyboard-workflow-\(UUID())")) }
     private func controller(_ f: SyntheticFixture, _ store: LibraryStore, _ board: NSPasteboard) -> LibraryWindowController {
         LibraryWindowController(store: store,
-            line: Line(defaults: f.defaults, inbox: f.inbox, breeze: false, library: store), copyPasteboard: board)
+            line: Line(defaults: f.defaults, inbox: f.inbox, library: store), copyPasteboard: board)
     }
     private func close(_ controller: LibraryWindowController) {
         if let window = controller.window, let sheet = window.attachedSheet {

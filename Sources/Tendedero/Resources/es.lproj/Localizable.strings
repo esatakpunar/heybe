@@ -1,5 +1,4 @@
 /* Upstream translations retained; untranslated fork additions fall back to English. */
-"%d app copies will move to recoverable Trash. %d original files stay in place; only their history entries are removed." = "%d copias de la app irán a la Papelera recuperable. %d archivos originales permanecen en su lugar; solo se quitarán sus entradas del historial.";
 "%d items" = "%d elementos";
 "%d items copied" = "Se copiaron %d elementos";
 "%d selected" = "%d seleccionadas";
@@ -12,11 +11,8 @@
 "All" = "Todo";
 "Also watch folders" = "Vigilar también carpetas";
 "Any time" = "En cualquier momento";
-"Appearance" = "Apariencia";
 "Application" = "Aplicación";
 "Apply domain" = "Aplicar dominio";
-"Both shelves" = "Ambos estantes";
-"Bring the line down" = "Bajar la cuerda";
 "Cancel" = "Cancelar";
 "Capture copied links" = "Guardar enlaces copiados";
 "Change Shortcut" = "Cambiar atajo";
@@ -29,21 +25,16 @@
 "Clipboard" = "Portapapeles";
 "Close" = "Cerrar";
 "Close preview" = "Cerrar vista previa";
-"Colors" = "Colores";
 "Contacts the linked website or YouTube in the background. Private markers, local addresses and links with known secret parameters are skipped." = "Se conecta en segundo plano al sitio web vinculado o a YouTube. Omite las marcas privadas, las direcciones locales y los enlaces con parámetros secretos conocidos.";
 "Content type" = "Tipo de contenido";
 "Copied" = "Copiado";
-"Copied web addresses appear here when link capture is enabled" = "Aquí aparecerán las direcciones web copiadas cuando esté activada la captura de enlaces";
 "Copies are saved locally. Text and link capture is silent. A single web address goes to Links; paragraphs stay as text." = "Las copias se guardan localmente. La captura de texto y enlaces es silenciosa. Una sola dirección web va a Enlaces; los párrafos se guardan como texto.";
 "Copy" = "Copiar";
 "Copy latest image" = "Copiar imagen más reciente";
 "Copy-latest shortcut" = "Atajo para copiar la más reciente";
 "Could not change the login setting" = "No se pudo cambiar el inicio de sesión";
 "Could not copy selected items" = "No se pudieron copiar los elementos seleccionados";
-"Could not export copies" = "No se pudieron exportar las copias";
-"Could not save a favorite copy" = "No se pudo guardar un elemento fijado.";
 "Could not save text history" = "No se pudo guardar el historial de texto";
-"Discard" = "Descartar";
 "Dismiss" = "Cerrar aviso";
 "Domain, e.g. youtube.com" = "Dominio, p. ej., youtube.com";
 "Edit text" = "Editar texto";
@@ -63,13 +54,13 @@
 "Folders" = "Carpetas";
 "General" = "General";
 "Handle screenshots" = "Encargarse de las capturas";
-"Hang copied images" = "Colgar imágenes copiadas";
-"Hang copied text" = "Colgar texto copiado";
-"Hide line" = "Ocultar tendedero";
+"Save copied images" = "Guardar imágenes copiadas";
+"Save copied text" = "Guardar texto copiado";
+"Hide panel" = "Ocultar panel";
 "History" = "Historial";
 "Image" = "Imagen";
 "Image preview" = "Vista previa de imagen";
-"Image, text and link shelves, with a private local library." = "Estantes de imágenes, texto y enlaces, con una biblioteca local privada.";
+"Image, text and link history, with a private local library." = "Historial de imágenes, texto y enlaces, con una biblioteca local privada.";
 "Images" = "Imágenes";
 "Its contents stay in your library." = "Su contenido permanece en tu biblioteca.";
 "Keep for %d days" = "Conservar durante %d días";
@@ -91,20 +82,15 @@
 "Links" = "Enlaces";
 "Loading" = "Cargando";
 "Loading…" = "Cargando…";
-"Markup" = "Marcación";
 "Medium" = "Mediano";
 "Move %d items to recoverable Trash?" = "¿Mover %d elementos a la Papelera recuperable?";
 "Move ClipBoardLine to the Applications folder and try again." = "Mueve ClipBoardLine a la carpeta Aplicaciones y vuelve a intentarlo.";
-"Move app copies to Trash" = "Enviar copias de la app a la Papelera";
-"Move selected texts to recoverable Trash?" = "¿Mover los textos seleccionados a la papelera recuperable?";
-"Move this text to recoverable Trash?" = "¿Enviar este texto a la Papelera recuperable?";
 "Move to Trash" = "Mover a la Papelera";
 "Move to Trash…" = "Enviar a la Papelera…";
 "Move to folder" = "Mover a carpeta";
 "My library" = "Mi biblioteca";
-"Neutral glass" = "Cristal neutro";
 "New folder" = "Nueva carpeta";
-"New images saved to this folder will hang on the line." = "Las imágenes nuevas que se guarden en esta carpeta se colgarán en la cuerda.";
+"New images saved to this folder will be added to the history." = "Las imágenes nuevas que se guarden en esta carpeta se añadirán al historial.";
 "New note" = "Nueva nota";
 "New subfolder" = "Nueva subcarpeta";
 "Newest first" = "Más recientes primero";
@@ -116,8 +102,7 @@
 "Nothing here yet" = "Aún no hay nada aquí";
 "Off" = "Desactivado";
 "Oldest first" = "Más antiguos primero";
-"On the line" = "En la cuerda";
-"Open" = "Abrir";
+"Panel" = "Panel";
 "Open at login" = "Abrir al iniciar sesión";
 "Open data folder" = "Abrir carpeta de datos";
 "Open file" = "Abrir archivo";
@@ -125,7 +110,6 @@
 "Open in browser" = "Abrir en el navegador";
 "Open library" = "Abrir biblioteca";
 "Open screenshots folder" = "Abrir carpeta de capturas";
-"Over full screen apps" = "Sobre apps a pantalla completa";
 "Pin favorite" = "Fijar";
 "Press a key with Control or Command" = "Pulsa una tecla con Control o Command";
 "Press the new shortcut" = "Pulsa el nuevo atajo";
@@ -138,8 +122,6 @@
 "Record shortcut…" = "Grabar atajo…";
 "Refresh link preview" = "Actualizar vista previa del enlace";
 "Remove folder" = "Eliminar carpeta";
-"Remove history entries" = "Quitar entradas del historial";
-"Remove selected images?" = "¿Quitar las imágenes seleccionadas?";
 "Remove tag" = "Eliminar etiqueta";
 "Remove this folder?" = "¿Eliminar esta carpeta?";
 "Remove this tag?" = "¿Eliminar esta etiqueta?";
@@ -152,47 +134,37 @@
 "Save to Desktop" = "Guardar en el Escritorio";
 "Save to library" = "Guardar en la biblioteca";
 "Screenshots" = "Capturas de pantalla";
-"Screenshots hang instantly and skip the Desktop. Your macOS screenshot settings are restored when the app quits." = "Las capturas de pantalla aparecen al instante en la cuerda y omiten el Escritorio. La configuración de capturas de pantalla de macOS se restaura al cerrar la app.";
-"Screenshots will hang on the line the instant you take them, without the floating thumbnail, and will not pile up on your Desktop. Drag one to a folder to keep it, or discard it with the cross. You can turn this off in Settings, and your settings come back when ClipBoardLine quits." = "Las capturas de pantalla aparecerán en la cuerda en cuanto las hagas, sin miniatura flotante y sin acumularse en el Escritorio. Arrastra una a una carpeta para conservarla o descártala con la cruz. Puedes desactivar esta función en Configuración; la configuración anterior se restaura al cerrar ClipBoardLine.";
+"Screenshots go straight to the history and skip the Desktop. Your macOS screenshot settings are restored when the app quits." = "Las capturas de pantalla van directamente al historial y omiten el Escritorio. La configuración de capturas de pantalla de macOS se restaura al cerrar la app.";
+"Screenshots will go straight to the history, without the floating thumbnail, and will not pile up on your Desktop. Drag one to a folder to keep a copy there. You can turn this off in Settings, and your settings come back when ClipBoardLine quits." = "Las capturas de pantalla irán directamente al historial, sin miniatura flotante y sin acumularse en el Escritorio. Arrastra una a una carpeta para guardar una copia. Puedes desactivar esta función en Configuración; la configuración anterior se restaura al cerrar ClipBoardLine.";
 "Search this view" = "Buscar en esta vista";
 "Select an item to view its details" = "Selecciona un elemento para ver sus detalles";
 "Selected files could not be read; nothing was copied" = "No se pudieron leer los archivos seleccionados; no se copió nada";
 "Set copy-latest shortcut" = "Configurar atajo de copia reciente";
 "Settings" = "Ajustes";
 "Settings…" = "Configuración…";
-"Shelf settings" = "Ajustes del estante";
 "Shortcut" = "Atajo";
 "Shortcut unavailable; the previous shortcut is kept" = "Atajo no disponible; se conserva el anterior";
 "Show details" = "Mostrar detalles";
 "Show in Finder" = "Mostrar en Finder";
-"Show line" = "Mostrar tendedero";
-"Show or hide the line" = "Mostrar u ocultar la cuerda";
-"Size" = "Tamaño";
+"Show panel" = "Mostrar panel";
+"Show or hide the panel" = "Mostrar u ocultar el panel";
 "Small" = "Pequeño";
-"Soft colors" = "Colores suaves";
 "Some app copies could not be moved to Trash" = "Algunas copias de la app no pudieron enviarse a la Papelera";
 "Some text copies could not be moved to Trash" = "Algunas copias de texto no pudieron enviarse a la Papelera";
 "Sort" = "Ordenar";
-"Sounds" = "Sonidos";
 "Sources" = "Fuentes";
 "Space" = "Espacio";
 "Stop Watching" = "Dejar de vigilar";
-"Switch shelf" = "Cambiar estante";
-"Tab switches the active shelf" = "Tab cambia el estante activo";
 "Tag" = "Etiqueta";
 "Tags" = "Etiquetas";
 "Tags (match all)" = "Etiquetas (deben coincidir todas)";
-"Take a screenshot and it will hang here" = "Haz una captura y se quedará colgada aquí";
-"Take down" = "Descolgar";
-"Take down everything to the left" = "Descolgar todo lo de la izquierda";
-"Take down everything to the right" = "Descolgar todo lo de la derecha";
+"Remove from list" = "Quitar de la lista";
 "Text" = "Texto";
 "Text archive could not be opened; the existing file is kept" = "No se pudo abrir el archivo de texto; se conserva el archivo existente";
 "Text archive is full; new text was not saved" = "El archivo de texto está lleno; no se guardó el nuevo texto";
 "Text copied" = "Texto copiado";
 "Text preview" = "Vista previa de texto";
 "Texts" = "Textos";
-"Texts appear here after you enable Hang copied text" = "Los textos aparecerán aquí al activar Colgar texto copiado";
 "This selection is too large to copy; select fewer items" = "Esta selección es demasiado grande para copiar; selecciona menos elementos";
 "Title" = "Título";
 "Toggle full screen" = "Activar o desactivar pantalla completa";
@@ -212,8 +184,6 @@
 "View recent copies" = "Ver copias recientes";
 "Watch" = "Vigilar";
 "Watch up to three folders for new images. Removing a folder leaves its files untouched." = "Supervisa hasta tres carpetas para detectar imágenes nuevas. Al quitar una carpeta, sus archivos no se modifican.";
-"When something new hangs" = "Cuando se cuelga algo nuevo";
-"When the pointer rests in the menu bar" = "Al dejar el puntero en la barra de menús";
 "You can restore them from Library → Trash. Original files stay in place." = "Puedes restaurarlas desde Biblioteca → Papelera. Los archivos originales permanecen en su lugar.";
 
 // Standard text editing
@@ -242,10 +212,9 @@
 "Select previous item" = "Seleccionar elemento anterior";
 "Set shortcut" = "Definir atajo";
 "Show pinned items" = "Mostrar elementos fijados";
-"Single keys work while browsing the line, Library or a preview. Typing and standard editing shortcuts stay with the editor." = "Las teclas individuales funcionan al explorar la cuerda, la Biblioteca o una vista previa. La escritura y los atajos de edición habituales siguen funcionando en el editor.";
+"Single keys work while browsing Library or a preview. The panel’s own keys are fixed. Typing and standard editing shortcuts stay with the editor." = "Las teclas individuales funcionan al explorar la Biblioteca o una vista previa. Las teclas propias del panel son fijas. La escritura y los atajos de edición habituales siguen funcionando en el editor.";
 "This shortcut is already used for %@" = "Este atajo ya se usa para %@";
-"This shortcut opens Library from other apps. The browsing shortcut above works on the line." = "Este atajo abre la Biblioteca desde otras apps. El atajo de navegación anterior funciona en la cuerda.";
-"Visible shelves" = "Estantes visibles";
+"This shortcut opens Library from other apps. In the panel, press ⌘L." = "Este atajo abre la Biblioteca desde otras apps. En el panel, pulsa ⌘L.";
 
 "Browsing shortcuts" = "Atajos de navegación";
 "Navigation and selection" = "Navegación y selección";
@@ -257,8 +226,8 @@
 "Reopen to apply language" = "Vuelve a abrir para aplicar el idioma";
 "Open edits are saved before the app reopens." = "Las ediciones abiertas se guardan antes de volver a abrir la app.";
 "The app could not reopen. Quit and open it to apply the language." = "No se pudo volver a abrir la app. Ciérrala y ábrela para aplicar el idioma.";
-"The line is empty" = "La cuerda está vacía";
-"%d images · %d texts · %d links on the line" = "%d imágenes · %d textos · %d enlaces en la cuerda";
+"The history is empty" = "El historial está vacío";
+"%d images · %d texts · %d links in the history" = "%d imágenes · %d textos · %d enlaces en el historial";
 "Reading images… %d of %d" = "Leyendo imágenes… %d de %d";
 "Search in" = "Buscar en";
 "Text and visual content" = "Texto y contenido visual";
@@ -280,39 +249,30 @@
 
 "Hide details" = "Ocultar detalles";
 
-"Undo take down" = "Deshacer retirada";
-"Toggle link shelf" = "Mostrar/ocultar enlaces";
-"Toggle text shelf" = "Mostrar/ocultar textos";
-"Toggle image shelf" = "Mostrar/ocultar imágenes";
+"Undo remove from list" = "Deshacer quitar de la lista";
 "Pin to folder…" = "Fijar en carpeta…";
 "Pin %d items to a folder" = "Fijar %d elementos en una carpeta";
 "Pin without folder" = "Fijar sin carpeta";
 
-/* Search across the visible shelves. */
-"Clear search" = "Borrar búsqueda";
-"Search text and OCR" = "Buscar texto y OCR";
+/* Search and Library entry points. */
 
 "Browse results" = "Explorar resultados";
 
-"Search shelves" = "Buscar en las líneas";
-"Search visible shelves…" = "Buscar en las líneas visibles…";
+"Search history" = "Buscar en el historial";
 
-/* Jump to either end of the active shelf. */
+/* Jump to either end of the current list. */
 "First item" = "Primer elemento";
 "Last item" = "Último elemento";
 
 /* Keyboard workflow */
 "Paste into previous app" = "Pegar en la aplicación anterior";
 "Copy text from image" = "Copiar texto de la imagen";
-"Select item %d" = "Seleccionar elemento %d";
 "Search folders…" = "Buscar carpetas…";
 "Search tags…" = "Buscar etiquetas…";
 "Add tag to %d items" = "Añadir etiqueta a %d elementos";
 "Create tag “%@”" = "Crear etiqueta «%@»";
 "No matching folders" = "No hay carpetas coincidentes";
 "No matching tags" = "No hay etiquetas coincidentes";
-"Search shelves from other apps" = "Buscar en las líneas desde otras aplicaciones";
-"This shortcut opens the shelves with search ready." = "Este atajo abre las líneas con la búsqueda lista.";
 "Reading image text…" = "Leyendo texto de la imagen…";
 "Image text copied" = "Texto de la imagen copiado";
 "No text found in image" = "No se encontró texto en la imagen";
@@ -320,8 +280,8 @@
 "Could not copy image text" = "No se pudo copiar el texto de la imagen";
 "Accessibility permission is needed to paste into another app." = "Se necesita permiso de Accesibilidad para pegar en otra aplicación.";
 "Open Accessibility Settings" = "Abrir ajustes de Accesibilidad";
-"Select a text field in another app, then reopen the shelves." = "Selecciona un campo de texto en otra aplicación y vuelve a abrir las líneas.";
-"The target text field changed. Reopen the shelves and try again." = "El campo de texto de destino cambió. Vuelve a abrir las líneas e inténtalo de nuevo.";
+"Select a text field in another app, then reopen the panel." = "Selecciona un campo de texto en otra aplicación y vuelve a abrir el panel.";
+"The target text field changed. Reopen the panel and try again." = "El campo de texto de destino cambió. Vuelve a abrir el panel e inténtalo de nuevo.";
 "Could not paste into the target app." = "No se pudo pegar en la aplicación de destino.";
 "Pasted" = "Pegado";
 
@@ -443,37 +403,35 @@
 "More annotation actions" = "Más acciones de anotación";
 "Annotation tool" = "Herramienta de anotación";
 
-"Previous shelf page" = "Página anterior del tendedero";
+"Previous page" = "Página anterior";
 
-"Next shelf page" = "Página siguiente del tendedero";
+"Next page" = "Página siguiente";
 
 /* Searchable action bar. */
 "Actions" = "Acciones";
-"Available on the shelves" = "Disponible en los estantes";
+"Available in the panel" = "Disponible en el panel";
 "Available in Library" = "Disponible en la biblioteca";
-"Available on the shelves or in Library" = "Disponible en los estantes o en la biblioteca";
+"Available in the panel or Library" = "Disponible en el panel o en la biblioteca";
 "Edit item details" = "Editar detalles del elemento";
 "Finish editing first" = "Termina de editar primero";
 "Library unavailable" = "Biblioteca no disponible";
 "Library views" = "Vistas de la biblioteca";
 "No annotations to clear" = "No hay anotaciones que borrar";
 "No filters to clear" = "No hay filtros que borrar";
-"No images on the line" = "No hay imágenes en el tendedero";
+"No images in the history" = "No hay imágenes en el historial";
 "No items in this view" = "No hay elementos en esta vista";
-"No items to the left" = "No hay elementos a la izquierda";
-"No items to the right" = "No hay elementos a la derecha";
 "No matching actions" = "No hay acciones coincidentes";
 "No update available" = "No hay actualizaciones disponibles";
 "Nothing to redo" = "No hay nada que rehacer";
 "Nothing to undo" = "No hay nada que deshacer";
-"Open a shelf or Library first" = "Abre primero un estante o la biblioteca";
+"Open the panel or Library first" = "Abre primero el panel o la biblioteca";
 "Organization" = "Organización";
 "Run action" = "Ejecutar acción";
 "Search" = "Búsqueda";
 "Search actions…" = "Buscar acciones…";
 "Search contents" = "Buscar contenido";
 "Search library" = "Buscar en la biblioteca";
-"Search visible shelves: text, links and image OCR" = "Buscar en los estantes visibles: texto, enlaces y OCR de imágenes";
+"Search the panel: text, links and image OCR" = "Buscar en el panel: texto, enlaces y OCR de imágenes";
 "Select a folder first" = "Selecciona primero una carpeta";
 "Select a link first" = "Selecciona primero un enlace";
 "Select a tag first" = "Selecciona primero una etiqueta";
@@ -488,7 +446,6 @@
 "Select one image first" = "Selecciona primero una sola imagen";
 "Select one item first" = "Selecciona primero un solo elemento";
 "Selected item" = "Elemento seleccionado";
-"Shelves" = "Estantes";
 "Start editing text first" = "Empieza a editar el texto primero";
 "Start image markup first" = "Empieza a marcar la imagen primero";
 "Trim video" = "Recortar vídeo";
@@ -524,7 +481,6 @@
 
 "%d unsaved copies will move to recoverable Library Trash. Pinned items, saved items, folders, tags and original files are kept." = "%d copias sin guardar se moverán a la Papelera recuperable de la biblioteca. Se conservarán los elementos fijados y guardados, las carpetas, las etiquetas y los archivos originales.";
 
-
 "A shortcut could not be restored after recording. Choose another combination in Settings." = "No se pudo restaurar un atajo tras grabarlo. Elige otra combinación en Ajustes.";
 
 "Focus next pane" = "Enfocar el panel siguiente";
@@ -538,7 +494,6 @@
 "This image could not be opened for markup." = "No se pudo abrir esta imagen para marcarla.";
 "Markup supports images up to 80 megapixels." = "El marcado admite imágenes de hasta 80 megapíxeles.";
 "The marked image could not be rendered." = "No se pudo generar la imagen marcada.";
-
 
 /* Permanent deletion from Trash. */
 "Delete %d items permanently?" = "¿Eliminar %d elementos de forma permanente?";

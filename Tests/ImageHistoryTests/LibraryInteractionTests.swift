@@ -206,7 +206,7 @@ import XCTest
         _ = NSApplication.shared
         let f = try SyntheticFixture(); defer { f.cleanup() }; let store = try library(f)
         for text in ["first note", "second note"] { let record = try XCTUnwrap(store.captureText(text)); try store.retain([record.id]) }
-        let line = Line(defaults: f.defaults, inbox: f.inbox, breeze: false, library: store)
+        let line = Line(defaults: f.defaults, inbox: f.inbox, library: store)
         let controller = LibraryWindowController(store: store, line: line)
         let window = try XCTUnwrap(controller.window), model = controller.model
         let content = NSView(frame: NSRect(x: 0, y: 0, width: 500, height: 200))
@@ -253,33 +253,6 @@ import XCTest
         source.copy("https://example.com/own"); ClipboardWatcher.recordOwnCopy(changeCount: source.count); let reads = source.reads; watcher.check(); XCTAssertEqual(source.reads, reads)
         source.copy("https://example.com/raced"); source.duringRead = { source.count += 1 }; watcher.check(); XCTAssertEqual(received, 0)
         source.duringRead = nil; watcher.skipCurrent(); watcher.check(); XCTAssertEqual(received, 0)
-    }
-    func testTextCaptureDoesNotRevealSwitchShelvesOrRequestFocusInAnyPresentation() throws {
-        let f = try SyntheticFixture(); defer { f.cleanup() }; let store = try library(f)
-        let line = Line(defaults: f.defaults, inbox: f.inbox, breeze: false, library: store)
-        let app = AppDelegate(line: line, watchesFiles: false); var focus = 0; line.onFocusRequested = { focus += 1 }
-        for (i, mode) in ShelfPresentation.allCases.enumerated() {
-            line.setPresentation(mode, requestFocus: false); let active = line.activeShelf
-            line.revealed = false; app.receiveCopiedText("silent capture \(i)")
-            XCTAssertFalse(line.revealed); XCTAssertEqual(line.activeShelf, active); XCTAssertEqual(line.presentation, mode)
-            line.revealed = true; app.receiveCopiedText("visible update \(i)"); XCTAssertTrue(line.revealed)
-        }
-        XCTAssertEqual(focus, 0); XCTAssertEqual(line.texts.entries.count, ShelfPresentation.allCases.count * 2)
-    }
-    func testThreeShelvesPersistCycleAndUseIndependentKeyboardSelectionAndPreview() throws {
-        let f = try SyntheticFixture(); defer { f.cleanup() }; let store = try library(f)
-        let line = Line(defaults: f.defaults, inbox: f.inbox, breeze: false, copyText: { _ in }, library: store)
-        line.hang(try f.image(), quietly: true); line.texts.add("text")
-        let first = try XCTUnwrap(line.links.add(URL(string: "https://example.com/a")!)), second = try XCTUnwrap(line.links.add(URL(string: "https://example.com/b")!))
-        line.setPresentation(.all, requestFocus: false); line.setViewportWidth(250)
-        line.switchShelf(); XCTAssertEqual(line.activeShelf, .texts); line.switchShelf(); XCTAssertEqual(line.activeShelf, .links)
-        var preview: UUID?, images = 0
-        let keyboard = LineKeyboard(line: line, onCopy: { _ in images += 1 }, onPreview: { _ in images += 1 }, onClose: {}, onLinkPreview: { preview = $0 })
-        _ = keyboard.handle(key(124)); _ = keyboard.handle(key(124, "", [.shift])); _ = keyboard.handle(key(36)); _ = keyboard.handle(key(49))
-        XCTAssertEqual(line.links.selectedIDs, Set([first.id,second.id])); XCTAssertEqual(preview, first.id); XCTAssertEqual(images, 0)
-        _ = keyboard.handle(key(35, "p", [.command])); XCTAssertTrue(line.links.entries.allSatisfy(\.favorite))
-        XCTAssertEqual(line.items.count, 1); XCTAssertFalse(line.items[0].pinned); XCTAssertEqual(line.texts.entries.count, 1)
-        let restarted = Line(defaults: f.defaults, inbox: f.inbox, breeze: false, library: try library(f)); XCTAssertEqual(restarted.presentation, .all); XCTAssertEqual(restarted.links.entries.map(\.id), line.links.entries.map(\.id))
     }
     func testLibraryKeyboardGridRangesAllResultsFiltersAndEditingStayDistinct() throws {
         let f = try SyntheticFixture(); defer { f.cleanup() }; let store = try library(f)
@@ -623,18 +596,10 @@ import XCTest
         model.copy(); XCTAssertEqual(board.string(forType: .string), "second item")
         XCTAssertEqual(try store.item(text.id)?.text, "second item")
     }
-    func testThreeLargeShelvesFitAvailableHeightWithoutChangingSavedSize() throws {
-        let f = try SyntheticFixture(); defer { f.cleanup(); Layout.size = .medium; Layout.maximumRowHeight = .greatestFiniteMagnitude }
-        let line = Line(defaults: f.defaults, inbox: f.inbox, breeze: false, library: try library(f))
-        line.setSize(.large); line.setPresentation(.all, requestFocus: false); line.fitShelves(in: 650)
-        XCTAssertTrue(line.panelHeight <= 650); XCTAssertEqual(line.size, .large); XCTAssertEqual(f.defaults.string(forKey: "lineSize"), "large")
-        line.setPresentation(.images, requestFocus: false); line.fitShelves(in: 650); XCTAssertEqual(Layout.scale, Layout.Size.large.scale)
-        for mode in ShelfPresentation.allCases { line.setPresentation(mode, requestFocus: false); line.fitShelves(in: 650); XCTAssertTrue(line.panelHeight <= 650) }
-    }
     func testNativeLibraryOffscreenLayoutsInLightAndDarkAppearance() throws {
         _ = NSApplication.shared
         let f = try SyntheticFixture(); defer { f.cleanup() }
-        let store = try library(f), line = Line(defaults: f.defaults, inbox: f.inbox, breeze: false, library: store)
+        let store = try library(f), line = Line(defaults: f.defaults, inbox: f.inbox, library: store)
         let folder = try store.createCollection("References")
         for i in 0..<12 {
             let record = try store.captureImage(try f.image()); try store.update(record.id) { $0.title = "Synthetic image \(i)" }; try store.assign([record.id], to: folder)

@@ -39,32 +39,6 @@ import XCTest
         XCTAssertFalse(f.texts().updateText(id, to: "edited"))
         XCTAssertEqual(try Data(contentsOf: texts.archive), corrupt)
     }
-    func testTextCopyFeedbackCoversSingleAndBatchCopies() throws {
-        let f = try SyntheticFixture(); defer { f.cleanup() }
-        var copied: [String] = []
-        let texts = TextHistory(defaults: f.defaults, folder: f.inbox.appendingPathComponent("Texts"), copyText: { copied.append($0) })
-        texts.add("one"); texts.add("two"); let id = texts.entries[0].id
-        texts.copy(id); XCTAssertEqual(texts.copiedIDs, [id]); XCTAssertEqual(copied, ["two"])
-        texts.selectAll(); texts.copySelection()
-        XCTAssertEqual(texts.copiedIDs, Set(texts.entries.map(\.id)))
-        XCTAssertEqual(copied.last, "two\n\none")
-    }
-    func testPinAndFavoritesShortcutsAreSymmetricAcrossShelves() throws {
-        let f = try SyntheticFixture(); defer { f.cleanup() }
-        let line = f.line(); line.hang(try f.image(), quietly: true); line.texts.add("note")
-        let keyboard = LineKeyboard(line: line, onCopy: { _ in }, onPreview: { _ in }, onClose: {})
-        line.selectAll(); XCTAssertTrue(keyboard.handle(key(35, flags: .command, text: "p")))
-        XCTAssertTrue(line.items[0].pinned)
-        XCTAssertTrue(keyboard.handle(key(3, flags: [.command, .shift], text: "f")))
-        XCTAssertTrue(line.favoritesOnly); XCTAssertFalse(line.texts.favoritesOnly)
-        line.focusShelf(.texts, requestFocus: false); line.texts.selectAll()
-        XCTAssertTrue(keyboard.handle(key(35, flags: .command, text: "p")))
-        XCTAssertTrue(line.texts.entries[0].pinned)
-        XCTAssertTrue(keyboard.handle(key(3, flags: [.command, .shift], text: "f")))
-        XCTAssertTrue(line.texts.favoritesOnly)
-        XCTAssertTrue(keyboard.handle(key(3, flags: [.command, .shift], text: "f")))
-        XCTAssertFalse(line.texts.favoritesOnly); XCTAssertTrue(line.favoritesOnly)
-    }
     func testBorderlessTextPreviewSeparatesBrowsingAndEditingKeysAndFlushesEdits() throws {
         _ = NSApplication.shared
         let preview = TextPreview(text: "original")
@@ -112,29 +86,15 @@ import XCTest
         XCTAssertEqual(board.string(forType: .string), "中文")
         XCTAssertEqual(preview.textView.string, value)
     }
-    func testFastScrollDiscardsIntermediateWorkAndLoadsLatestRangeOffMainThread() throws {
+    func testFastScrollLoadsOnlyTheLatestRangeOffMainThread() throws {
         let f = try SyntheticFixture(); defer { f.cleanup() }
-        let line = f.line(); line.setViewportWidth(400)
-        for _ in 0..<110 { line.hang(try f.image(), quietly: true) }
-        let before = line.thumbnails.decodeCount
-        for i in 0..<120 { line.setScrollOffset(CGFloat((i * 11) % 110) * Layout.spacing) }
-        line.setScrollOffset(line.maximumScrollOffset)
-        let deadline = Date().addingTimeInterval(3)
-        while line.thumbnails.pendingCount > 0 && Date() < deadline { RunLoop.current.run(until: Date().addingTimeInterval(0.01)) }
-        XCTAssertEqual(line.thumbnails.pendingCount, 0)
-        XCTAssertFalse(line.thumbnails.decodedOnMainThread)
-        XCTAssertTrue(line.thumbnails.peakConcurrentDecodes <= 2)
-        XCTAssertTrue(line.thumbnails.decodeCount - before <= line.visibleRange.count + 2)
-        XCTAssertTrue(line.items.last?.thumb != nil); XCTAssertNil(line.items.first?.thumb)
-        XCTAssertTrue(line.items.filter { $0.thumb != nil }.count <= line.visibleRange.count)
-        let decoded = line.thumbnails.decodeCount
-        line.setScrollOffset(line.maximumScrollOffset - 1); line.setScrollOffset(line.maximumScrollOffset)
-        XCTAssertEqual(line.thumbnails.decodeCount, decoded)
-    }
-    func testRecycledCardsDoNotReplayArrivalAnimations() throws {
-        let f = try SyntheticFixture(); defer { f.cleanup() }
-        let line = f.line(); let id = try XCTUnwrap(line.hang(try f.image(), quietly: true))
-        XCTAssertTrue(line.consumeArrival(id)); XCTAssertFalse(line.consumeArrival(id))
+        let store = ThumbnailStore(), urls = try (0..<60).map { _ in try f.image() }
+        for start in 0...50 { store.request(Array(urls[start..<(start + 10)]), pixels: 64) }
+        let deadline = Date().addingTimeInterval(5), last = Array(urls.suffix(10))
+        while (store.pendingCount > 0 || last.contains { store.image(for: $0, pixels: 64) == nil }) && Date() < deadline { RunLoop.current.run(until: Date().addingTimeInterval(0.01)) }
+        XCTAssertTrue(last.allSatisfy { store.image(for: $0, pixels: 64) != nil }); XCTAssertNil(store.image(for: urls[25], pixels: 64))
+        XCTAssertFalse(store.decodedOnMainThread); XCTAssertTrue(store.peakConcurrentDecodes <= 2)
+        XCTAssertTrue(store.decodeCount <= 12, "Ranges passed on the way must not be decoded")
     }
     func testThumbnailBudgetDoesNotContinuouslyDecodeAnOversizedRange() throws {
         let f = try SyntheticFixture(); defer { f.cleanup() }

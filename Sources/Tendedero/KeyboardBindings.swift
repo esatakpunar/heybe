@@ -1,21 +1,57 @@
 import AppKit
 import Carbon
 
-enum KeyboardContext: Hashable, CaseIterable { case line, library, imagePreview, textPreview, linkPreview, imageMarkup }
+struct KeyShortcut: Codable, Equatable {
+    let keyCode: Int
+    let modifiers: Int
+    let keyLabel: String
+
+    var isValid: Bool {
+        let allowed = controlKey | optionKey | shiftKey | cmdKey
+        return (0..<128).contains(keyCode) && modifiers & (controlKey | cmdKey) != 0
+            && modifiers & ~allowed == 0 && !keyLabel.isEmpty
+    }
+    var isValidLocal: Bool { (0..<128).contains(keyCode) && modifiers & ~(controlKey | optionKey | shiftKey | cmdKey) == 0 && !keyLabel.isEmpty }
+    var title: String {
+        (modifiers & controlKey != 0 ? "⌃" : "") + (modifiers & optionKey != 0 ? "⌥" : "")
+        + (modifiers & shiftKey != 0 ? "⇧" : "") + (modifiers & cmdKey != 0 ? "⌘" : "") + keyLabel
+    }
+    static let presets = [
+        KeyShortcut(keyCode: kVK_ANSI_C, modifiers: controlKey | optionKey, keyLabel: "C"),
+        KeyShortcut(keyCode: kVK_ANSI_C, modifiers: controlKey | shiftKey, keyLabel: "C")
+    ]
+    /// Names for keys whose typed character is blank, a control code or a private-use glyph.
+    static let keyNames: [UInt16: String] = [123: "←", 124: "→", 125: "↓", 126: "↑", 36: "↩", 76: "↩", 49: "Space", 51: "⌫", 117: "⌦", 53: "Esc", 48: "Tab", 115: "Home", 119: "End", 116: "Page ↑", 121: "Page ↓", 122: "F1", 120: "F2", 99: "F3", 118: "F4", 96: "F5", 97: "F6", 98: "F7", 100: "F8", 101: "F9", 109: "F10", 103: "F11", 111: "F12"]
+    static func capture(_ event: NSEvent, allowPlain: Bool = false) -> KeyShortcut? {
+        let flags = event.modifierFlags
+        var modifiers = 0
+        if flags.contains(.control) { modifiers |= controlKey }
+        if flags.contains(.option) { modifiers |= optionKey }
+        if flags.contains(.shift) { modifiers |= shiftKey }
+        if flags.contains(.command) { modifiers |= cmdKey }
+        let label = Self.keyNames[event.keyCode] ?? event.charactersIgnoringModifiers?.uppercased() ?? ""
+        let shortcut = KeyShortcut(keyCode: Int(event.keyCode), modifiers: modifiers, keyLabel: label)
+        return (allowPlain ? shortcut.isValidLocal : shortcut.isValid) ? shortcut : nil
+    }
+}
+
+enum KeyboardContext: Hashable, CaseIterable { case library, imagePreview, textPreview, linkPreview, imageMarkup }
 enum KeyboardAction: String, CaseIterable, Identifiable {
     case previous, next, first, last, previousPage, nextPage, up, down, extendPrevious, extendNext, extendUp, extendDown
-    case copy, paste, selectAll, pin, pinnedOnly, preview, close, switchShelf, toggleShelves, export, trash
+    case copy, paste, selectAll, pin, pinnedOnly, preview, close, export, trash
     case library, search, allTypes, images, texts, links, tag, open, editText, finishEditing
-    case removeFromLine, undoRemoveFromLine, toggleLinks, toggleTexts, toggleImages, pinToFolder, searchShelf
+    case removeFromLine, undoRemoveFromLine, pinToFolder, searchShelf
     case copyImageText, commandPalette, nameAndPin
     case focusNextPane, focusPreviousPane, undoTrash, newNote, newFolder
     case markup, cropImage, markupSelect, markupPen, markupMarker, markupRectangle, markupEllipse, markupArrow, markupLine, markupText
-    case select1, select2, select3, select4, select5, select6, select7, select8, select9
     var id: Self { self }
+    /// Actions whose keys can be changed. The panel's own keys are fixed, so
+    /// commands that exist only there or in the action list have no row.
+    static var remappable: [Self] { allCases.filter { !$0.contexts.isEmpty } }
     var settingsGroup: Int {
         switch self {
-        case .previous, .next, .first, .last, .previousPage, .nextPage, .up, .down, .extendPrevious, .extendNext, .extendUp, .extendDown, .selectAll, .select1, .select2, .select3, .select4, .select5, .select6, .select7, .select8, .select9: 1
-        case .toggleShelves, .toggleLinks, .toggleTexts, .toggleImages, .export, .trash, .search, .allTypes, .images, .texts, .links, .tag, .focusNextPane, .focusPreviousPane, .undoTrash, .newNote, .newFolder,
+        case .previous, .next, .first, .last, .previousPage, .nextPage, .up, .down, .extendPrevious, .extendNext, .extendUp, .extendDown, .selectAll: 1
+        case .export, .trash, .search, .allTypes, .images, .texts, .links, .tag, .focusNextPane, .focusPreviousPane, .undoTrash, .newNote, .newFolder,
              .cropImage, .markupSelect, .markupPen, .markupMarker, .markupRectangle, .markupEllipse, .markupArrow, .markupLine, .markupText: 2
         default: 0
         }
@@ -23,26 +59,24 @@ enum KeyboardAction: String, CaseIterable, Identifiable {
     var scopeTitle: String {
         if contexts == [.imageMarkup] { return L("Image markup") }
         if self == .cropImage { return L("Image preview") }
-        if contexts == [.line] { return L("On the line") }
         if contexts == [.library] { return L("Library") }
         if contexts == [.textPreview] { return L("Text preview") }
         if contexts == [.library, .linkPreview] { return L("Library") + " · " + L("Link preview") }
-        if contexts == [.line, .imagePreview, .textPreview, .linkPreview] { return L("On the line") + " · " + L("Preview") }
-        return L("On the line") + " · " + L("Library") + (contexts.contains(.imagePreview) ? " · " + L("Preview") : "")
+        if !contexts.contains(.library) { return L("Preview") }
+        return L("Library") + (contexts.contains(.imagePreview) ? " · " + L("Preview") : "")
     }
     var title: String {
         switch self {
         case .previous: L("Previous item"); case .next: L("Next item"); case .up: L("Move up"); case .down: L("Move down")
         case .first: L("First item"); case .last: L("Last item")
-        case .previousPage: L("Previous shelf page"); case .nextPage: L("Next shelf page")
+        case .previousPage: L("Previous page"); case .nextPage: L("Next page")
         case .extendPrevious: L("Select previous item"); case .extendNext: L("Select next item")
         case .extendUp: L("Extend selection up"); case .extendDown: L("Extend selection down")
         case .copy: L("Copy"); case .selectAll: L("Select all"); case .pin: L("Pin favorite"); case .pinnedOnly: L("Show pinned items")
-        case .preview: L("Preview"); case .close: L("Close"); case .switchShelf: L("Switch shelf"); case .toggleShelves: L("Visible shelves")
-        case .removeFromLine: L("Take down")
-        case .searchShelf: L("Search shelves")
-        case .undoRemoveFromLine: L("Undo take down")
-        case .toggleLinks: L("Toggle link shelf"); case .toggleTexts: L("Toggle text shelf"); case .toggleImages: L("Toggle image shelf")
+        case .preview: L("Preview"); case .close: L("Close");
+        case .removeFromLine: L("Remove from list")
+        case .searchShelf: L("Search history")
+        case .undoRemoveFromLine: L("Undo remove from list")
         case .pinToFolder: L("Pin to folder…")
         case .nameAndPin: L("Name and pin…")
         case .focusNextPane: L("Focus next pane")
@@ -66,26 +100,24 @@ enum KeyboardAction: String, CaseIterable, Identifiable {
         case .markupArrow: L("Arrow")
         case .markupLine: L("Line")
         case .markupText: L("Text annotation")
-        case .select1, .select2, .select3, .select4, .select5, .select6, .select7, .select8, .select9: String(format: L("Select item %d"), quickSelectionSlot! + 1)
         }
     }
     var contexts: Set<KeyboardContext> {
         switch self {
-        case .markup: [.line, .library, .imagePreview, .imageMarkup]
+        case .markup: [.library, .imagePreview, .imageMarkup]
         case .cropImage: [.library, .imagePreview, .imageMarkup]
         case .markupSelect, .markupPen, .markupMarker, .markupRectangle, .markupEllipse, .markupArrow, .markupLine, .markupText: [.imageMarkup]
         case .copy, .paste, .commandPalette: Set(KeyboardContext.allCases)
-        case .library, .switchShelf, .toggleShelves, .toggleLinks, .toggleTexts, .toggleImages, .searchShelf: [.line]
+        case .library, .searchShelf: []
         case .search, .allTypes, .images, .texts, .links: [.library]
         case .focusNextPane, .focusPreviousPane, .undoTrash, .newNote, .newFolder: [.library]
-        case .select1, .select2, .select3, .select4, .select5, .select6, .select7, .select8, .select9: [.line]
-        case .copyImageText: [.line, .library, .imagePreview]
-        case .extendPrevious, .extendNext, .extendUp, .extendDown, .selectAll, .export, .trash: [.line, .library]
+        case .copyImageText: [.library, .imagePreview]
+        case .extendPrevious, .extendNext, .extendUp, .extendDown, .selectAll, .export, .trash: [.library]
         case .open: [.library, .linkPreview]
         case .editText: [.library, .textPreview]
         case .finishEditing: [.textPreview]
-        case .first, .last, .previousPage, .nextPage: [.line, .library, .imagePreview, .textPreview, .linkPreview]
-        case .removeFromLine, .undoRemoveFromLine: [.line, .imagePreview, .textPreview, .linkPreview]
+        case .first, .last, .previousPage, .nextPage: [.library, .imagePreview, .textPreview, .linkPreview]
+        case .removeFromLine, .undoRemoveFromLine: [.imagePreview, .textPreview, .linkPreview]
         default: Set(KeyboardContext.allCases).subtracting([.imageMarkup])
         }
     }
@@ -102,14 +134,11 @@ enum KeyboardAction: String, CaseIterable, Identifiable {
         case .pin: [key(35,"P"),key(35,"P",cmdKey)]
         case .pinnedOnly: [key(3,"F"),key(3,"F",cmdKey | shiftKey)]
         case .preview: [key(49,"Space")]; case .close: [key(53,"Esc")]
-        case .switchShelf: [key(48,"Tab"),key(48,"Tab",shiftKey)]
-        case .toggleShelves: [key(11,"B",cmdKey | shiftKey)]
-        case .export: [key(14,"E",cmdKey | shiftKey)]; case .trash: [key(117,"⌦"),key(1,"S"),key(51,"⌫",cmdKey)]
-        case .library: [key(37,"L")]; case .search: [key(3,"F",cmdKey)]
+        case .export: [key(14,"E",cmdKey | shiftKey)]; case .trash: [key(1,"S"),key(117,"⌦"),key(51,"⌫",cmdKey)]
+        case .library, .searchShelf: []
+        case .search: [key(3,"F",cmdKey)]
         case .removeFromLine: [key(1,"S")]
-        case .searchShelf: [key(1,"S",shiftKey)]
         case .undoRemoveFromLine: [key(51,"⌫")]
-        case .toggleLinks: [key(37,"L",shiftKey)]; case .toggleTexts: [key(17,"T",shiftKey)]; case .toggleImages: [key(34,"I",shiftKey)]
         case .pinToFolder: [key(35,"P",shiftKey)]
         case .nameAndPin: [key(35,"P",optionKey)]
         case .focusNextPane: [key(97,"F6"),key(48,"Tab",controlKey)]
@@ -134,26 +163,8 @@ enum KeyboardAction: String, CaseIterable, Identifiable {
         case .markupArrow: [key(0,"A")]
         case .markupLine: [key(2,"D")]
         case .markupText: [key(17,"T")]
-        case .select1, .select2, .select3, .select4, .select5, .select6, .select7, .select8, .select9:
-            [key([18,19,20,21,23,22,26,28,25][quickSelectionSlot!], String(quickSelectionSlot! + 1))]
         }
     }
-    func defaults(in context: KeyboardContext) -> [KeyShortcut] {
-        // Backspace undoes a shelf removal, including from its preview. Library
-        // retains its existing Trash binding; forward Delete is unchanged.
-        if self == .trash {
-            if context == .library {
-                return [KeyShortcut(keyCode: 1, modifiers: 0, keyLabel: "S"),
-                    KeyShortcut(keyCode: 117, modifiers: 0, keyLabel: "⌦"),
-                    KeyShortcut(keyCode: 51, modifiers: cmdKey, keyLabel: "⌫")]
-            }
-            return defaults.filter { $0.keyCode == 117 }
-        }
-        if self == .paste && context == .textPreview { return defaults }
-        return defaults
-    }
-    var quickSelectionSlot: Int? { Self.quickSelectionActions.firstIndex(of: self) }
-    static let quickSelectionActions: [Self] = [.select1,.select2,.select3,.select4,.select5,.select6,.select7,.select8,.select9]
 }
 
 /// Context keys never register a global hotkey and never capture typing in an
@@ -175,7 +186,7 @@ enum KeyboardAction: String, CaseIterable, Identifiable {
     func effectiveShortcuts(_ action: KeyboardAction, in context: KeyboardContext) -> [KeyShortcut] {
         guard action.contexts.contains(context) else { return [] }
         let stored = overrides()
-        return (stored[action.rawValue] ?? action.defaults(in: context)).filter {
+        return (stored[action.rawValue] ?? action.defaults).filter {
             $0.isValidLocal && self.action(for: $0, in: context, stored: stored) == action
         }
     }
@@ -199,7 +210,7 @@ enum KeyboardAction: String, CaseIterable, Identifiable {
         return action(for: value, in: context, stored: overrides())
     }
     private func action(for value: KeyShortcut, in context: KeyboardContext, stored: [String: [KeyShortcut]]) -> KeyboardAction? {
-        func matches(_ action: KeyboardAction) -> Bool { action.contexts.contains(context) && (stored[action.rawValue] ?? action.defaults(in: context)).contains { $0.keyCode == value.keyCode && $0.modifiers == value.modifiers } }
+        func matches(_ action: KeyboardAction) -> Bool { action.contexts.contains(context) && (stored[action.rawValue] ?? action.defaults).contains { $0.keyCode == value.keyCode && $0.modifiers == value.modifiers } }
         // Preserve a user's existing custom shortcut if a newly added default
         // uses its key. Explicit remapping still validates every shared context.
         return KeyboardAction.allCases.first { stored[$0.rawValue] != nil && matches($0) }
@@ -210,24 +221,23 @@ enum KeyboardAction: String, CaseIterable, Identifiable {
         var values = overrides(); values[action.rawValue] = shortcuts
         defaults.set(try JSONEncoder().encode(values), forKey: key); raw = nil
     }
-    private func validate(_ shortcuts: [KeyShortcut], for action: KeyboardAction, restoringDefaults: Bool = false) throws {
+    private func validate(_ shortcuts: [KeyShortcut], for action: KeyboardAction) throws {
         guard shortcuts.allSatisfy(\.isValidLocal) else { throw HistoryFiles.Failure.invalidDestination }
         let stored = overrides()
         for context in action.contexts {
-            let candidates = restoringDefaults ? action.defaults(in: context) : shortcuts
             for other in KeyboardAction.allCases where other != action && other.contexts.contains(context) {
                 // In the text editor Command-Enter finishes editing; outside
                 // editing the same key pastes the browsed item to its target.
                 if context == .textPreview && Set([action, other]) == Set([.paste, .finishEditing]) { continue }
-                let values = stored[other.rawValue] ?? other.defaults(in: context)
-                if candidates.contains(where: { candidate in values.contains { $0.keyCode == candidate.keyCode && $0.modifiers == candidate.modifiers } }) {
+                let values = stored[other.rawValue] ?? other.defaults
+                if shortcuts.contains(where: { candidate in values.contains { $0.keyCode == candidate.keyCode && $0.modifiers == candidate.modifiers } }) {
                     throw Conflict(action: other)
                 }
             }
         }
     }
     func reset(_ action: KeyboardAction? = nil) throws {
-        if let action { try validate(action.defaults, for: action, restoringDefaults: true); var values = overrides(); values.removeValue(forKey: action.rawValue); defaults.set(try JSONEncoder().encode(values), forKey: key) }
+        if let action { try validate(action.defaults, for: action); var values = overrides(); values.removeValue(forKey: action.rawValue); defaults.set(try JSONEncoder().encode(values), forKey: key) }
         else { defaults.removeObject(forKey: key) }
         raw = nil; cached.removeAll()
     }

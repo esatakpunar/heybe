@@ -20,16 +20,13 @@ import XCTest
         let first = try XCTUnwrap(store.captureText("saved note")), second = try XCTUnwrap(store.captureText("temporary note"))
         let link = try store.captureLink(URL(string: "https://example.com/undo")!)
         let folder = try store.createCollection("Notes"); try store.pin([first.id], to: folder)
-        let line = Line(defaults: f.defaults, inbox: f.inbox, breeze: false, library: store)
-        let keyboard = LineKeyboard(line: line, onCopy: { _ in }, onPreview: { _ in }, onClose: {})
-        line.focusShelf(.texts, requestFocus: false); line.texts.selectAll()
-        XCTAssertTrue(keyboard.handle(key(1, [], "s"))); XCTAssertTrue(line.texts.entries.isEmpty)
+        let line = Line(defaults: f.defaults, inbox: f.inbox, library: store)
+        try store.removeFromShelf([first.id, second.id]); XCTAssertTrue(line.texts.entries.isEmpty)
         try store.update(first.id) { $0.text = "edited while hidden"; $0.note = "keep this" }
-        line.focusShelf(.links, requestFocus: false); line.links.select(link.id, width: 1000)
-        XCTAssertTrue(keyboard.handle(key(1, [], "s"))); XCTAssertTrue(line.links.entries.isEmpty)
-        XCTAssertTrue(keyboard.handle(key(51))); XCTAssertTrue(try store.item(link.id)?.onShelf == true)
+        try store.removeFromShelf([link.id]); XCTAssertTrue(line.links.entries.isEmpty)
+        try store.undoShelfRemoval(); XCTAssertTrue(try store.item(link.id)?.onShelf == true)
         XCTAssertFalse(try store.item(second.id)?.onShelf == true)
-        XCTAssertTrue(keyboard.handle(key(51))); XCTAssertEqual(line.texts.entries.count, 2)
+        try store.undoShelfRemoval(); XCTAssertEqual(line.texts.entries.count, 2)
         let restored = try XCTUnwrap(store.item(first.id))
         XCTAssertEqual(restored.text, "edited while hidden"); XCTAssertEqual(restored.note, "keep this")
         XCTAssertEqual(restored.createdAt, first.createdAt); XCTAssertTrue(restored.favorite)
@@ -37,27 +34,11 @@ import XCTest
         XCTAssertNil(try store.item(second.id)?.deletedAt); XCTAssertTrue(try store.undoShelfRemoval().isEmpty)
         try store.removeFromShelf([second.id]); try store.trash([second.id])
         XCTAssertTrue(try store.undoShelfRemoval().isEmpty); XCTAssertTrue(try store.item(second.id)?.deletedAt != nil)
-        XCTAssertEqual(line.keyboardBindings.action(for: key(51), in: .line), .undoRemoveFromLine)
+        XCTAssertEqual(line.keyboardBindings.action(for: key(51), in: .textPreview), .undoRemoveFromLine)
         XCTAssertEqual(line.keyboardBindings.action(for: key(51), in: .library), .undoTrash)
-        XCTAssertEqual(line.keyboardBindings.action(for: key(117), in: .line), .trash)
+        XCTAssertEqual(line.keyboardBindings.action(for: key(117), in: .library), .trash)
         let preview = TextPreview(text: "editing", keyboardBindings: line.keyboardBindings); defer { preview.window.close() }
         preview.beginEditing(); XCTAssertFalse(preview.routeKey(key(51)))
-    }
-    func testShiftShelfTogglesPersistLayoutAndLastShelfClosesLine() throws {
-        let f = try SyntheticFixture(); defer { f.cleanup() }
-        let line = f.line(); line.setPresentation(.all, requestFocus: false)
-        var closes = 0
-        let keyboard = LineKeyboard(line: line, onCopy: { _ in }, onPreview: { _ in }, onClose: { closes += 1 })
-        XCTAssertTrue(keyboard.handle(key(37, .shift, "l"))); XCTAssertEqual(line.presentation, .both)
-        XCTAssertTrue(keyboard.handle(key(17, .shift, "t"))); XCTAssertEqual(line.presentation, .images)
-        XCTAssertTrue(keyboard.handle(key(34, .shift, "i"))); XCTAssertEqual(closes, 1)
-        XCTAssertTrue(keyboard.handle(key(37, .shift, "l"))); XCTAssertEqual(line.presentation, .imagesLinks)
-        XCTAssertTrue(keyboard.handle(key(34, .shift, "i"))); XCTAssertEqual(line.presentation, .links)
-        XCTAssertEqual(f.line().presentation, .links)
-        XCTAssertNil(line.keyboardBindings.action(for: key(37, .shift, "l"), in: .textPreview))
-        try line.keyboardBindings.set([KeyShortcut(keyCode: 40, modifiers: shiftKey, keyLabel: "K")], for: .toggleLinks)
-        XCTAssertFalse(keyboard.handle(key(37, .shift, "l")))
-        XCTAssertTrue(keyboard.handle(key(40, .shift, "k"))); XCTAssertEqual(closes, 2)
     }
     func testFolderPickerCancelsAndPinsMixedSnapshotAtomicallyWithArrowAndEnter() throws {
         _ = NSApplication.shared
@@ -82,12 +63,7 @@ import XCTest
         var failed = false; do { try store.pin([unpinned.id, UUID()], to: child) } catch { failed = true }
         XCTAssertTrue(failed); XCTAssertFalse(try store.item(unpinned.id)?.favorite == true)
         XCTAssertTrue(try store.collections(for: unpinned.id).isEmpty)
-        let line = Line(defaults: f.defaults, inbox: f.inbox, breeze: false, library: store)
-        line.focusShelf(.texts, requestFocus: false); line.texts.selectAll()
-        var snapshot = [UUID](); line.onPinToFolderRequested = { snapshot = $0 }
-        let keyboard = LineKeyboard(line: line, onCopy: { _ in }, onPreview: { _ in }, onClose: {})
-        XCTAssertTrue(keyboard.handle(key(35, .shift, "p"))); XCTAssertEqual(Set(snapshot), line.texts.selectedIDs)
-        line.texts.cancelSelection(); XCTAssertFalse(snapshot.isEmpty)
+        var snapshot = [UUID]()
         let model = LibraryModel(store: store); model.changeScope(.saved); wait { model.ids.count == 3 }
         model.selectAll(); model.onPinToFolderRequested = { snapshot = $0 }
         XCTAssertFalse(model.handleKey(key(35, .shift, "p"), editing: true))
@@ -119,18 +95,6 @@ import XCTest
         record.originalURL = "https://example.com/preserve"; record.thumbnailPath = file.path; preview.replace(record); wait { preview.hasThumbnail }
         XCTAssertEqual(view.image?.size, NSSize(width: 480, height: 360)); XCTAssertEqual(try Data(contentsOf: file), data)
     }
-    private func shelfIDs(_ line: Line, _ shelf: Shelf) -> [UUID] {
-        switch shelf { case .images: line.displayItems.filter { !$0.falling }.map(\.id); case .texts: line.texts.displayEntries.map(\.id); case .links: line.links.displayEntries.map(\.id) }
-    }
-    private func shelfSelection(_ line: Line, _ shelf: Shelf) -> Set<UUID> {
-        switch shelf { case .images: line.selectedIDs; case .texts: line.texts.selectedIDs; case .links: line.links.selectedIDs }
-    }
-    private func shelfFocus(_ line: Line, _ shelf: Shelf) -> UUID? {
-        switch shelf { case .images: line.focusedID; case .texts: line.texts.focusedID; case .links: line.links.focusedID }
-    }
-    private func shelfOffset(_ line: Line, _ shelf: Shelf) -> CGFloat {
-        switch shelf { case .images: line.scrollOffset; case .texts: line.texts.scrollOffset; case .links: line.links.scrollOffset }
-    }
     private func populateShelves(_ f: SyntheticFixture, _ store: LibraryStore, count: Int) throws {
         for index in 0..<count {
             _ = try store.captureImage(f.image())
@@ -139,124 +103,22 @@ import XCTest
             f.date.addTimeInterval(1)
         }
     }
-    func testClosingClearsEverySelectionAndReopeningSelectsFirstVisibleItemsAndPage() throws {
-        let f = try SyntheticFixture(); defer { f.cleanup() }
-        let store = try LibraryStore(defaults: f.defaults, inbox: f.inbox, now: { f.date })
-        try populateShelves(f, store, count: 12)
-        let line = Line(defaults: f.defaults, inbox: f.inbox, breeze: false, library: store)
-        line.setPresentation(.all, requestFocus: false); line.setViewportWidth(720)
-        var focusRequests = 0; line.onFocusRequested = { focusRequests += 1 }
-        line.revealed = true
-        for shelf in Shelf.allCases {
-            XCTAssertEqual(shelfSelection(line, shelf), shelf == .images ? [try XCTUnwrap(shelfIDs(line, shelf).first)] : [])
-            line.focusShelf(shelf, requestFocus: false)
-            XCTAssertNotNil(line.moveShelfPage(1)); XCTAssertTrue(shelfOffset(line, shelf) > 0)
-            line.selectAllActive()
-        }
-        line.focusShelf(.texts, requestFocus: false)
-        line.revealed = false
-        for shelf in Shelf.allCases { XCTAssertTrue(shelfSelection(line, shelf).isEmpty); XCTAssertNil(shelfFocus(line, shelf)) }
-        // A preview can still browse while the shelf is hidden. Its selection
-        // must not leak into the next shelf session either.
-        line.selectAll(); line.texts.selectAll(); line.links.selectAll()
-        line.revealed = true
-        XCTAssertEqual(line.activeShelf, .images); XCTAssertEqual(line.presentation, .all)
-        for shelf in Shelf.allCases {
-            let first = try XCTUnwrap(shelfIDs(line, shelf).first)
-            XCTAssertEqual(shelfSelection(line, shelf), shelf == .images ? [first] : [])
-            XCTAssertEqual(shelfFocus(line, shelf), shelf == .images ? first : nil)
-            XCTAssertEqual(shelfOffset(line, shelf), 0)
-            line.focusShelf(shelf, requestFocus: false)
-            XCTAssertEqual(line.quickSelectionIDs.first, first, "Reopening discards the previous numbered page")
-        }
-        XCTAssertEqual(focusRequests, 0, "Automatic reveals select content without requesting keyboard focus")
-    }
-    func testSingleShelfOpeningLeavesHiddenRowsEmptyAndRepeatedRevealPreservesBatch() throws {
-        let f = try SyntheticFixture(); defer { f.cleanup() }
-        let store = try LibraryStore(defaults: f.defaults, inbox: f.inbox, now: { f.date })
-        try populateShelves(f, store, count: 3)
-        let line = Line(defaults: f.defaults, inbox: f.inbox, breeze: false, library: store)
-        for shelf in Shelf.allCases {
-            line.revealed = false
-            line.setPresentation(shelf.presentation, requestFocus: false)
-            // Stale preview focus can exist even in rows hidden by presentation.
-            line.selectAll(); line.texts.selectAll(); line.links.selectAll()
-            line.revealed = true
-            XCTAssertEqual(line.activeShelf, shelf)
-            for row in Shelf.allCases {
-                if row == shelf {
-                    XCTAssertEqual(shelfSelection(line, row), [try XCTUnwrap(shelfIDs(line, row).first)])
-                } else {
-                    XCTAssertTrue(shelfSelection(line, row).isEmpty); XCTAssertNil(shelfFocus(line, row))
-                }
-            }
-            line.selectAllActive()
-            let batch = line.activeIDs, focus = shelfFocus(line, shelf)
-            line.revealed = true
-            XCTAssertEqual(line.activeIDs, batch); XCTAssertEqual(shelfFocus(line, shelf), focus)
-            XCTAssertEqual(batch.count, 3, "A redundant reveal must not replace an in-progress batch")
-        }
-    }
-    func testOpeningSelectsFirstPinnedItemAndLeavesEmptyFilteredShelvesUnselected() throws {
-        let f = try SyntheticFixture(); defer { f.cleanup() }
-        let store = try LibraryStore(defaults: f.defaults, inbox: f.inbox, now: { f.date })
-        let image = try store.captureImage(f.image()), text = try XCTUnwrap(store.captureText("saved opening note"))
-        try store.toggleFavorite([image.id, text.id]); f.date.addTimeInterval(1)
-        try populateShelves(f, store, count: 2)
-        let line = Line(defaults: f.defaults, inbox: f.inbox, breeze: false, library: store)
-        line.setPresentation(.all, requestFocus: false)
-        line.setFavoritesOnly(true); line.texts.setFavoritesOnly(true); line.links.setFavoritesOnly(true)
-        line.focusShelf(.links, requestFocus: false); line.revealed = true
-        XCTAssertEqual(line.selectedIDs, [image.id]); XCTAssertTrue(line.texts.selectedIDs.isEmpty)
-        XCTAssertTrue(line.links.selectedIDs.isEmpty); XCTAssertNil(line.links.focusedID)
-        XCTAssertEqual(line.activeShelf, .images, "A fresh reveal prefers the first available image")
-        XCTAssertTrue(line.favoritesOnly); XCTAssertTrue(line.texts.favoritesOnly); XCTAssertTrue(line.links.favoritesOnly)
-        line.revealed = false; line.revealed = true
-        XCTAssertEqual(line.selectedIDs, [image.id]); XCTAssertTrue(line.texts.selectedIDs.isEmpty)
-        XCTAssertTrue(line.links.selectedIDs.isEmpty)
-    }
-    func testEnablingShelfSelectsItsFirstItemWithoutResettingAlreadyVisibleRows() throws {
-        let f = try SyntheticFixture(); defer { f.cleanup() }
-        let store = try LibraryStore(defaults: f.defaults, inbox: f.inbox, now: { f.date })
-        try populateShelves(f, store, count: 8)
-        let line = Line(defaults: f.defaults, inbox: f.inbox, breeze: false, library: store)
-        line.setPresentation(.images, requestFocus: false); line.setViewportWidth(720); line.revealed = true
-        line.moveToShelfBoundary(last: true)
-        let imageSelection = line.selectedIDs, imageFocus = line.focusedID, imageOffset = line.scrollOffset
-        line.texts.select(try XCTUnwrap(line.texts.displayEntries.last).id, width: line.viewportWidth)
-        line.links.select(try XCTUnwrap(line.links.displayEntries.last).id, width: line.viewportWidth)
-        var focusRequests = 0; line.onFocusRequested = { focusRequests += 1 }
-        line.setPresentation(.both, requestFocus: false)
-        XCTAssertTrue(line.texts.selectedIDs.isEmpty); XCTAssertNil(line.texts.focusedID)
-        XCTAssertEqual(line.texts.scrollOffset, 0)
-        XCTAssertEqual(line.selectedIDs, imageSelection); XCTAssertEqual(line.focusedID, imageFocus); XCTAssertEqual(line.scrollOffset, imageOffset)
-        let textFocus = line.texts.focusedID
-        line.setPresentation(.all, requestFocus: false)
-        XCTAssertTrue(line.links.selectedIDs.isEmpty); XCTAssertNil(line.links.focusedID); XCTAssertEqual(line.links.scrollOffset, 0)
-        XCTAssertEqual(line.texts.focusedID, textFocus)
-        XCTAssertEqual(line.selectedIDs, imageSelection); XCTAssertEqual(line.scrollOffset, imageOffset)
-        XCTAssertEqual(line.activeShelf, .images); XCTAssertEqual(focusRequests, 0)
-    }
-    func testSRemovesOnlySelectedShelfItemsAndKeepsSavedRecordsRecoverable() throws {
+    func testRemovingFromTheListKeepsSavedRecordsRecoverable() throws {
         let f = try SyntheticFixture(); defer { f.cleanup() }
         let store = try LibraryStore(defaults: f.defaults, inbox: f.inbox)
         let image = try store.captureImage(try f.image()), other = try store.captureImage(try f.image())
         let text = try XCTUnwrap(store.captureText("saved text")), temporary = try XCTUnwrap(store.captureText("temporary text"))
         let link = try store.captureLink(URL(string: "https://example.com/selected")!)
         try store.toggleFavorite([image.id, text.id, link.id])
-        let line = Line(defaults: f.defaults, inbox: f.inbox, breeze: false, library: store)
-        let keyboard = LineKeyboard(line: line, onCopy: { _ in }, onPreview: { _ in }, onClose: {})
-        XCTAssertTrue(keyboard.handle(key(1, [], "s"))); XCTAssertTrue(try store.item(image.id)?.onShelf == true)
-        line.select(image.id); XCTAssertTrue(keyboard.handle(key(1, [], "s")))
+        let line = Line(defaults: f.defaults, inbox: f.inbox, library: store)
+        try store.removeFromShelf([image.id])
         XCTAssertFalse(try store.item(image.id)?.onShelf == true); XCTAssertNil(try store.item(image.id)?.deletedAt)
         XCTAssertTrue(try store.item(other.id)?.onShelf == true)
-        line.focusShelf(.texts, requestFocus: false); line.texts.select(text.id, width: line.viewportWidth); line.texts.select(temporary.id, toggle: true, width: line.viewportWidth)
-        XCTAssertTrue(keyboard.handle(key(1, [], "s")))
+        try store.removeFromShelf([text.id, temporary.id])
         XCTAssertFalse(try store.item(text.id)?.onShelf == true); XCTAssertNil(try store.item(text.id)?.deletedAt)
         XCTAssertTrue(try store.item(temporary.id)?.deletedAt != nil)
         try store.restore([temporary.id]); XCTAssertNil(try store.item(temporary.id)?.deletedAt)
-        line.focusShelf(.links, requestFocus: false); line.links.select(link.id, width: line.viewportWidth)
-        XCTAssertTrue(keyboard.handle(key(1, [], "s"))); XCTAssertFalse(try store.item(link.id)?.onShelf == true)
+        try store.removeFromShelf([link.id]); XCTAssertFalse(try store.item(link.id)?.onShelf == true)
         XCTAssertNil(try store.item(link.id)?.deletedAt)
         for context in [KeyboardContext.imagePreview, .textPreview, .linkPreview] {
             XCTAssertEqual(line.keyboardBindings.action(for: key(1, [], "s"), in: context), .removeFromLine)
@@ -264,8 +126,6 @@ import XCTest
         }
         XCTAssertEqual(line.keyboardBindings.action(for: key(1, [], "s"), in: .library), .trash)
         try line.keyboardBindings.set([KeyShortcut(keyCode: 2, modifiers: 0, keyLabel: "D")], for: .removeFromLine)
-        XCTAssertFalse(keyboard.handle(key(1, [], "s")))
-        XCTAssertEqual(KeyboardBindings(defaults: f.defaults).action(for: key(2, [], "d"), in: .line), .removeFromLine)
         for context in [KeyboardContext.imagePreview, .textPreview, .linkPreview] {
             XCTAssertNil(line.keyboardBindings.action(for: key(1, [], "s"), in: context))
             XCTAssertEqual(KeyboardBindings(defaults: f.defaults).action(for: key(2, [], "d"), in: context), .removeFromLine)
@@ -283,23 +143,17 @@ import XCTest
         save.performClick(nil)
         XCTAssertEqual(captured, KeyShortcut(keyCode: 2, modifiers: cmdKey, keyLabel: "D")); XCTAssertEqual(callbacks, 1)
     }
-    func testSingleKeysOpenLibraryPinFilterAndPersistRemappingAcrossContexts() throws {
+    func testRemappedKeysPersistAcrossContextsAndLibraryPinFilterToggles() throws {
         let f = try SyntheticFixture(); defer { f.cleanup() }
         let store = try LibraryStore(defaults: f.defaults, inbox: f.inbox, now: { f.date })
-        let line = Line(defaults: f.defaults, inbox: f.inbox, breeze: false, library: store)
-        let id = try XCTUnwrap(line.hang(try f.image(), quietly: true)); line.select(id)
-        var libraries = 0; line.onLibraryRequested = { libraries += 1 }
-        let keyboard = LineKeyboard(line: line, onCopy: { _ in }, onPreview: { _ in }, onClose: {})
-        XCTAssertTrue(keyboard.handle(key(37, [], "l"))); XCTAssertEqual(libraries, 1)
-        XCTAssertTrue(keyboard.handle(key(35, [], "p"))); XCTAssertTrue(try store.item(id)?.favorite == true)
-        XCTAssertTrue(keyboard.handle(key(3, [], "f"))); XCTAssertTrue(line.favoritesOnly)
-        XCTAssertTrue(keyboard.handle(key(3, [], "f"))); XCTAssertFalse(line.favoritesOnly)
+        let line = Line(defaults: f.defaults, inbox: f.inbox, library: store)
+        let id = try XCTUnwrap(line.hang(try f.image()))
+        try store.toggleFavorite([id])
         let other = KeyboardBindings(defaults: f.defaults)
         try line.keyboardBindings.set([KeyShortcut(keyCode: 40, modifiers: 0, keyLabel: "K")], for: .pin)
         XCTAssertEqual(other.action(for: key(40, [], "k"), in: .library), .pin)
         XCTAssertEqual(other.action(for: key(40, [], "k"), in: .imagePreview), .pin)
-        XCTAssertFalse(keyboard.handle(key(35, [], "p")))
-        line.select(id); XCTAssertTrue(keyboard.handle(key(40, [], "k"))); XCTAssertFalse(try store.item(id)?.favorite == true)
+        XCTAssertNil(other.action(for: key(35, [], "p"), in: .library))
         let model = LibraryModel(store: store)
         XCTAssertFalse(model.handleKey(key(40, [], "k"), editing: true))
         model.changeScope(.favorites); wait { !model.loading }
@@ -315,11 +169,11 @@ import XCTest
         do { try keys.set([KeyShortcut(keyCode: 35, modifiers: 0, keyLabel: "P")], for: .copy) } catch { rejected = true }
         XCTAssertTrue(rejected); XCTAssertEqual(keys.shortcuts(.copy), KeyboardAction.copy.defaults)
         try keys.set([], for: .pin)
-        try keys.set([KeyShortcut(keyCode: 35, modifiers: 0, keyLabel: "P")], for: .library)
+        try keys.set([KeyShortcut(keyCode: 35, modifiers: 0, keyLabel: "P")], for: .tag)
         rejected = false; do { try keys.reset(.pin) } catch { rejected = true }
         XCTAssertTrue(rejected); XCTAssertTrue(keys.shortcuts(.pin).isEmpty)
-        XCTAssertEqual(keys.action(for: key(35, [], "p"), in: .line), .library)
-        try keys.reset(); XCTAssertEqual(keys.action(for: key(35, [], "p"), in: .line), .pin)
+        XCTAssertEqual(keys.action(for: key(35, [], "p"), in: .library), .tag)
+        try keys.reset(); XCTAssertEqual(keys.action(for: key(35, [], "p"), in: .library), .pin)
         XCTAssertEqual(keys.action(for: key(36, .command), in: .textPreview), .paste)
         XCTAssertEqual(keys.action(for: key(36, .command), in: .linkPreview), .paste)
     }
@@ -330,7 +184,7 @@ import XCTest
         let link = try store.captureLink(URL(string: "https://example.com/temporary")!), saved = try XCTUnwrap(store.captureText("permanent text"))
         try store.toggleFavorite([saved.id])
         f.date.addTimeInterval(4 * 86400)
-        let line = Line(defaults: f.defaults, inbox: f.inbox, now: { f.date }, breeze: false, library: store)
+        let line = Line(defaults: f.defaults, inbox: f.inbox, now: { f.date }, library: store)
         line.setRetentionDays(3, for: .text)
         XCTAssertTrue(try store.item(text.id)?.deletedAt != nil)
         XCTAssertNil(try store.item(image.id)?.deletedAt); XCTAssertNil(try store.item(link.id)?.deletedAt); XCTAssertNil(try store.item(saved.id)?.deletedAt)

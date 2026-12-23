@@ -12,7 +12,9 @@ import XCTest
     }
     private func matches(_ store: LibraryStore, _ kind: LibraryKind, _ query: String, favoritesOnly: Bool = false) throws -> Set<UUID> {
         var result: Result<[UUID], Error>?
-        store.shelfMatchingIDsAsync(kind: kind, search: query, favoritesOnly: favoritesOnly) { result = $0 }
+        var request = LibraryQuery(scope: .shelf, kind: kind, search: query)
+        request.searchMode = .text; request.favoritesOnly = favoritesOnly
+        store.queryIDsAsync(request) { result = $0 }
         wait { result != nil }
         return Set(try XCTUnwrap(result).get())
     }
@@ -64,44 +66,18 @@ import XCTest
         XCTAssertEqual(try store.item(note.id)?.text, "İSTANBUL body 中文")
         XCTAssertTrue(try store.item(image.id)?.retainedAt == nil, "Searching must not retain or pin records")
     }
-    func testShelfSearchModelDebouncesLatestQueryKeepsKindsIndependentAndDropsClosedResults() throws {
+    func testOpenPanelSearchFollowsEditsPinsRemovalAndOCRIndexChanges() throws {
         let f = try SyntheticFixture(); defer { f.cleanup() }
-        let store = try LibraryStore(defaults: f.defaults, inbox: f.inbox, now: { f.date })
-        _ = try store.captureText("alpha only"); let beta = try XCTUnwrap(store.captureText("beta only"))
-        let link = try store.captureLink(try XCTUnwrap(URL(string: "https://example.com/alpha")))
-        let model = ShelfSearchModel(store: store, debounce: 0.04)
-        model.update("alpha", for: .text); model.update("beta", for: .text); model.update("alpha", for: .link)
-        XCTAssertEqual(model.matchingIDs(for: .text), [])
-        wait { !model.isSearching(for: .text) && !model.isSearching(for: .link) }
-        XCTAssertEqual(model.query(for: .text), "beta"); XCTAssertEqual(model.matchingIDs(for: .text), Set([beta.id]))
-        XCTAssertEqual(model.matchingIDs(for: .link), Set([link.id])); XCTAssertNil(model.matchingIDs(for: .image))
-        model.update("never completes into the closed row", for: .text); model.close(.text)
-        RunLoop.current.run(until: Date().addingTimeInterval(0.1))
-        XCTAssertFalse(model.isActive(for: .text)); XCTAssertEqual(model.query(for: .text), ""); XCTAssertNil(model.matchingIDs(for: .text))
-        XCTAssertEqual(model.matchingIDs(for: .link), Set([link.id]))
-        model.clear(.link); XCTAssertTrue(model.isActive(for: .link)); XCTAssertNil(model.matchingIDs(for: .link))
-        model.update("alpha", for: .link); model.close()
-        RunLoop.current.run(until: Date().addingTimeInterval(0.1))
-        XCTAssertTrue(model.states.isEmpty); XCTAssertNil(model.matchingIDs(for: .link))
-    }
-    func testShelfSearchRefreshesOpenQueriesAfterEditsPinsMembershipAndOCRIndexChanges() throws {
-        let f = try SyntheticFixture(); defer { f.cleanup() }
-        let store = try LibraryStore(defaults: f.defaults, inbox: f.inbox, now: { f.date }), model = ShelfSearchModel(store: store, debounce: 0)
+        let store = try LibraryStore(defaults: f.defaults, inbox: f.inbox, now: { f.date }), model = QuickPanelModel(store: store, debounce: 0)
         let text = try XCTUnwrap(store.captureText("original")), image = try store.captureImage(f.image())
-        model.update("newterm", for: .text); model.update("8427", for: .image)
-        wait { !model.isSearching(for: .text) && !model.isSearching(for: .image) }
-        XCTAssertEqual(model.matchingIDs(for: .text), []); XCTAssertEqual(model.matchingIDs(for: .image), [])
-        try store.update(text.id) { $0.text = "newterm" }
-        wait { !model.isSearching(for: .text) && model.matchingIDs(for: .text) == Set([text.id]) }
-        model.setFavoritesOnly(true, for: .text)
-        wait { !model.isSearching(for: .text) }; XCTAssertEqual(model.matchingIDs(for: .text), [])
-        try store.toggleFavorite([text.id])
-        wait { !model.isSearching(for: .text) && model.matchingIDs(for: .text) == Set([text.id]) }
-        try store.removeFromShelf([text.id])
-        wait { !model.isSearching(for: .text) && model.matchingIDs(for: .text)?.isEmpty == true }
+        func shown() -> [UUID] { settle(model); return model.rows.map(\.id) }
+        model.reset(); model.setQuery("newterm"); XCTAssertEqual(shown(), [])
+        try store.update(text.id) { $0.text = "newterm" }; XCTAssertEqual(shown(), [text.id])
+        model.togglePinnedOnly(); XCTAssertEqual(shown(), [])
+        try store.toggleFavorite([text.id]); XCTAssertEqual(shown(), [text.id])
+        try store.removeFromShelf([text.id]); XCTAssertEqual(shown(), [])
+        model.togglePinnedOnly(); model.setQuery("8427"); XCTAssertEqual(shown(), [])
         try indexOCR("ORBITAL 8427", item: image, store: store); store.imageSearchChanged()
-        wait { !model.isSearching(for: .image) && model.matchingIDs(for: .image) == Set([image.id]) }
-        model.update("  \n ", for: .image); XCTAssertNil(model.matchingIDs(for: .image)); XCTAssertFalse(model.isSearching(for: .image))
-        model.close()
+        XCTAssertEqual(shown(), [image.id], "Text found in an image after opening must appear")
     }
 }

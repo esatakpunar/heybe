@@ -98,15 +98,11 @@ enum ActionBarMenuAction: String, CaseIterable {
             let built = folderPath(folder, foldersByID); paths[folder.id] = built; return built
         }
         var result = [Entry]()
-        // Rows, filters and numbers have their own keys in the panel; actions
-        // that only made sense with several shelves are gone.
-        let retired: [KeyboardAction] = [.toggleShelves, .toggleImages, .toggleTexts, .toggleLinks, .switchShelf,
-            .select1, .select2, .select3, .select4, .select5, .select6, .select7, .select8, .select9]
         // Frequently used operations lead the unfiltered list. Every other
         // browsing shortcut remains discoverable, including navigation.
         let leading: [KeyboardAction] = [.searchShelf, .library, .copy, .paste, .preview, .pin, .pinToFolder, .nameAndPin,
             .tag, .cropImage, .markupMarker, .markup, .editText, .copyImageText, .pinnedOnly]
-        let keyboard = leading + KeyboardAction.allCases.filter { !([.commandPalette, .newNote, .newFolder] + retired).contains($0) && !leading.contains($0) }
+        let keyboard = leading + KeyboardAction.allCases.filter { ![.commandPalette, .newNote, .newFolder].contains($0) && !leading.contains($0) }
         for action in keyboard {
             let availability = keyboardAvailability(action, c)
             let metadata = keyboardMetadata(action)
@@ -123,7 +119,7 @@ enum ActionBarMenuAction: String, CaseIterable {
             let metadata = menuMetadata(action)
             let semantic = ActionBarAction.menu(action)
             var title = metadata.title
-            if action == .toggleLine { title = c.panelOpen ? L("Hide line") : L("Show line") }
+            if action == .toggleLine { title = c.panelOpen ? L("Hide panel") : L("Show panel") }
             if action == .toggleInspector { title = c.libraryInspectorVisible ? L("Hide details") : L("Show details") }
             result.append(Entry(action: semantic, command: .init(id: semantic.id, title: title,
                 keyHint: action == .newNote ? bindings.title(.newNote, in: .library) : action == .newFolder ? bindings.title(.newFolder, in: .library) : menuHint(action, c), systemImage: metadata.symbol,
@@ -196,37 +192,36 @@ enum ActionBarMenuAction: String, CaseIterable {
             return require(c.isImage, L("Select one image first"))
         case .editText: return require(c.isText, L("Select a text item first"))
         case .finishEditing: return require(c.isTextEditing, L("Start editing text first"))
-        case .pinnedOnly: return require(browsing, L("Open a shelf or Library first"))
+        case .pinnedOnly: return require(browsing, L("Open the panel or Library first"))
         case .export: return require(c.hasSelection, L("Select an item first"))
         case .trash: return require(selected, L("Select an item first"))
-        case .removeFromLine: return require(!c.isLibrary && selected, c.isLibrary ? L("Available on the shelves") : L("Select an item first"))
-        case .undoRemoveFromLine: return require(!c.isLibrary && c.canUndoShelfRemoval, c.isLibrary ? L("Available on the shelves") : L("Nothing to undo"))
+        case .removeFromLine: return require(!c.isLibrary && selected, c.isLibrary ? L("Available in the panel") : L("Select an item first"))
+        case .undoRemoveFromLine: return require(!c.isLibrary && c.canUndoShelfRemoval, c.isLibrary ? L("Available in the panel") : L("Nothing to undo"))
         case .undoTrash: return require(c.isLibrary && c.canUndoLibraryTrash, c.isLibrary ? L("Nothing to undo") : L("Available in Library"))
         case .focusNextPane, .focusPreviousPane: return require(c.origin == .library, L("Available in Library"))
         case .newNote, .newFolder: return require(c.libraryAvailable, L("Library unavailable"))
-        case .close: return require(browsing && (c.panelOpen || c.isLibrary || c.isPreview), L("Open a shelf or Library first"))
-        case .selectAll: return require(browsing && !c.isPreview && c.hasItems, c.isPreview ? L("Available on the shelves or in Library") : L("No items in this view"))
+        case .close: return require(browsing && (c.panelOpen || c.isLibrary || c.isPreview), L("Open the panel or Library first"))
+        case .selectAll: return require(browsing && !c.isPreview && c.hasItems, c.isPreview ? L("Available in the panel or Library") : L("No items in this view"))
         case .first, .last, .previousPage, .nextPage:
             return require(browsing && c.hasItems, L("No items in this view"))
         case .extendPrevious, .extendNext, .extendUp, .extendDown:
-            return require(browsing && !c.isPreview && c.hasItems, c.isPreview ? L("Available on the shelves or in Library") : L("No items in this view"))
+            return require(browsing && !c.isPreview && c.hasItems, c.isPreview ? L("Available in the panel or Library") : L("No items in this view"))
         case .previous, .next, .up, .down: return require(browsing && c.hasItems, L("No items in this view"))
-        case .commandPalette, .toggleShelves, .toggleImages, .toggleTexts, .toggleLinks, .switchShelf,
-             .select1, .select2, .select3, .select4, .select5, .select6, .select7, .select8, .select9: return (false, "")
+        case .commandPalette: return (false, "")
         }
     }
 
     private static func keyboardScope(_ action: KeyboardAction, _ c: Context) -> String {
         switch action {
-        case .searchShelf: return c.isLibrary ? L("Search this view") + " · " + L("Library") : L("Search visible shelves: text, links and image OCR")
+        case .searchShelf: return c.isLibrary ? L("Search this view") + " · " + L("Library") : L("Search the panel: text, links and image OCR")
         case .search: return L("Search this view") + " · " + L("Library")
-        case .library: return L("On the line")
+        case .library: return L("Panel")
         case .cropImage, .markup, .markupSelect, .markupPen, .markupMarker, .markupRectangle, .markupEllipse, .markupArrow, .markupLine, .markupText: return L("Image markup")
         case .editText, .finishEditing: return L("Text preview")
         case .allTypes, .images, .texts, .links, .focusNextPane, .focusPreviousPane, .undoTrash, .newNote, .newFolder: return L("Library")
-        case .first, .last, .previousPage, .nextPage: return c.isLibrary ? L("Library") : L("On the line")
-        case .removeFromLine, .undoRemoveFromLine: return L("On the line")
-        default: return c.selectedCount > 1 ? String(format: L("%d selected"), c.selectedCount) : c.isLibrary ? L("Library") : c.isPreview ? L("Preview") : L("On the line")
+        case .first, .last, .previousPage, .nextPage: return c.isLibrary ? L("Library") : L("Panel")
+        case .removeFromLine, .undoRemoveFromLine: return L("Panel")
+        default: return c.selectedCount > 1 ? String(format: L("%d selected"), c.selectedCount) : c.isLibrary ? L("Library") : c.isPreview ? L("Preview") : L("Panel")
         }
     }
 
@@ -361,11 +356,6 @@ enum ActionBarMenuAction: String, CaseIterable {
         case .images: return (L("Library views"), "photo", ["images", "photos", "filter", "görsel", "fotoğraf", "filtre"])
         case .texts: return (L("Library views"), "text.alignleft", ["texts", "notes", "filter", "metin", "not", "filtre"])
         case .links: return (L("Library views"), "link", ["links", "URLs", "filter", "bağlantı", "filtre"])
-        case .toggleImages: return (L("Shelves"), "photo", ["image", "photo", "shelf", "toggle", "görsel", "fotoğraf", "askı", "göster", "gizle"])
-        case .toggleTexts: return (L("Shelves"), "text.alignleft", ["text", "shelf", "toggle", "metin", "askı", "göster", "gizle"])
-        case .toggleLinks: return (L("Shelves"), "link", ["link", "shelf", "toggle", "bağlantı", "askı", "göster", "gizle"])
-        case .toggleShelves: return (L("Shelves"), "rectangle.3.group", ["shelf", "toggle", "visible", "askı", "göster", "gizle"])
-        case .switchShelf: return (L("Shelves"), "arrow.up.arrow.down", ["shelf", "switch", "tab", "askı", "değiştir", "geç"])
         case .close: return (L("View"), "xmark", ["close", "dismiss", "escape", "kapat", "çık"])
         case .previous: return (navigation, "arrow.left", ["navigate", "move", "previous", "left", "gez", "git", "önceki", "sol"])
         case .next: return (navigation, "arrow.right", ["navigate", "move", "next", "right", "gez", "git", "sonraki", "sağ"])
@@ -373,9 +363,9 @@ enum ActionBarMenuAction: String, CaseIterable {
         case .last: return (navigation, "arrow.right.to.line", ["navigate", "last", "oldest", "end", "git", "son", "en eski"])
         case .previousPage: return (navigation, "chevron.left.2", ["previous", "page", "left", "önceki", "sayfa", "sol"])
         case .nextPage: return (navigation, "chevron.right.2", ["next", "page", "right", "sonraki", "sayfa", "sağ"])
-        case .up: return (navigation, "arrow.up", ["navigate", "move", "up", "above", "shelf", "git", "yukarı", "üst", "askı"])
-        case .down: return (navigation, "arrow.down", ["navigate", "move", "down", "below", "shelf", "git", "aşağı", "alt", "askı"])
-        case .extendPrevious, .extendNext, .extendUp, .extendDown, .selectAll, .select1, .select2, .select3, .select4, .select5, .select6, .select7, .select8, .select9: return (navigation, "checkmark.circle", ["select", "selection", "all", "seç", "seçim", "tümü"])
+        case .up: return (navigation, "arrow.up", ["navigate", "move", "up", "above", "git", "yukarı", "üst"])
+        case .down: return (navigation, "arrow.down", ["navigate", "move", "down", "below", "git", "aşağı", "alt"])
+        case .extendPrevious, .extendNext, .extendUp, .extendDown, .selectAll: return (navigation, "checkmark.circle", ["select", "selection", "all", "seç", "seçim", "tümü"])
         case .commandPalette: return (L("Application"), "command", [])
         }
     }
@@ -420,7 +410,7 @@ enum ActionBarMenuAction: String, CaseIterable {
         case .markupDelete: return require(c.isMarkupEditing && c.annotationSelected, L("Select an annotation first"))
         case .markupClear: return require(c.isMarkupEditing && c.hasAnnotations, L("No annotations to clear"))
         case .markupSave, .markupFinish: return require(c.isMarkupEditing, L("Start image markup first"))
-        case .copyLatestImage: return require(c.hasLatestImage, L("No images on the line"))
+        case .copyLatestImage: return require(c.hasLatestImage, L("No images in the history"))
         case .checkUpdates: return require(c.canCheckUpdates, L("Update checks unavailable"))
         case .installUpdate: return require(c.canInstallUpdate, L("No update available"))
         case .clearUnsavedHistory: return require(c.libraryAvailable, L("Library unavailable"))
@@ -532,7 +522,7 @@ enum ActionBarMenuAction: String, CaseIterable {
         case .markupSave: return (L("Save") + " · " + L("Image markup"), markup, "square.and.arrow.down", ["save", "markup", "kaydet", "işaretleme"])
         case .markupFinish: return (L("Done") + " · " + L("Image markup"), markup, "checkmark", ["done", "finish", "markup", "bitti", "tamamla", "işaretleme"])
         case .markupStyles: return (L("Annotation style"), markup, "slider.horizontal.3", ["style", "color", "width", "fill", "font", "annotation", "stil", "renk", "kalınlık", "dolgu", "yazı", "işaretleme"])
-        case .toggleLine: return (L("Show line"), app, "rectangle.3.group", ["show", "hide", "shelf", "line", "göster", "gizle", "askı"])
+        case .toggleLine: return (L("Show panel"), app, "rectangle.3.group", ["show", "hide", "shelf", "line", "göster", "gizle", "askı"])
         case .copyLatestImage: return (L("Copy latest image"), app, "doc.on.doc", ["copy", "latest", "image", "kopyala", "son", "görsel"])
         case .openScreenshotsFolder: return (L("Open screenshots folder"), app, "folder", ["screenshots", "folder", "open", "ekran görüntüsü", "klasör", "aç"])
         case .checkUpdates: return (L("Check for updates…"), app, "arrow.clockwise", ["check", "update", "release", "kontrol", "güncelleme", "sürüm"])

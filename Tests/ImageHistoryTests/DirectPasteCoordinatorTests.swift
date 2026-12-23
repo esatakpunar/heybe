@@ -353,8 +353,8 @@ import XCTest
 
     func testAppCapturePolicyRefreshesExternalReentryAndPreservesOwnPanelHandoffs() throws {
         let data = try SyntheticFixture(); defer { data.cleanup() }
-        let line = Line(defaults: data.defaults, inbox: data.inbox, now: { data.date }, breeze: false,
-            copyImage: { _ in }, copyText: { _ in })
+        let line = Line(defaults: data.defaults, inbox: data.inbox, now: { data.date },
+            copyImage: { _ in })
         let f = DirectPasteFixture(), service = DirectPasteCoordinator(environment: f.environment)
         f.ownsKeyboardFocusOverride = false
         let app = AppDelegate(line: line, watchesFiles: false, directPaste: service,
@@ -385,8 +385,8 @@ import XCTest
     func testBrowsingPresentationKeepsPreBlurFieldBeforeOwnKeyWindowExists() throws {
         for missingFocus in [false, true] {
             let data = try SyntheticFixture(); defer { data.cleanup() }
-            let line = Line(defaults: data.defaults, inbox: data.inbox, now: { data.date }, breeze: false,
-                copyImage: { _ in }, copyText: { _ in })
+            let line = Line(defaults: data.defaults, inbox: data.inbox, now: { data.date },
+                copyImage: { _ in })
             let f = DirectPasteFixture(), service = DirectPasteCoordinator(environment: f.environment)
             f.ownsKeyboardFocusOverride = false
             let app = AppDelegate(line: line, watchesFiles: false, directPaste: service,
@@ -414,8 +414,8 @@ import XCTest
     func testBrowsingPresentationScopeDoesNotRetainStaleFieldOnLaterExternalEntry() throws {
         for destination in ["new", "missing", "readonly", "secure"] {
             let data = try SyntheticFixture(); defer { data.cleanup() }
-            let line = Line(defaults: data.defaults, inbox: data.inbox, now: { data.date }, breeze: false,
-                copyImage: { _ in }, copyText: { _ in })
+            let line = Line(defaults: data.defaults, inbox: data.inbox, now: { data.date },
+                copyImage: { _ in })
             let f = DirectPasteFixture(), service = DirectPasteCoordinator(environment: f.environment)
             f.ownsKeyboardFocusOverride = false
             let app = AppDelegate(line: line, watchesFiles: false, directPaste: service,
@@ -443,8 +443,8 @@ import XCTest
 
     func testBrowsingPresentationStillRejectsFieldChangedAfterCapture() throws {
         let data = try SyntheticFixture(); defer { data.cleanup() }
-        let line = Line(defaults: data.defaults, inbox: data.inbox, now: { data.date }, breeze: false,
-            copyImage: { _ in }, copyText: { _ in })
+        let line = Line(defaults: data.defaults, inbox: data.inbox, now: { data.date },
+            copyImage: { _ in })
         let f = DirectPasteFixture(), service = DirectPasteCoordinator(environment: f.environment)
         f.ownsKeyboardFocusOverride = false
         let app = AppDelegate(line: line, watchesFiles: false, directPaste: service,
@@ -461,8 +461,8 @@ import XCTest
 
     func testNewOwnBrowsingActionCancelsPendingPasteWithoutSendingOrCopying() throws {
         let data = try SyntheticFixture(); defer { data.cleanup() }
-        let line = Line(defaults: data.defaults, inbox: data.inbox, now: { data.date }, breeze: false,
-            copyImage: { _ in }, copyText: { _ in })
+        let line = Line(defaults: data.defaults, inbox: data.inbox, now: { data.date },
+            copyImage: { _ in })
         let f = DirectPasteFixture(); f.activatesImmediately = false
         let service = DirectPasteCoordinator(environment: f.environment)
         let app = AppDelegate(line: line, watchesFiles: false, directPaste: service,
@@ -483,8 +483,8 @@ import XCTest
 
     func testPreviewMouseReentryCapturesLatestExternalFieldBeforeTakingFocus() throws {
         let data = try SyntheticFixture(); defer { data.cleanup() }
-        let line = Line(defaults: data.defaults, inbox: data.inbox, now: { data.date }, breeze: false,
-            copyImage: { _ in }, copyText: { _ in })
+        let line = Line(defaults: data.defaults, inbox: data.inbox, now: { data.date },
+            copyImage: { _ in })
         let f = DirectPasteFixture(), service = DirectPasteCoordinator(environment: f.environment)
         f.ownsKeyboardFocusOverride = false
         let app = AppDelegate(line: line, watchesFiles: false, directPaste: service,
@@ -519,8 +519,8 @@ import XCTest
 
     func testPreviewMouseFocusPreservesOwnHandoffsAndIgnoresNonEntryEvents() throws {
         let data = try SyntheticFixture(); defer { data.cleanup() }
-        let line = Line(defaults: data.defaults, inbox: data.inbox, now: { data.date }, breeze: false,
-            copyImage: { _ in }, copyText: { _ in })
+        let line = Line(defaults: data.defaults, inbox: data.inbox, now: { data.date },
+            copyImage: { _ in })
         let f = DirectPasteFixture(), service = DirectPasteCoordinator(environment: f.environment)
         f.ownsKeyboardFocusOverride = false
         let app = AppDelegate(line: line, watchesFiles: false, directPaste: service,
@@ -556,8 +556,8 @@ import XCTest
 
     func testPanelMouseReentryRefreshesTargetBeforeLibraryActionTakesFocus() throws {
         let data = try SyntheticFixture(); defer { data.cleanup() }
-        let line = Line(defaults: data.defaults, inbox: data.inbox, now: { data.date }, breeze: false,
-            copyImage: { _ in }, copyText: { _ in })
+        let line = Line(defaults: data.defaults, inbox: data.inbox, now: { data.date },
+            copyImage: { _ in })
         let f = DirectPasteFixture(), service = DirectPasteCoordinator(environment: f.environment)
         f.ownsKeyboardFocusOverride = false
         let app = AppDelegate(line: line, watchesFiles: false, directPaste: service,
@@ -592,8 +592,8 @@ import XCTest
 
     func testPanelMouseCapturePreservesOwnHandoffsAndIgnoresNonEntryEvents() throws {
         let data = try SyntheticFixture(); defer { data.cleanup() }
-        let line = Line(defaults: data.defaults, inbox: data.inbox, now: { data.date }, breeze: false,
-            copyImage: { _ in }, copyText: { _ in })
+        let line = Line(defaults: data.defaults, inbox: data.inbox, now: { data.date },
+            copyImage: { _ in })
         let f = DirectPasteFixture(), service = DirectPasteCoordinator(environment: f.environment)
         f.ownsKeyboardFocusOverride = false
         let app = AppDelegate(line: line, watchesFiles: false, directPaste: service,

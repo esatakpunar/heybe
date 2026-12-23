@@ -64,7 +64,6 @@ enum RecordingTrimFiles {
 /// derivative commit. Closing or opening another editor cancels unpublished work.
 @MainActor final class Trim: NSObject, NSWindowDelegate {
     static let shared = Trim()
-    var onSaved: (UUID, URL) -> Void = { _, _ in }
     private final class Session {
         let id: UUID
         let store: LibraryStore
@@ -151,9 +150,9 @@ enum RecordingTrimFiles {
                 await withTaskCancellationHandler(operation: { await export.export() }, onCancel: { export.cancelExport() })
                 try Task.checkCancellation()
                 guard !session.cancelled, self?.current === session, export.status == .completed else { throw export.error ?? HistoryFiles.Failure.unsafeFile }
-                let value = try await session.store.commitRecordingTrim(context)
-                guard !session.cancelled, self?.current === session, let url = value.fileURL else { return }
-                self?.onSaved(value.id, url); self?.finish(session)
+                _ = try await session.store.commitRecordingTrim(context)
+                guard !session.cancelled, self?.current === session else { return }
+                self?.finish(session)
             } catch {
                 if !Task.isCancelled && !session.cancelled { log.error("Could not save recording trim: \(error.localizedDescription, privacy: .private)"); NSSound.beep() }
                 self?.finish(session)

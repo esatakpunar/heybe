@@ -6,37 +6,6 @@ import XCTest
 #endif
 
 @MainActor final class UpstreamMergeTests: HistoryTestCase {
-    func testSideRemovalUsesVisibleNewestLeftOrderAndConfirmationSnapshot() throws {
-        let f = try SyntheticFixture(); defer { f.cleanup() }
-        let line = f.line()
-        for _ in 0..<5 { line.hang(try f.image(), quietly: true) }
-        let order = line.displayItems
-        XCTAssertEqual(line.neighbours(of: order[2].id, toTheLeft: true).map(\.id), Array(order.prefix(2)).map(\.id))
-        XCTAssertEqual(line.neighbours(of: order[2].id, toTheLeft: false).map(\.id), Array(order.suffix(2)).map(\.id))
-        line.takeDown(order[2].id, toTheLeft: true)
-        // the two photos on the left come off the shelf at once
-        XCTAssertEqual(line.items.filter { !$0.falling }.map(\.id).sorted { $0.uuidString < $1.uuidString }, order.suffix(3).map(\.id).sorted { $0.uuidString < $1.uuidString })
-        line.hang(try f.image(), quietly: true)
-        XCTAssertEqual(line.items.filter { !$0.falling }.count, 4)
-        _ = try line.togglePin(order[3].id); _ = try line.togglePin(order[4].id)
-        line.setFavoritesOnly(true)
-        XCTAssertEqual(line.neighbours(of: order[3].id, toTheLeft: false).map(\.id), [order[4].id])
-    }
-    func testSizePersistsWithoutLosingHistoryOrThumbnailBounds() throws {
-        let f = try SyntheticFixture(); defer { f.cleanup(); Layout.size = .medium }
-        let line = f.line()
-        for _ in 0..<110 { line.hang(try f.image(), quietly: true) }
-        let ids = line.items.map(\.id)
-        XCTAssertEqual(line.retentionDays, 30)
-        for size in Layout.Size.allCases {
-            line.setPresentation(.both, requestFocus: false); line.setSize(size)
-            XCTAssertEqual(line.panelHeight, Layout.panelHeight * 2)
-            XCTAssertEqual(line.items.map(\.id), ids)
-            XCTAssertTrue(line.items.filter { $0.thumb != nil }.count <= line.visibleRange.count)
-        }
-        XCTAssertEqual(f.line().size, .large)
-        XCTAssertEqual(f.line().items.count, 110)
-    }
     func testRecordingFileTransfersPreserveMixedItemsWithoutReadingMovieBytes() throws {
         let f = try SyntheticFixture(); defer { f.cleanup() }
         let image = try f.image()
@@ -100,9 +69,9 @@ import XCTest
         writer.finishWriting { done.signal() }
         XCTAssertEqual(done.wait(timeout: .now() + 10), .success)
         XCTAssertEqual(writer.status, .completed)
-        XCTAssertTrue(makeThumbnail(movie) != nil)
+        XCTAssertTrue(makeThumbnail(movie, maxPixels: 320) != nil)
         let line = f.line()
-        let ownID = try XCTUnwrap(line.hang(movie, quietly: true))
+        let ownID = try XCTUnwrap(line.hang(movie))
         XCTAssertTrue(line.items[0].isRecording)
         XCTAssertTrue(try line.togglePin(ownID))
         XCTAssertTrue(line.items[0].url != movie)

@@ -19,7 +19,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         do { line = Line(library: try LibraryStore(defaults: .standard, inbox: Inbox.folder), pruneOnLoad: false); startupError = nil }
         catch {
             startupError = L("Library could not be opened. Existing history is kept; capture is paused.")
-            line = Line(defaults: UserDefaults(suiteName: "local.clipboardline.recovery")!, inbox: Inbox.folder.appendingPathComponent("Recovery"), breeze: false, pruneOnLoad: false)
+            line = Line(defaults: UserDefaults(suiteName: "local.clipboardline.recovery")!, inbox: Inbox.folder.appendingPathComponent("Recovery"), pruneOnLoad: false)
         }
         clipboardSource = nil; watchesFiles = true
         isolatedCopyBoard = nil
@@ -49,7 +49,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var watcher: ScreenshotWatcher!
     /// In inbox mode, a second watcher on the Desktop. If a macOS version
     /// ignores the screenshot settings (macOS 27 renamed one), captures keep
-    /// landing on the Desktop, and they still hang on the line.
+    /// landing on the Desktop, and they still reach the history.
     private var safetyWatcher: ScreenshotWatcher?
     private var folderWatchers: [ScreenshotWatcher] = []
     private lazy var clipboardWatcher: ClipboardWatcher = {
@@ -169,8 +169,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let search = LibraryImageSearch(store: store); imageSearch = search; store.imageSearch = search; search.start()
         }
 
-        Trim.shared.onSaved = { [weak self] _, url in self?.line.reloadThumbnail(for: url) }
-
         line.$items.receive(on: RunLoop.main).sink { [weak self] _ in self?.updateStatusIcon() }.store(in: &cancellables)
         line.texts.$entries.receive(on: RunLoop.main).sink { [weak self] _ in self?.updateStatusIcon() }.store(in: &cancellables)
         line.links.$entries.receive(on: RunLoop.main).sink { [weak self] _ in
@@ -263,7 +261,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         folderWatchers.forEach { $0.stop() }
         folderWatchers = []
         // A folder may also be watched for screenshots, like the Desktop; an
-        // image both report hangs once.
+        // image both report is added once.
         for folder in Self.existingExtraFolders {
             let extra = ScreenshotWatcher(
                 folder: folder, anyImage: true,
@@ -275,10 +273,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     /// Up to three folders: enough for another screenshot app or an export
-    /// folder, few enough that screenshots still have room on the line.
+    /// folder, few enough that screenshots still have room in the history.
     static let maxExtraFolders = 3
 
-    /// The folders from "Also watch folders". New images in them hang like
+    /// The folders from "Also watch folders". New images in them are added like
     /// screenshots; taking one down leaves the file there. A folder on an
     /// unmounted volume stays listed (and saved) until the user removes it.
     static var extraFolders: [URL] {
@@ -300,7 +298,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false
         panel.prompt = L("Watch")
-        panel.message = L("New images saved to this folder will hang on the line.")
+        panel.message = L("New images saved to this folder will be added to the history.")
         NSApp.activate(ignoringOtherApps: true)
         guard panel.runModal() == .OK, let url = panel.url, Self.extraFolders.count < Self.maxExtraFolders,
               !Self.extraFolders.contains(where: { $0.standardizedFileURL == url.standardizedFileURL }) else { return }
@@ -321,7 +319,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let alert = NSAlert()
         alert.messageText = L("Let ClipBoardLine handle your screenshots?")
         alert.informativeText = L(
-            "Screenshots will hang on the line the instant you take them, without the floating thumbnail, and will not pile up on your Desktop. Drag one to a folder to keep it, or discard it with the cross. You can turn this off in Settings, and your settings come back when ClipBoardLine quits.")
+            "Screenshots will go straight to the history, without the floating thumbnail, and will not pile up on your Desktop. Drag one to a folder to keep a copy there. You can turn this off in Settings, and your settings come back when ClipBoardLine quits.")
         alert.addButton(withTitle: L("Turn on"))
         alert.addButton(withTitle: L("Not now"))
         if let icon = NSImage(named: "Tendedero") ?? NSApp.applicationIconImage { alert.icon = icon }
@@ -356,7 +354,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     // MARK: Showing and hiding
 
     /// A new screenshot or copied image only changes data.
-    func hangCapture(_ url: URL) { line.hang(url, quietly: true) }
+    func hangCapture(_ url: URL) { line.hang(url) }
 
     @objc func toggle() {
         if isRevealed {
@@ -555,14 +553,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         updateStatusIcon()
         let menu = NSMenu()
-        // Items say themselves whether they can be used, like Take everything
-        // down on an empty line.
+        // Items say themselves whether they can be used.
         menu.autoenablesItems = false
         menu.delegate = self
         statusItem.menu = menu
     }
 
-    /// The icon fills in while copied images or text are hung, so it shows at a
+    /// The icon fills in while copied images or text are collected, so it shows at a
     /// glance that the clipboard is being watched.
     private func updateStatusIcon() {
         let on = ClipboardWatcher.isEnabled || TextClipboardWatcher.isEnabled || LinkHistory.isEnabled
@@ -583,7 +580,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         identity.isEnabled = false
         menu.addItem(identity)
         menu.addItem(.separator())
-        let toggleItem = ClosureMenuItem(isRevealed ? L("Hide line") : L("Show line")) { [weak self] in self?.toggle() }
+        let toggleItem = ClosureMenuItem(isRevealed ? L("Hide panel") : L("Show panel")) { [weak self] in self?.toggle() }
         toggleItem.isEnabled = startupError == nil
         if let shortcut = Shortcut.current, shortcut.key.count == 1 {
             toggleItem.keyEquivalent = shortcut.key
@@ -1043,8 +1040,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                     }
                     alert.addButton(withTitle: L("Cancel"))
                     if alert.runModal() == .alertFirstButtonReturn { self.showPastePermission() }
-                case .noTarget: self.reportFailure(L("Select a text field in another app, then reopen the shelves."))
-                case .focusChanged: self.reportFailure(L("The target text field changed. Reopen the shelves and try again."))
+                case .noTarget: self.reportFailure(L("Select a text field in another app, then reopen the panel."))
+                case .focusChanged: self.reportFailure(L("The target text field changed. Reopen the panel and try again."))
                 case .copyFailed, .pasteFailed: self.reportFailure(L("Could not paste into the target app."))
                 }
             })
@@ -1127,7 +1124,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     /// Snapshot the invoking surface before the child panel owns keyboard focus.
-    /// Its actions keep these IDs even if a background capture reorders the shelf.
+    /// Its actions keep these IDs even if a background capture reorders the list.
     func showCommands(origin requestedOrigin: ActionBarCatalog.Origin? = nil) {
         guard flushPreviewEdits(), libraryController?.flush() ?? true else { return }
         capturePasteTarget()
@@ -1333,8 +1330,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 default: break
                 }
             }
-        case .commandPalette, .toggleImages, .toggleTexts, .toggleLinks, .toggleShelves, .switchShelf,
-             .select1, .select2, .select3, .select4, .select5, .select6, .select7, .select8, .select9: break
+        case .commandPalette: break
         }
     }
 
@@ -1415,8 +1411,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             else { NSWorkspace.shared.activateFileViewerSelecting([url]) }
         case .saveToDesktop: if let id = snapshot.singleID { line.saveToDesktop(id) }
         case .trimVideo:
-            if let id = snapshot.singleID, line.items.contains(where: { $0.id == id }) { line.markup(id) }
-            else if let id = snapshot.singleID, let store = line.library { Trim.shared.edit(id, store: store, size: NSSize(width: 720, height: 450)) }
+            guard let id = snapshot.singleID, let store = line.library, let url = (try? store.item(id))?.fileURL else { return }
+            Trim.shared.edit(id, store: store, size: makeThumbnail(url, maxPixels: 720)?.size ?? NSSize(width: 720, height: 450))
         case .resetZoom: markup(.resetZoom)
         case .markupUndo: markup(.undo)
         case .markupRedo: markup(.redo)

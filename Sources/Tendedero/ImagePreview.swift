@@ -41,7 +41,7 @@ enum ImageMarkupCommand: CaseIterable, Equatable {
 
     init?(url: URL, keyboardBindings: KeyboardBindings? = nil, window existing: ActionPreviewPanel? = nil) {
         guard let image = makeThumbnail(url, maxPixels: 4000), image.size.width > 0, image.size.height > 0 else { return nil }
-        let visible = (existing?.screen ?? LinePanel.screenUnderPointer())?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1000, height: 750)
+        let visible = (existing?.screen ?? QuickPanelWindow.screenUnderPointer())?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1000, height: 750)
         let fit = min(1, min(visible.width * 0.88 / image.size.width, visible.height * 0.82 / image.size.height))
         let size = NSSize(width: image.size.width * fit, height: image.size.height * fit)
         window = makePreviewPanel(size: size, reusing: existing)
@@ -318,7 +318,7 @@ enum ImageMarkupCommand: CaseIterable, Equatable {
         }
     }
     private func fitBrowsingWindow() {
-        let visible = window.screen?.visibleFrame ?? LinePanel.screenUnderPointer()?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1000, height: 750)
+        let visible = window.screen?.visibleFrame ?? QuickPanelWindow.screenUnderPointer()?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1000, height: 750)
         let imageSize = displayedImageSize
         let fit = min(1, min(visible.width * 0.88 / imageSize.width, visible.height * 0.82 / imageSize.height))
         let size = NSSize(width: imageSize.width * fit, height: imageSize.height * fit)

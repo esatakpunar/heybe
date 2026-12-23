@@ -50,9 +50,7 @@ import XCTest
         let entries = ActionBarCatalog.entries(context: context, bindings: bindings)
         let keyboard = entries.compactMap { entry -> KeyboardAction? in if case let .keyboard(action) = entry.action { return action }; return nil }
         let menu = entries.compactMap { entry -> ActionBarMenuAction? in if case let .menu(action) = entry.action { return action }; return nil }
-        let retired: [KeyboardAction] = [.toggleShelves, .toggleImages, .toggleTexts, .toggleLinks, .switchShelf,
-            .select1, .select2, .select3, .select4, .select5, .select6, .select7, .select8, .select9]
-        XCTAssertEqual(Set(keyboard), Set(KeyboardAction.allCases.filter { !(retired + [.commandPalette, .newNote, .newFolder]).contains($0) }))
+        XCTAssertEqual(Set(keyboard), Set(KeyboardAction.allCases.filter { ![.commandPalette, .newNote, .newFolder].contains($0) }))
         XCTAssertEqual(try command(.menu(.newNote), context: context, bindings: bindings).keyHint, bindings.title(.newNote, in: .library))
         XCTAssertEqual(try command(.menu(.newFolder), context: context, bindings: bindings).keyHint, bindings.title(.newFolder, in: .library))
         XCTAssertEqual(Set(menu), Set(ActionBarMenuAction.allCases))
@@ -97,7 +95,7 @@ import XCTest
         line.selectedCount = 1; line.kind = .text;
         XCTAssertEqual(try command(.keyboard(.cropImage), context: line, bindings: bindings).disabledReason, L("Select one image first"))
         var library = ActionBarCatalog.Context(); library.origin = .library; library.libraryAvailable = true; library.canUndoShelfRemoval = true
-        XCTAssertEqual(try command(.keyboard(.undoRemoveFromLine), context: library, bindings: bindings).disabledReason, L("Available on the shelves"))
+        XCTAssertEqual(try command(.keyboard(.undoRemoveFromLine), context: library, bindings: bindings).disabledReason, L("Available in the panel"))
     }
 
     func testCatalogReflectsRemappedDisabledAndContextSpecificShortcutHints() throws {
@@ -295,7 +293,6 @@ import XCTest
     func testEffectiveShortcutHintsHonorContextDefaultsExplicitOverridesAndLegacyPrecedence() throws {
         let fixture = try SyntheticFixture(); defer { fixture.cleanup() }
         let bindings = KeyboardBindings(defaults: fixture.defaults)
-        XCTAssertEqual(bindings.effectiveShortcuts(.trash, in: .line).map(\.keyCode), [117])
         XCTAssertEqual(bindings.effectiveShortcuts(.trash, in: .library).map(\.keyCode), [1, 117, 51])
         XCTAssertTrue(bindings.effectiveShortcuts(.trash, in: .imagePreview).isEmpty)
         try bindings.set([], for: .undoRemoveFromLine)
@@ -303,15 +300,15 @@ import XCTest
         try bindings.set([KeyShortcut(keyCode: 51, modifiers: 0, keyLabel: "⌫")], for: .trash)
         var context = ActionBarCatalog.Context()
         context.origin = .panel; context.selectedCount = 1; context.kind = .text
-        XCTAssertEqual(bindings.title(.trash, in: .line), "⌫", "An explicit mapping is not filtered using the default Backspace policy")
+        XCTAssertEqual(try command(.keyboard(.trash), context: context, bindings: bindings).keyHint, "", "The panel has no Trash key of its own")
         context.origin = .library
         XCTAssertEqual(try command(.keyboard(.trash), context: context, bindings: bindings).keyHint, "⌫")
         // Prior releases may already have a user override on a newer default.
         // Hints must show only the bindings the same resolver will execute.
         let legacy = ["next": [KeyShortcut(keyCode: 35, modifiers: 0, keyLabel: "P")]]
         fixture.defaults.set(try JSONEncoder().encode(legacy), forKey: "contextKeyboardBindingsV1")
-        XCTAssertEqual(bindings.title(.next, in: .line), "P")
-        XCTAssertEqual(bindings.title(.pin, in: .line), "⌘P", "An explicit legacy Next wins over the newer plain-P pin default")
+        XCTAssertEqual(bindings.title(.next, in: .library), "P")
+        XCTAssertEqual(bindings.title(.pin, in: .library), "⌘P", "An explicit legacy Next wins over the newer plain-P pin default")
         XCTAssertEqual(try command(.keyboard(.pin), context: context, bindings: bindings).keyHint, "⌘P")
         // The action bar also opens during markup. Remapping it must not
         // silently steal the marker's H key from that active canvas.
@@ -376,7 +373,7 @@ import XCTest
         let pin = try command(.keyboard(.pin), context: context, bindings: bindings)
         XCTAssertFalse(pin.isEnabled)
         XCTAssertEqual(pin.keyHint, "⌘P")
-        XCTAssertEqual(pin.subtitle, L("On the line"))
+        XCTAssertEqual(pin.subtitle, L("Panel"))
         XCTAssertEqual(try command(.keyboard(.library), context: context, bindings: bindings).keyHint, "⌘L")
         XCTAssertEqual(try command(.keyboard(.searchShelf), context: context, bindings: bindings).keyHint, "")
         let marker = try command(.keyboard(.markupMarker), context: context, bindings: bindings)

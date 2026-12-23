@@ -20,15 +20,11 @@ import XCTest
         XCTAssertTrue(texts.add("Synthetic A")); let first = try XCTUnwrap(texts.entries.first)
         f.date.addTimeInterval(1)
         XCTAssertTrue(texts.add("Synthetic B")); let other = try XCTUnwrap(texts.entries.first)
-        texts.select(first.id, width: 350); texts.scrollOffset = 23
         f.date.addTimeInterval(1)
         XCTAssertTrue(texts.add("Synthetic A"))
         XCTAssertEqual(texts.entries.map(\.id), [first.id, other.id])
         XCTAssertEqual(texts.entries.first?.capturedAt, f.date)
         XCTAssertEqual(texts.entries.last, other)
-        XCTAssertEqual(texts.focusedID, first.id)
-        XCTAssertEqual(texts.selectedIDs, [first.id])
-        XCTAssertEqual(texts.scrollOffset, 0)
         XCTAssertEqual(f.texts().entries, texts.entries)
     }
 
@@ -118,14 +114,10 @@ import XCTest
                 try FileManager.default.moveItem(at: texts.archive, to: backup)
                 try FileManager.default.createSymbolicLink(at: texts.archive, withDestinationURL: backup)
             }
-            texts.select(original.id, width: 350); texts.scrollOffset = 19
             f.date.addTimeInterval(1)
             XCTAssertFalse(texts.add("Materialized original\n"))
             XCTAssertEqual(texts.entries.map(\.id), [original.id])
             XCTAssertEqual(Data(try XCTUnwrap(texts.entries.first?.text).utf8), Data(original.text.utf8))
-            XCTAssertEqual(texts.focusedID, original.id)
-            XCTAssertEqual(texts.selectedIDs, [original.id])
-            XCTAssertEqual(texts.scrollOffset, 19)
             XCTAssertEqual(try Data(contentsOf: texts.archive), archiveBytes)
             XCTAssertEqual(try Data(contentsOf: file), expected)
             if failure == "symlink" { XCTAssertTrue(try file.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink == true) }
@@ -174,13 +166,12 @@ import XCTest
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: texts.folder.path), ["history.json"])
     }
 
-    func testArchiveFailureLeavesEntriesFocusSelectionScrollAndFilesUnchanged() throws {
+    func testArchiveFailureLeavesEntriesAndFilesUnchanged() throws {
         let f = try SyntheticFixture(); defer { f.cleanup() }
         let texts = f.texts()
         XCTAssertTrue(texts.add("Synthetic A")); let first = try XCTUnwrap(texts.entries.first)
         f.date.addTimeInterval(1); XCTAssertTrue(texts.add("Synthetic B"))
-        texts.select(first.id, width: 350); texts.scrollOffset = 19
-        let previous = texts.entries, selected = texts.selectedIDs
+        let previous = texts.entries
         let bytes = try Data(contentsOf: texts.archive)
         let backup = texts.folder.appendingPathComponent("preserved-history.json")
         try FileManager.default.moveItem(at: texts.archive, to: backup)
@@ -189,9 +180,6 @@ import XCTest
         f.date.addTimeInterval(1)
         XCTAssertFalse(texts.add("Synthetic A"))
         XCTAssertEqual(texts.entries, previous)
-        XCTAssertEqual(texts.focusedID, first.id)
-        XCTAssertEqual(texts.selectedIDs, selected)
-        XCTAssertEqual(texts.scrollOffset, 19)
         XCTAssertEqual(try Data(contentsOf: backup), bytes)
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: texts.folder.path).sorted(), files)
         try FileManager.default.removeItem(at: texts.archive)

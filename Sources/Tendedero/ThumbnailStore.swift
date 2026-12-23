@@ -1,4 +1,5 @@
 import AppKit
+import AVFoundation
 
 /// Only two decodes can run at once. A fling replaces the pending work with
 /// its latest visible range, rather than queuing every card it passed.
@@ -7,7 +8,6 @@ final class ThumbnailStore {
     struct Key: Hashable {
         let url: URL
         let pixels: Int
-        let generation: Int
     }
     private var cache = [Key: (image: NSImage, cost: Int)]()
     private var recency = [Key]()
@@ -19,7 +19,6 @@ final class ThumbnailStore {
     private var inFlight = Set<Key>()
     private var failed = Set<Key>()
     private var delivered = Set<Key>()
-    private var generation = 0
     var onLoad: (() -> Void)?
     private(set) var decodeCount = 0
     private(set) var peakConcurrentDecodes = 0
@@ -28,14 +27,11 @@ final class ThumbnailStore {
 
     struct Stats { let decodes: Int; let concurrent: Int; let onMain: Bool; let cachedCount: Int; let cachedBytes: Int; let pending: Int }
     var stats: Stats { Stats(decodes: decodeCount, concurrent: peakConcurrentDecodes, onMain: decodedOnMainThread, cachedCount: cachedCount, cachedBytes: cachedBytes, pending: pendingCount) }
-    private func key(_ url: URL, _ pixels: Int) -> Key { Key(url: url.standardizedFileURL, pixels: pixels, generation: generation) }
+    private func key(_ url: URL, _ pixels: Int) -> Key { Key(url: url.standardizedFileURL, pixels: pixels) }
     func image(for url: URL, pixels: Int) -> NSImage? {
         let key = key(url, pixels)
         guard let value = cache[key] else { return nil }
         recency.removeAll { $0 == key }; recency.append(key); return value.image
-    }
-    func seed(_ image: NSImage, url: URL, pixels: Int) {
-        insert(image, key: key(url, pixels), cost: Int(image.size.width * image.size.height * 4))
     }
     private func insert(_ image: NSImage, key: Key, cost: Int) {
         guard cost <= Self.maximumBytes else { return }
@@ -46,7 +42,6 @@ final class ThumbnailStore {
         }
         cache[key] = (image, cost); recency.append(key); cachedBytes += cost
     }
-    func invalidate() { generation += 1; cache.removeAll(); recency.removeAll(); cachedBytes = 0; failed.removeAll(); delivered.removeAll(); wanted.removeAll() }
     func request(_ urls: [URL], pixels: Int) {
         // An oversized visible/prefetched set must not endlessly decode the
         // entries evicted by its own cache budget. Prefer viewport order.
@@ -72,14 +67,50 @@ final class ThumbnailStore {
     }
     private func complete(_ key: Key, image: CGImage?, onMain: Bool) {
         inFlight.remove(key); decodedOnMainThread = decodedOnMainThread || onMain
-        if key.generation == generation {
-            delivered.insert(key)
-            if let image {
-                let thumbnail = NSImage(cgImage: image, size: NSSize(width: image.width, height: image.height))
-                insert(thumbnail, key: key, cost: image.bytesPerRow * image.height)
-            } else { failed.insert(key) }
-            if wanted.contains(key) { onLoad?() }
-        }
+        delivered.insert(key)
+        if let image {
+            let thumbnail = NSImage(cgImage: image, size: NSSize(width: image.width, height: image.height))
+            insert(thumbnail, key: key, cost: image.bytesPerRow * image.height)
+        } else { failed.insert(key) }
+        if wanted.contains(key) { onLoad?() }
         schedule()
     }
+}
+
+/// Screen recordings, as macOS saves them.
+func isRecordingFile(_ url: URL) -> Bool {
+    ["mov", "mp4"].contains(url.pathExtension.lowercased())
+}
+
+func makeThumbnail(_ url: URL, maxPixels: Int) -> NSImage? {
+    guard let cg = decodeThumbnail(url, maxPixels: maxPixels) else { return nil }
+    return NSImage(cgImage: cg, size: NSSize(width: cg.width, height: cg.height))
+}
+
+func decodeThumbnail(_ url: URL, maxPixels: Int, maxSourcePixels: Int64 = Int64(ImageMarkupRenderer.maximumPixelCount)) -> CGImage? {
+    if isRecordingFile(url) { return firstFrame(url, maxPixels: maxPixels) }
+    guard let source = CGImageSourceCreateWithURL(url as CFURL, [kCGImageSourceShouldCache: false] as CFDictionary) else { return nil }
+    guard let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+          let width = (properties[kCGImagePropertyPixelWidth] as? NSNumber)?.intValue,
+          let height = (properties[kCGImagePropertyPixelHeight] as? NSNumber)?.intValue,
+          width > 0, height > 0 else { return nil }
+    let (pixels, overflow) = Int64(width).multipliedReportingOverflow(by: Int64(height))
+    guard !overflow, pixels <= maxSourcePixels else { return nil }
+    let options: [CFString: Any] = [
+        kCGImageSourceCreateThumbnailFromImageAlways: true,
+        kCGImageSourceCreateThumbnailWithTransform: true,
+        kCGImageSourceThumbnailMaxPixelSize: maxPixels,
+        kCGImageSourceShouldCacheImmediately: true,
+    ]
+    guard let cg = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
+    return cg
+}
+
+/// A recording shows its first frame.
+private func firstFrame(_ url: URL, maxPixels: Int) -> CGImage? {
+    let generator = AVAssetImageGenerator(asset: AVURLAsset(url: url))
+    generator.appliesPreferredTrackTransform = true
+    generator.maximumSize = CGSize(width: maxPixels, height: maxPixels)
+    guard let cg = try? generator.copyCGImage(at: .zero, actualTime: nil) else { return nil }
+    return cg
 }

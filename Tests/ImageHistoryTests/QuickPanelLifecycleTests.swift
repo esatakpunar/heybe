@@ -15,7 +15,7 @@ import XCTest
             _ = NSApplication.shared
             let f = try SyntheticFixture(); fixture = f
             store = try LibraryStore(defaults: f.defaults, inbox: f.inbox, now: { f.date }, moveToTrash: fixtureTrash(f.folder))
-            line = Line(defaults: f.defaults, inbox: f.inbox, now: { f.date }, breeze: false, copyImage: { _ in }, copyText: { _ in }, library: store)
+            line = Line(defaults: f.defaults, inbox: f.inbox, now: { f.date }, library: store)
             board = NSPasteboard(name: .init("quick-panel-lifecycle-\(UUID())"))
             weak var me: Setup?
             let environment = DirectPasteCoordinator.Environment(ownPID: ProcessInfo.processInfo.processIdentifier, trusted: { true },

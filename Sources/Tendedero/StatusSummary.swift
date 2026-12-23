@@ -7,7 +7,7 @@ struct StatusSummary: Equatable {
     var count: Int { images + texts + links }
     var badge: String { count > 9 ? "9+" : String(count) }
     var description: String {
-        count == 0 ? L("The line is empty") : String(format: L("%d images · %d texts · %d links on the line"), images, texts, links)
+        count == 0 ? L("The history is empty") : String(format: L("%d images · %d texts · %d links in the history"), images, texts, links)
     }
     @MainActor init(line: Line) {
         images = line.liveCount

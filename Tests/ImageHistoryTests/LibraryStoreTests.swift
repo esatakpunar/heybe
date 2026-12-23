@@ -309,16 +309,16 @@ import XCTest
     }
     func testAdaptersShareStableIdentityTextEditsFavoritesAndRestart() throws {
         let f = try SyntheticFixture(); defer { f.cleanup() }; let library = try store(f)
-        let line = Line(defaults: f.defaults, inbox: f.inbox, now: { f.date }, breeze: false, copyImage: { _ in }, copyText: { _ in }, library: library)
-        let id = try XCTUnwrap(line.hang(try f.image(), quietly: true)); XCTAssertEqual(line.items[0].id, id)
+        let line = Line(defaults: f.defaults, inbox: f.inbox, now: { f.date }, library: library)
+        let id = try XCTUnwrap(line.hang(try f.image())); XCTAssertEqual(line.items[0].id, id)
         XCTAssertTrue(line.texts.add("first")); let textID = line.texts.entries[0].id
         let cache = try line.texts.materialize(line.texts.entries[0])
         try library.update(textID) { $0.text = "edited 👋" }
         XCTAssertEqual(line.texts.entries[0].text, "edited 👋"); XCTAssertEqual(try String(contentsOf: cache, encoding: .utf8), "edited 👋")
         try library.toggleFavorite([id,textID]); XCTAssertTrue(line.items[0].pinned); XCTAssertTrue(line.texts.entries[0].pinned)
-        let restarted = Line(defaults: f.defaults, inbox: f.inbox, now: { f.date }, breeze: false, library: try store(f))
+        let restarted = Line(defaults: f.defaults, inbox: f.inbox, now: { f.date }, library: try store(f))
         XCTAssertEqual(restarted.items[0].id, id); XCTAssertEqual(restarted.texts.entries[0].id, textID)
-        line.discard(id, quietly: true); XCTAssertTrue(line.items.isEmpty); XCTAssertTrue(try library.item(id)?.retainedAt != nil)
+        line.drop(id); XCTAssertTrue(line.items.isEmpty); XCTAssertTrue(try library.item(id)?.retainedAt != nil)
     }
     func testInvalidBatchRollsBackInsteadOfPartiallyAssigningOrRetaining() throws {
         let f = try SyntheticFixture(); defer { f.cleanup() }; let library = try store(f)
@@ -462,8 +462,8 @@ import XCTest
         f.date.addTimeInterval(1); let second = try library.captureImage(original), secondLink = try library.captureLink(link.linkURL!)
         try library.restore([first.id,link.id]); XCTAssertEqual(try library.shelfItems(.image).count, 2); XCTAssertEqual(try library.shelfItems(.link).count, 2)
         XCTAssertTrue(first.id != second.id); XCTAssertTrue(link.id != secondLink.id); XCTAssertEqual(try library.item(first.id)?.note, "old note")
-        let line = Line(defaults: f.defaults, inbox: f.inbox, breeze: false, library: library)
-        line.pinFromUI(first.id); XCTAssertTrue(try library.item(first.id)?.favorite == true); XCTAssertFalse(try library.item(second.id)?.favorite == true)
+        let line = Line(defaults: f.defaults, inbox: f.inbox, library: library)
+        try line.togglePin(first.id); XCTAssertTrue(try library.item(first.id)?.favorite == true); XCTAssertFalse(try library.item(second.id)?.favorite == true)
     }
     func testRecopiedIdenticalImageMovesTheExistingItemToTheFrontAndKeepsItsOrganization() throws {
         let f = try SyntheticFixture(); defer { f.cleanup() }

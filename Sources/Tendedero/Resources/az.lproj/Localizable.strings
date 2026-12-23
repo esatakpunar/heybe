@@ -1,5 +1,4 @@
 /* Upstream translations retained; untranslated fork additions fall back to English. */
-"%d app copies will move to recoverable Trash. %d original files stay in place; only their history entries are removed." = "%d proqram nüsxəsi bərpa edilə bilən Zibil qutusuna köçürüləcək. %d orijinal fayl yerində qalacaq; yalnız tarixçə qeydləri silinəcək.";
 "%d items" = "%d element";
 "%d items copied" = "%d element kopyalandı";
 "%d selected" = "%d seçilib";
@@ -12,11 +11,8 @@
 "All" = "Hamısı";
 "Also watch folders" = "Qovluqları da izlə";
 "Any time" = "İstənilən vaxt";
-"Appearance" = "Görünüş";
 "Application" = "Tətbiq";
 "Apply domain" = "Domeni tətbiq et";
-"Both shelves" = "Hər iki asılqan";
-"Bring the line down" = "İpi endir";
 "Cancel" = "Ləğv et";
 "Capture copied links" = "Kopyalanan keçidləri yadda saxla";
 "Change Shortcut" = "Qısayolu dəyiş";
@@ -29,21 +25,16 @@
 "Clipboard" = "Mübadilə buferi";
 "Close" = "Bağla";
 "Close preview" = "Önizləməni bağla";
-"Colors" = "Rənglər";
 "Contacts the linked website or YouTube in the background. Private markers, local addresses and links with known secret parameters are skipped." = "Əlaqələndirilmiş sayta və ya YouTube-a arxa planda qoşulur. Şəxsi markerlər, yerli ünvanlar və məlum məxfi parametrləri olan keçidlər ötürülmür.";
 "Content type" = "Məzmun növü";
 "Copied" = "Kopyalandı";
-"Copied web addresses appear here when link capture is enabled" = "Keçidlərin tutulması aktiv olduqda kopyalanan veb ünvanları burada görünür";
 "Copies are saved locally. Text and link capture is silent. A single web address goes to Links; paragraphs stay as text." = "Nüsxələr yerli olaraq saxlanılır. Mətn və keçidlər səssizcə tutulur. Tək veb ünvanı Keçidlər bölməsinə düşür; abzaslar mətn kimi qalır.";
 "Copy" = "Kopyala";
 "Copy latest image" = "Ən son şəkli kopyala";
 "Copy-latest shortcut" = "Ən sonuncunu kopyalamaq üçün qısayol";
 "Could not change the login setting" = "Giriş ayarını dəyişmək alınmadı";
 "Could not copy selected items" = "Seçilmiş elementləri kopyalamaq mümkün olmadı";
-"Could not export copies" = "Nüsxələri ixrac etmək mümkün olmadı";
-"Could not save a favorite copy" = "Sabitlənmiş nüsxəni saxlamaq mümkün olmadı";
 "Could not save text history" = "Mətn tarixçəsini saxlamaq mümkün olmadı";
-"Discard" = "At";
 "Dismiss" = "Bildirişi bağla";
 "Domain, e.g. youtube.com" = "Domen, məsələn, youtube.com";
 "Edit text" = "Mətni redaktə et";
@@ -63,13 +54,13 @@
 "Folders" = "Qovluqlar";
 "General" = "Ümumi";
 "Handle screenshots" = "Ekran şəkillərini idarə et";
-"Hang copied images" = "Kopyalanmış şəkilləri as";
-"Hang copied text" = "Kopyalanmış mətni as";
-"Hide line" = "İpi gizlət";
+"Save copied images" = "Kopyalanmış şəkilləri saxla";
+"Save copied text" = "Kopyalanmış mətni saxla";
+"Hide panel" = "Paneli gizlət";
 "History" = "Tarixçə";
 "Image" = "Şəkil";
 "Image preview" = "Şəklin önizləməsi";
-"Image, text and link shelves, with a private local library." = "Şəkil, mətn və keçid asılqanları, həmçinin məxfi yerli kitabxana.";
+"Image, text and link history, with a private local library." = "Şəkil, mətn və keçid tarixçəsi, həmçinin məxfi yerli kitabxana.";
 "Images" = "Şəkillər";
 "Its contents stay in your library." = "Məzmunu kitabxananızda qalır.";
 "Keep for %d days" = "%d gün saxla";
@@ -91,20 +82,15 @@
 "Links" = "Keçidlər";
 "Loading" = "Yüklənir";
 "Loading…" = "Yüklənir…";
-"Markup" = "İşarələmə";
 "Medium" = "Orta";
 "Move %d items to recoverable Trash?" = "%d elementi bərpa edilə bilən Zibil qutusuna köçürmək istəyirsiniz?";
 "Move ClipBoardLine to the Applications folder and try again." = "ClipBoardLine-ı Applications (Proqramlar) qovluğuna köçürün və yenidən cəhd edin.";
-"Move app copies to Trash" = "Tətbiq nüsxələrini Zibil qutusuna köçür";
-"Move selected texts to recoverable Trash?" = "Seçilmiş mətnləri bərpa edilə bilən Zibil qutusuna köçürmək istəyirsiniz?";
-"Move this text to recoverable Trash?" = "Bu mətni bərpa edilə bilən Zibil qutusuna köçürmək istəyirsiniz?";
 "Move to Trash" = "Zibil qutusuna at";
 "Move to Trash…" = "Zibil qutusuna köçür…";
 "Move to folder" = "Qovluğa köçür";
 "My library" = "Kitabxanam";
-"Neutral glass" = "Neytral şüşə";
 "New folder" = "Yeni qovluq";
-"New images saved to this folder will hang on the line." = "Bu qovluğa saxlanan yeni şəkillər ipdən asılacaq.";
+"New images saved to this folder will be added to the history." = "Bu qovluğa saxlanan yeni şəkillər tarixçəyə əlavə olunacaq.";
 "New note" = "Yeni qeyd";
 "New subfolder" = "Yeni alt qovluq";
 "Newest first" = "Ən yenilər əvvəl";
@@ -116,8 +102,7 @@
 "Nothing here yet" = "Hələlik burada heç nə yoxdur";
 "Off" = "Söndürülüb";
 "Oldest first" = "Ən köhnələr əvvəl";
-"On the line" = "İpdə";
-"Open" = "Aç";
+"Panel" = "Panel";
 "Open at login" = "Sistemə girişdə aç";
 "Open data folder" = "Məlumat qovluğunu aç";
 "Open file" = "Faylı aç";
@@ -125,7 +110,6 @@
 "Open in browser" = "Brauzerdə aç";
 "Open library" = "Kitabxananı aç";
 "Open screenshots folder" = "Ekran şəkilləri qovluğunu aç";
-"Over full screen apps" = "Tam ekran proqramların üzərində";
 "Pin favorite" = "Sabitlə";
 "Press a key with Control or Command" = "Control və ya Command düyməsi ilə birlikdə bir düyməyə basın";
 "Press the new shortcut" = "Yeni qısayolu basın";
@@ -138,8 +122,6 @@
 "Record shortcut…" = "Qısayolu yaz…";
 "Refresh link preview" = "Keçid önizləməsini yenilə";
 "Remove folder" = "Qovluğu sil";
-"Remove history entries" = "Tarixçə qeydlərini sil";
-"Remove selected images?" = "Seçilmiş şəkilləri silmək istəyirsiniz?";
 "Remove tag" = "Etiketi sil";
 "Remove this folder?" = "Bu qovluğu silmək istəyirsiniz?";
 "Remove this tag?" = "Bu etiketi silmək istəyirsiniz?";
@@ -152,47 +134,37 @@
 "Save to Desktop" = "İş masasında saxla";
 "Save to library" = "Kitabxanada saxla";
 "Screenshots" = "Ekran şəkilləri";
-"Screenshots hang instantly and skip the Desktop. Your macOS screenshot settings are restored when the app quits." = "Ekran şəkilləri çəkilən kimi ipə asılır və İş masasına düşmür. Tətbiq bağlananda macOS ekran şəkli ayarları bərpa olunur.";
-"Screenshots will hang on the line the instant you take them, without the floating thumbnail, and will not pile up on your Desktop. Drag one to a folder to keep it, or discard it with the cross. You can turn this off in Settings, and your settings come back when ClipBoardLine quits." = "Ekran şəkilləri çəkilən kimi, üzən miniatür olmadan ipə asılacaq və İş masasında yığılmayacaq. Saxlamaq üçün şəkli qovluğa sürükləyin, yaxud xaça basıb atın. Bunu Parametrlərdə söndürə bilərsiniz; ClipBoardLine bağlananda ayarlarınız bərpa olunur.";
+"Screenshots go straight to the history and skip the Desktop. Your macOS screenshot settings are restored when the app quits." = "Ekran şəkilləri birbaşa tarixçəyə əlavə olunur və İş masasına düşmür. Tətbiq bağlananda macOS ekran şəkli ayarları bərpa olunur.";
+"Screenshots will go straight to the history, without the floating thumbnail, and will not pile up on your Desktop. Drag one to a folder to keep a copy there. You can turn this off in Settings, and your settings come back when ClipBoardLine quits." = "Ekran şəkilləri üzən miniatür olmadan birbaşa tarixçəyə əlavə olunacaq və İş masasında yığılmayacaq. Nüsxəsini saxlamaq üçün şəkli qovluğa sürükləyin. Bunu Parametrlərdə söndürə bilərsiniz; ClipBoardLine bağlananda ayarlarınız bərpa olunur.";
 "Search this view" = "Bu görünüşdə axtar";
 "Select an item to view its details" = "Təfərrüatlarına baxmaq üçün element seçin";
 "Selected files could not be read; nothing was copied" = "Seçilmiş faylları oxumaq mümkün olmadı; heç nə kopyalanmadı";
 "Set copy-latest shortcut" = "Ən sonuncunu kopyalamaq üçün qısayol təyin et";
 "Settings" = "Parametrlər";
 "Settings…" = "Parametrlər…";
-"Shelf settings" = "Asılqan ayarları";
 "Shortcut" = "Qısayol";
 "Shortcut unavailable; the previous shortcut is kept" = "Qısayol əlçatan deyil; əvvəlki qısayol saxlanıldı";
 "Show details" = "Təfərrüatları göstər";
 "Show in Finder" = "Finder-də göstər";
-"Show line" = "İpi göstər";
-"Show or hide the line" = "İpi göstər və ya gizlət";
-"Size" = "Ölçü";
+"Show panel" = "Paneli göstər";
+"Show or hide the panel" = "Paneli göstər və ya gizlət";
 "Small" = "Kiçik";
-"Soft colors" = "Yumşaq rənglər";
 "Some app copies could not be moved to Trash" = "Bəzi tətbiq nüsxələrini Zibil qutusuna köçürmək mümkün olmadı";
 "Some text copies could not be moved to Trash" = "Bəzi mətn nüsxələrini Zibil qutusuna köçürmək mümkün olmadı";
 "Sort" = "Sırala";
-"Sounds" = "Səslər";
 "Sources" = "Mənbələr";
 "Space" = "Boşluq";
 "Stop Watching" = "İzləməyi dayandır";
-"Switch shelf" = "Asılqanı dəyiş";
-"Tab switches the active shelf" = "Tab aktiv asılqanı dəyişir";
 "Tag" = "Etiket";
 "Tags" = "Etiketlər";
 "Tags (match all)" = "Etiketlər (hamısı uyğun gəlsin)";
-"Take a screenshot and it will hang here" = "Ekran şəkli çəkin, burada asılacaq";
-"Take down" = "İpdən götür";
-"Take down everything to the left" = "Soldakıların hamısını götür";
-"Take down everything to the right" = "Sağdakıların hamısını götür";
+"Remove from list" = "Siyahıdan çıxar";
 "Text" = "Mətn";
 "Text archive could not be opened; the existing file is kept" = "Mətn arxivini açmaq mümkün olmadı; mövcud fayl saxlanıldı";
 "Text archive is full; new text was not saved" = "Mətn arxivi doludur; yeni mətn saxlanmadı";
 "Text copied" = "Mətn kopyalandı";
 "Text preview" = "Mətn önizləməsi";
 "Texts" = "Mətnlər";
-"Texts appear here after you enable Hang copied text" = "Kopyalanmış mətni as seçimini aktiv etdikdən sonra mətnlər burada görünəcək";
 "This selection is too large to copy; select fewer items" = "Seçim kopyalamaq üçün çox böyükdür; daha az element seçin";
 "Title" = "Başlıq";
 "Toggle full screen" = "Tam ekranı dəyiş";
@@ -212,8 +184,6 @@
 "View recent copies" = "Son nüsxələrə bax";
 "Watch" = "İzlə";
 "Watch up to three folders for new images. Removing a folder leaves its files untouched." = "Yeni şəkillər üçün üç qovluğa qədər izləyin. Qovluğu silmək onun fayllarına toxunmur.";
-"When something new hangs" = "Yeni bir şey asılanda";
-"When the pointer rests in the menu bar" = "Göstərici menyu panelində dayananda";
 "You can restore them from Library → Trash. Original files stay in place." = "Onları Kitabxana → Zibil qutusundan bərpa edə bilərsiniz. Orijinal fayllar yerində qalır.";
 
 // Standard text editing
@@ -242,10 +212,9 @@
 "Select previous item" = "Əvvəlki elementi seç";
 "Set shortcut" = "Qısayol təyin et";
 "Show pinned items" = "Sabitlənmiş elementləri göstər";
-"Single keys work while browsing the line, Library or a preview. Typing and standard editing shortcuts stay with the editor." = "İpi, Kitabxananı və ya önizləməni gəzərkən tək düymələr işləyir. Yazı yazmaq və standart redaktə qısayolları redaktorda qalır.";
+"Single keys work while browsing Library or a preview. The panel’s own keys are fixed. Typing and standard editing shortcuts stay with the editor." = "Kitabxananı və ya önizləməni gəzərkən tək düymələr işləyir. Panelin öz düymələri sabitdir. Yazı yazmaq və standart redaktə qısayolları redaktorda qalır.";
 "This shortcut is already used for %@" = "Bu qısayol artıq %@ üçün istifadə olunur";
-"This shortcut opens Library from other apps. The browsing shortcut above works on the line." = "Bu qısayol digər tətbiqlərdən Kitabxananı açır. Yuxarıdakı baxış qısayolu ipdə işləyir.";
-"Visible shelves" = "Görünən asılqanlar";
+"This shortcut opens Library from other apps. In the panel, press ⌘L." = "Bu qısayol digər tətbiqlərdən Kitabxananı açır. Paneldə ⌘L basın.";
 
 "Browsing shortcuts" = "Baxış qısayolları";
 "Navigation and selection" = "Naviqasiya və seçim";
@@ -257,8 +226,8 @@
 "Reopen to apply language" = "Dili tətbiq etmək üçün yenidən açın";
 "Open edits are saved before the app reopens." = "Tətbiq yenidən açılmazdan əvvəl açıq redaktələr saxlanılır.";
 "The app could not reopen. Quit and open it to apply the language." = "Tətbiqi yenidən açmaq mümkün olmadı. Dili tətbiq etmək üçün çıxın və yenidən açın.";
-"The line is empty" = "İp boşdur";
-"%d images · %d texts · %d links on the line" = "İpdə %d şəkil · %d mətn · %d keçid var";
+"The history is empty" = "Tarixçə boşdur";
+"%d images · %d texts · %d links in the history" = "Tarixçədə %d şəkil · %d mətn · %d keçid var";
 "Reading images… %d of %d" = "Şəkillər oxunur… %d / %d";
 "Search in" = "Axtarış yeri";
 "Text and visual content" = "Mətn və vizual məzmun";
@@ -280,39 +249,30 @@
 
 "Hide details" = "Təfərrüatları gizlət";
 
-"Undo take down" = "Retirada əməliyyatını geri al";
-"Toggle link shelf" = "Keçid rəfini aç/bağla";
-"Toggle text shelf" = "Mətn rəfini aç/bağla";
-"Toggle image shelf" = "Şəkil rəfini aç/bağla";
+"Undo remove from list" = "Siyahıdan çıxarmanı geri al";
 "Pin to folder…" = "Qovluğa bərkit…";
 "Pin %d items to a folder" = "%d elementi qovluğa bərkit";
 "Pin without folder" = "Qovluqsuz bərkit";
 
-/* Search across the visible shelves. */
-"Clear search" = "Axtarışı təmizlə";
-"Search text and OCR" = "Mətndə və OCR-də axtar";
+/* Search and Library entry points. */
 
 "Browse results" = "Nəticələrə keç";
 
-"Search shelves" = "Asılqanlarda axtar";
-"Search visible shelves…" = "Açıq asılqanlarda axtar…";
+"Search history" = "Tarixçədə axtar";
 
-/* Jump to either end of the active shelf. */
+/* Jump to either end of the current list. */
 "First item" = "İlk element";
 "Last item" = "Son element";
 
 /* Keyboard workflow */
 "Paste into previous app" = "Əvvəlki tətbiqə yapışdır";
 "Copy text from image" = "Şəkildəki mətni kopyala";
-"Select item %d" = "%d nömrəli elementi seç";
 "Search folders…" = "Qovluq axtar…";
 "Search tags…" = "Etiket axtar…";
 "Add tag to %d items" = "%d elementə etiket əlavə et";
 "Create tag “%@”" = "“%@” etiketini yarat";
 "No matching folders" = "Uyğun qovluq yoxdur";
 "No matching tags" = "Uyğun etiket yoxdur";
-"Search shelves from other apps" = "Digər tətbiqlərdən asılqanlarda axtar";
-"This shortcut opens the shelves with search ready." = "Bu qısayol asılqanları axtarışa hazır şəkildə açır.";
 "Reading image text…" = "Şəkildəki mətn oxunur…";
 "Image text copied" = "Şəkildəki mətn kopyalandı";
 "No text found in image" = "Şəkildə mətn tapılmadı";
@@ -320,8 +280,8 @@
 "Could not copy image text" = "Şəkildəki mətn kopyalana bilmədi";
 "Accessibility permission is needed to paste into another app." = "Başqa tətbiqə yapışdırmaq üçün Əlçatanlıq icazəsi lazımdır.";
 "Open Accessibility Settings" = "Əlçatanlıq ayarlarını aç";
-"Select a text field in another app, then reopen the shelves." = "Başqa tətbiqdə mətn sahəsi seçin, sonra asılqanları yenidən açın.";
-"The target text field changed. Reopen the shelves and try again." = "Hədəf mətn sahəsi dəyişdi. Asılqanları yenidən açıb təkrar sınayın.";
+"Select a text field in another app, then reopen the panel." = "Başqa tətbiqdə mətn sahəsi seçin, sonra paneli yenidən açın.";
+"The target text field changed. Reopen the panel and try again." = "Hədəf mətn sahəsi dəyişdi. Paneli yenidən açıb təkrar sınayın.";
 "Could not paste into the target app." = "Hədəf tətbiqə yapışdırmaq mümkün olmadı.";
 "Pasted" = "Yapışdırıldı";
 
@@ -443,37 +403,35 @@
 "More annotation actions" = "Digər işarələmə əməliyyatları";
 "Annotation tool" = "İşarələmə aləti";
 
-"Previous shelf page" = "Əvvəlki asılqan səhifəsi";
+"Previous page" = "Əvvəlki səhifə";
 
-"Next shelf page" = "Növbəti asılqan səhifəsi";
+"Next page" = "Növbəti səhifə";
 
 /* Searchable action bar. */
 "Actions" = "Əməliyyatlar";
-"Available on the shelves" = "Rəflərdə istifadə edilə bilər";
+"Available in the panel" = "Paneldə istifadə edilə bilər";
 "Available in Library" = "Kitabxanada istifadə edilə bilər";
-"Available on the shelves or in Library" = "Rəflərdə və ya Kitabxanada istifadə edilə bilər";
+"Available in the panel or Library" = "Paneldə və ya Kitabxanada istifadə edilə bilər";
 "Edit item details" = "Elementin təfərrüatlarını redaktə et";
 "Finish editing first" = "Əvvəlcə redaktəni tamamlayın";
 "Library unavailable" = "Kitabxana əlçatan deyil";
 "Library views" = "Kitabxana görünüşləri";
 "No annotations to clear" = "Təmizlənəcək qeyd yoxdur";
 "No filters to clear" = "Təmizlənəcək filtr yoxdur";
-"No images on the line" = "Rəfdə şəkil yoxdur";
+"No images in the history" = "Tarixçədə şəkil yoxdur";
 "No items in this view" = "Bu görünüşdə element yoxdur";
-"No items to the left" = "Solda element yoxdur";
-"No items to the right" = "Sağda element yoxdur";
 "No matching actions" = "Uyğun əməliyyat tapılmadı";
 "No update available" = "Yeni yeniləmə yoxdur";
 "Nothing to redo" = "Təkrarlanacaq əməliyyat yoxdur";
 "Nothing to undo" = "Geri alınacaq əməliyyat yoxdur";
-"Open a shelf or Library first" = "Əvvəlcə rəfi və ya Kitabxananı açın";
+"Open the panel or Library first" = "Əvvəlcə paneli və ya Kitabxananı açın";
 "Organization" = "Təşkil etmə";
 "Run action" = "Əməliyyatı icra et";
 "Search" = "Axtarış";
 "Search actions…" = "Əməliyyat axtar…";
 "Search contents" = "Məzmunda axtar";
 "Search library" = "Kitabxanada axtar";
-"Search visible shelves: text, links and image OCR" = "Görünən rəflərdə axtar: mətn, keçidlər və şəkillərin OCR mətni";
+"Search the panel: text, links and image OCR" = "Paneldə axtar: mətn, keçidlər və şəkillərin OCR mətni";
 "Select a folder first" = "Əvvəlcə qovluq seçin";
 "Select a link first" = "Əvvəlcə keçid seçin";
 "Select a tag first" = "Əvvəlcə etiket seçin";
@@ -488,7 +446,6 @@
 "Select one image first" = "Əvvəlcə yalnız bir şəkil seçin";
 "Select one item first" = "Əvvəlcə yalnız bir element seçin";
 "Selected item" = "Seçilmiş element";
-"Shelves" = "Rəflər";
 "Start editing text first" = "Əvvəlcə mətni redaktə etməyə başlayın";
 "Start image markup first" = "Əvvəlcə şəkli işarələməyə başlayın";
 "Trim video" = "Videonu kəs";
@@ -524,7 +481,6 @@
 
 "%d unsaved copies will move to recoverable Library Trash. Pinned items, saved items, folders, tags and original files are kept." = "%d saxlanmamış nüsxə Kitabxananın bərpa edilə bilən Zibil qutusuna köçürüləcək. Sabitlənmiş və saxlanmış elementlər, qovluqlar, etiketlər və orijinal fayllar qorunacaq.";
 
-
 "A shortcut could not be restored after recording. Choose another combination in Settings." = "Qeyddən sonra qısayol yenidən aktivləşdirilə bilmədi. Ayarlarda başqa düymə birləşməsi seçin.";
 
 "Focus next pane" = "Növbəti bölməyə fokuslan";
@@ -538,7 +494,6 @@
 "This image could not be opened for markup." = "Bu şəkil işarələmə üçün açıla bilmədi.";
 "Markup supports images up to 80 megapixels." = "İşarələmə 80 meqapiksələ qədər şəkilləri dəstəkləyir.";
 "The marked image could not be rendered." = "İşarələnmiş şəkil hazırlana bilmədi.";
-
 
 /* Permanent deletion from Trash. */
 "Delete %d items permanently?" = "%d element birdəfəlik silinsin?";

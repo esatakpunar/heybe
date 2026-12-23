@@ -1,5 +1,4 @@
 /* Upstream translations retained; untranslated fork additions fall back to English. */
-"%d app copies will move to recoverable Trash. %d original files stay in place; only their history entries are removed." = "%d uygulama kopyası geri alınabilir Çöp Kutusu’na taşınacak. %d orijinal dosya yerinde kalacak; yalnız geçmiş kayıtları kaldırılacak.";
 "%d items" = "%d içerik";
 "%d items copied" = "%d içerik kopyalandı";
 "%d selected" = "%d seçili";
@@ -12,11 +11,8 @@
 "All" = "Tümü";
 "Also watch folders" = "Klasörleri de izle";
 "Any time" = "Tüm zamanlar";
-"Appearance" = "Görünüm";
 "Application" = "Uygulama";
 "Apply domain" = "Alan adını uygula";
-"Both shelves" = "İki askı birlikte";
-"Bring the line down" = "İpi indir";
 "Cancel" = "İptal";
 "Capture copied links" = "Kopyalanan linkleri kaydet";
 "Change Shortcut" = "Kısayolu değiştir";
@@ -29,21 +25,16 @@
 "Clipboard" = "Pano";
 "Close" = "Kapat";
 "Close preview" = "Önizlemeyi kapat";
-"Colors" = "Renkler";
 "Contacts the linked website or YouTube in the background. Private markers, local addresses and links with known secret parameters are skipped." = "Arka planda ilgili siteye veya YouTube’a bağlanır. Özel işaretli içerikler, yerel adresler ve bilinen gizli parametreleri taşıyan linkler atlanır.";
 "Content type" = "İçerik türü";
 "Copied" = "Kopyalandı";
-"Copied web addresses appear here when link capture is enabled" = "Link yakalama açıkken kopyalanan web adresleri burada görünür";
-"Copies are saved locally. Text and link capture is silent. A single web address goes to Links; paragraphs stay as text." = "Kopyalar bu Mac’te saklanır. Metin ve link yakalama askıyı açmaz. Tek web adresi Linkler’e gider; paragraflar metin olarak kalır.";
+"Copies are saved locally. Text and link capture is silent. A single web address goes to Links; paragraphs stay as text." = "Kopyalar bu Mac’te sessizce saklanır. Tek web adresi Linkler’e gider; paragraflar metin olarak kalır.";
 "Copy" = "Kopyala";
 "Copy latest image" = "Son görseli kopyala";
 "Copy-latest shortcut" = "Son görseli kopyalama kısayolu";
 "Could not change the login setting" = "Giriş ayarı değiştirilemedi";
 "Could not copy selected items" = "Seçili öğeler kopyalanamadı";
-"Could not export copies" = "Kopyalar dışa aktarılamadı";
-"Could not save a favorite copy" = "Sabitleme kopyası kaydedilemedi";
 "Could not save text history" = "Metin geçmişi kaydedilemedi";
-"Discard" = "Sil";
 "Dismiss" = "Kapat";
 "Domain, e.g. youtube.com" = "Alan adı, ör. youtube.com";
 "Edit text" = "Metni düzenle";
@@ -63,13 +54,13 @@
 "Folders" = "Klasörler";
 "General" = "Genel";
 "Handle screenshots" = "Ekran görüntülerini yönet";
-"Hang copied images" = "Kopyalanan görselleri as";
-"Hang copied text" = "Kopyalanan metinleri as";
-"Hide line" = "İpi gizle";
+"Save copied images" = "Kopyalanan görselleri kaydet";
+"Save copied text" = "Kopyalanan metinleri kaydet";
+"Hide panel" = "Paneli gizle";
 "History" = "Geçmiş";
 "Image" = "Görsel";
 "Image preview" = "Görsel önizleme";
-"Image, text and link shelves, with a private local library." = "Görsel, metin ve link askıları; bu Mac’te saklanan özel kütüphane.";
+"Image, text and link history, with a private local library." = "Görsel, metin ve link geçmişi; bu Mac’te saklanan özel kütüphane.";
 "Images" = "Görseller";
 "Its contents stay in your library." = "İçerikleri kütüphanenizde kalır.";
 "Keep for %d days" = "%d gün tut";
@@ -91,20 +82,15 @@
 "Links" = "Linkler";
 "Loading" = "Yükleniyor";
 "Loading…" = "Yükleniyor…";
-"Markup" = "İşaretle";
 "Medium" = "Orta";
 "Move %d items to recoverable Trash?" = "%d içerik geri alınabilir Çöp’e taşınsın mı?";
 "Move ClipBoardLine to the Applications folder and try again." = "ClipBoardLine'ı Uygulamalar klasörüne taşıyın ve tekrar deneyin.";
-"Move app copies to Trash" = "Uygulama kopyalarını Çöp Kutusu’na taşı";
-"Move selected texts to recoverable Trash?" = "Seçili metinler geri alınabilir Çöp Kutusu’na taşınsın mı?";
-"Move this text to recoverable Trash?" = "Bu metin geri alınabilir Çöp Kutusu’na taşınsın mı?";
 "Move to Trash" = "Çöp Kutusu'na taşı";
 "Move to Trash…" = "Çöp Kutusu’na taşı…";
 "Move to folder" = "Klasöre taşı";
 "My library" = "Kütüphanem";
-"Neutral glass" = "Nötr cam";
 "New folder" = "Yeni klasör";
-"New images saved to this folder will hang on the line." = "Bu klasöre kaydedilen yeni görseller ipe asılır.";
+"New images saved to this folder will be added to the history." = "Bu klasöre kaydedilen yeni görseller geçmişe eklenir.";
 "New note" = "Yeni not";
 "New subfolder" = "Yeni alt klasör";
 "Newest first" = "En yeni önce";
@@ -116,8 +102,7 @@
 "Nothing here yet" = "Henüz içerik yok";
 "Off" = "Kapalı";
 "Oldest first" = "En eski önce";
-"On the line" = "Askıda";
-"Open" = "Aç";
+"Panel" = "Panel";
 "Open at login" = "Başlangıçta aç";
 "Open data folder" = "Veri klasörünü aç";
 "Open file" = "Dosyayı aç";
@@ -125,7 +110,6 @@
 "Open in browser" = "Tarayıcıda aç";
 "Open library" = "Kütüphaneyi aç";
 "Open screenshots folder" = "Ekran görüntüleri klasörünü aç";
-"Over full screen apps" = "Tam ekran uygulamaların üzerinde";
 "Pin favorite" = "Sabitle";
 "Press a key with Control or Command" = "Control veya Command ile bir tuşa basın";
 "Press the new shortcut" = "Yeni kısayolu basın";
@@ -138,8 +122,6 @@
 "Record shortcut…" = "Kısayol kaydet…";
 "Refresh link preview" = "Link önizlemesini yenile";
 "Remove folder" = "Klasörü kaldır";
-"Remove history entries" = "Geçmişten kaldır";
-"Remove selected images?" = "Seçili görseller kaldırılsın mı?";
 "Remove tag" = "Etiketi kaldır";
 "Remove this folder?" = "Bu klasör kaldırılsın mı?";
 "Remove this tag?" = "Bu etiket kaldırılsın mı?";
@@ -152,47 +134,37 @@
 "Save to Desktop" = "Masaüstüne kaydet";
 "Save to library" = "Kütüphaneye kaydet";
 "Screenshots" = "Ekran görüntüleri";
-"Screenshots hang instantly and skip the Desktop. Your macOS screenshot settings are restored when the app quits." = "Ekran görüntüleri anında askıya gelir, masaüstüne birikmez. Uygulama kapandığında macOS ekran görüntüsü ayarlarınız geri yüklenir.";
-"Screenshots will hang on the line the instant you take them, without the floating thumbnail, and will not pile up on your Desktop. Drag one to a folder to keep it, or discard it with the cross. You can turn this off in Settings, and your settings come back when ClipBoardLine quits." = "Ekran görüntüleri, yüzen küçük resim olmadan çekildiği anda askıya gelir ve masaüstünüzde birikmez. Saklamak için bir klasöre sürükleyin veya çarpı düğmesiyle kaldırın. Ayarlar’dan kapatabilirsiniz; ClipBoardLine kapandığında önceki ekran görüntüsü ayarlarınız geri yüklenir.";
+"Screenshots go straight to the history and skip the Desktop. Your macOS screenshot settings are restored when the app quits." = "Ekran görüntüleri doğrudan geçmişe eklenir, masaüstüne birikmez. Uygulama kapandığında macOS ekran görüntüsü ayarlarınız geri yüklenir.";
+"Screenshots will go straight to the history, without the floating thumbnail, and will not pile up on your Desktop. Drag one to a folder to keep a copy there. You can turn this off in Settings, and your settings come back when ClipBoardLine quits." = "Ekran görüntüleri, yüzen küçük resim olmadan doğrudan geçmişe eklenir ve masaüstünüzde birikmez. Bir kopyasını saklamak için klasöre sürükleyin. Ayarlar’dan kapatabilirsiniz; ClipBoardLine kapandığında önceki ekran görüntüsü ayarlarınız geri yüklenir.";
 "Search this view" = "Bu görünümde ara";
 "Select an item to view its details" = "Ayrıntıları görmek için bir içerik seçin";
 "Selected files could not be read; nothing was copied" = "Seçili dosyalar okunamadı; hiçbir şey kopyalanmadı";
 "Set copy-latest shortcut" = "Son görseli kopyalama kısayolunu ayarla";
 "Settings" = "Ayarlar";
 "Settings…" = "Ayarlar…";
-"Shelf settings" = "Askı ayarları";
 "Shortcut" = "Kısayol";
 "Shortcut unavailable; the previous shortcut is kept" = "Kısayol kullanılamıyor; önceki kısayol korundu";
 "Show details" = "Ayrıntıları göster";
 "Show in Finder" = "Finder'da göster";
-"Show line" = "İpi göster";
-"Show or hide the line" = "Askıyı göster veya gizle";
-"Size" = "Boyut";
+"Show panel" = "Paneli göster";
+"Show or hide the panel" = "Paneli göster veya gizle";
 "Small" = "Küçük";
-"Soft colors" = "Yumuşak renkler";
 "Some app copies could not be moved to Trash" = "Bazı uygulama kopyaları Çöp Kutusu’na taşınamadı";
 "Some text copies could not be moved to Trash" = "Bazı metin kopyaları Çöp Kutusu’na taşınamadı";
 "Sort" = "Sırala";
-"Sounds" = "Sesler";
 "Sources" = "Kaynaklar";
 "Space" = "Boşluk";
 "Stop Watching" = "İzlemeyi durdur";
-"Switch shelf" = "Askıyı değiştir";
-"Tab switches the active shelf" = "Tab etkin askıyı değiştirir";
 "Tag" = "Etiket";
 "Tags" = "Etiketler";
 "Tags (match all)" = "Etiketler (tümü eşleşsin)";
-"Take a screenshot and it will hang here" = "Bir ekran görüntüsü al, buraya asılacak";
-"Take down" = "İndir";
-"Take down everything to the left" = "Soldakilerin hepsini indir";
-"Take down everything to the right" = "Sağdakilerin hepsini indir";
+"Remove from list" = "Listeden kaldır";
 "Text" = "Metin";
 "Text archive could not be opened; the existing file is kept" = "Metin arşivi açılamadı; mevcut dosya korundu";
 "Text archive is full; new text was not saved" = "Metin arşivi dolu; yeni metin kaydedilmedi";
 "Text copied" = "Metin kopyalandı";
 "Text preview" = "Metin önizleme";
 "Texts" = "Metinler";
-"Texts appear here after you enable Hang copied text" = "Kopyalanan metinleri as seçeneğini açınca metinler burada görünür";
 "This selection is too large to copy; select fewer items" = "Bu seçim kopyalamak için çok büyük; daha az içerik seçin";
 "Title" = "Başlık";
 "Toggle full screen" = "Tam ekranı aç/kapat";
@@ -212,8 +184,6 @@
 "View recent copies" = "Son kopyaları göster";
 "Watch" = "İzle";
 "Watch up to three folders for new images. Removing a folder leaves its files untouched." = "Yeni görseller için en fazla üç klasör izleyin. İzlemeyi durdurmak dosyaları değiştirmez.";
-"When something new hangs" = "Yeni bir şey asıldığında";
-"When the pointer rests in the menu bar" = "İşaretçi menü çubuğunda durduğunda";
 "You can restore them from Library → Trash. Original files stay in place." = "Kütüphane → Çöp’ten geri yükleyebilirsiniz. Orijinal dosyalar yerinde kalır.";
 
 // Standard text editing
@@ -242,10 +212,9 @@
 "Select previous item" = "Önceki öğeyi seç";
 "Set shortcut" = "Kısayol belirle";
 "Show pinned items" = "Sabitlenenleri göster";
-"Single keys work while browsing the line, Library or a preview. Typing and standard editing shortcuts stay with the editor." = "Tek tuşlar askıda, kütüphanede veya önizlemede gezinirken çalışır. Yazarken normal metin düzenleme kısayolları geçerlidir.";
+"Single keys work while browsing Library or a preview. The panel’s own keys are fixed. Typing and standard editing shortcuts stay with the editor." = "Tek tuşlar kütüphanede veya önizlemede gezinirken çalışır. Panelin kendi tuşları sabittir. Yazarken normal metin düzenleme kısayolları geçerlidir.";
 "This shortcut is already used for %@" = "Bu kısayol %@ için zaten kullanılıyor";
-"This shortcut opens Library from other apps. The browsing shortcut above works on the line." = "Bu kısayol başka uygulamalardan kütüphaneyi açar. Yukarıdaki gezinme kısayolu askıda çalışır.";
-"Visible shelves" = "Görünür askılar";
+"This shortcut opens Library from other apps. In the panel, press ⌘L." = "Bu kısayol başka uygulamalardan kütüphaneyi açar. Panelde ⌘L’ye bas.";
 
 "Browsing shortcuts" = "Gezinme kısayolları";
 "Navigation and selection" = "Gezinme ve seçim";
@@ -257,8 +226,8 @@
 "Reopen to apply language" = "Dili uygulamak için yeniden aç";
 "Open edits are saved before the app reopens." = "Uygulama yeniden açılmadan önce açık düzenlemeler kaydedilir.";
 "The app could not reopen. Quit and open it to apply the language." = "Uygulama yeniden açılamadı. Dili uygulamak için kapatıp tekrar açın.";
-"The line is empty" = "Askılar boş";
-"%d images · %d texts · %d links on the line" = "Askılarda %d görsel · %d metin · %d link";
+"The history is empty" = "Geçmiş boş";
+"%d images · %d texts · %d links in the history" = "Geçmişte %d görsel · %d metin · %d link";
 "Reading images… %d of %d" = "Görseller okunuyor… %d / %d";
 "Search in" = "Arama kapsamı";
 "Text and visual content" = "Metin ve görsel içerik";
@@ -280,39 +249,30 @@
 
 "Hide details" = "Detayları gizle";
 
-"Undo take down" = "Kaldırmayı geri al";
-"Toggle link shelf" = "Link askısını aç/kapat";
-"Toggle text shelf" = "Metin askısını aç/kapat";
-"Toggle image shelf" = "Görsel askısını aç/kapat";
+"Undo remove from list" = "Listeden kaldırmayı geri al";
 "Pin to folder…" = "Klasöre sabitle…";
 "Pin %d items to a folder" = "%d öğeyi klasöre sabitle";
 "Pin without folder" = "Klasör seçmeden sabitle";
 
-/* Search across the visible shelves. */
-"Clear search" = "Aramayı temizle";
-"Search text and OCR" = "Metin ve OCR içinde ara";
+/* Search and Library entry points. */
 
 "Browse results" = "Sonuçlara geç";
 
-"Search shelves" = "Askılarda ara";
-"Search visible shelves…" = "Açık askılarda ara…";
+"Search history" = "Geçmişte ara";
 
-/* Jump to either end of the active shelf. */
+/* Jump to either end of the current list. */
 "First item" = "İlk öğe";
 "Last item" = "Son öğe";
 
 /* Keyboard workflow */
 "Paste into previous app" = "Önceki uygulamaya yapıştır";
 "Copy text from image" = "Görseldeki metni kopyala";
-"Select item %d" = "%d. öğeyi seç";
 "Search folders…" = "Klasör ara…";
 "Search tags…" = "Etiket ara…";
 "Add tag to %d items" = "%d öğeye etiket ekle";
 "Create tag “%@”" = "“%@” etiketini oluştur";
 "No matching folders" = "Eşleşen klasör yok";
 "No matching tags" = "Eşleşen etiket yok";
-"Search shelves from other apps" = "Diğer uygulamalardan askılarda ara";
-"This shortcut opens the shelves with search ready." = "Bu kısayol askıları arama hazır olacak şekilde açar.";
 "Reading image text…" = "Görseldeki metin okunuyor…";
 "Image text copied" = "Görseldeki metin kopyalandı";
 "No text found in image" = "Görselde metin bulunamadı";
@@ -320,8 +280,8 @@
 "Could not copy image text" = "Görseldeki metin kopyalanamadı";
 "Accessibility permission is needed to paste into another app." = "Başka bir uygulamaya yapıştırmak için Erişilebilirlik izni gerekiyor.";
 "Open Accessibility Settings" = "Erişilebilirlik ayarlarını aç";
-"Select a text field in another app, then reopen the shelves." = "Başka bir uygulamada metin alanını seçip askıları yeniden aç.";
-"The target text field changed. Reopen the shelves and try again." = "Hedef metin alanı değişti. Askıları yeniden açıp tekrar dene.";
+"Select a text field in another app, then reopen the panel." = "Başka bir uygulamada metin alanını seçip paneli yeniden aç.";
+"The target text field changed. Reopen the panel and try again." = "Hedef metin alanı değişti. Paneli yeniden açıp tekrar dene.";
 "Could not paste into the target app." = "Hedef uygulamaya yapıştırılamadı.";
 "Pasted" = "Yapıştırıldı";
 
@@ -443,37 +403,35 @@
 "More annotation actions" = "Diğer işaretleme işlemleri";
 "Annotation tool" = "İşaretleme aracı";
 
-"Previous shelf page" = "Önceki askı sayfası";
+"Previous page" = "Önceki sayfa";
 
-"Next shelf page" = "Sonraki askı sayfası";
+"Next page" = "Sonraki sayfa";
 
 /* Searchable action bar. */
 "Actions" = "Eylemler";
-"Available on the shelves" = "Askılarda kullanılabilir";
+"Available in the panel" = "Panelde kullanılabilir";
 "Available in Library" = "Kütüphanede kullanılabilir";
-"Available on the shelves or in Library" = "Askılarda veya Kütüphane’de kullanılabilir";
+"Available in the panel or Library" = "Panelde veya Kütüphane’de kullanılabilir";
 "Edit item details" = "Öğe ayrıntılarını düzenle";
 "Finish editing first" = "Önce düzenlemeyi tamamla";
 "Library unavailable" = "Kütüphane kullanılamıyor";
 "Library views" = "Kütüphane görünümleri";
 "No annotations to clear" = "Temizlenecek işaret yok";
 "No filters to clear" = "Temizlenecek filtre yok";
-"No images on the line" = "Askıda görsel yok";
+"No images in the history" = "Geçmişte görsel yok";
 "No items in this view" = "Bu görünümde öğe yok";
-"No items to the left" = "Solda öğe yok";
-"No items to the right" = "Sağda öğe yok";
 "No matching actions" = "Eşleşen eylem yok";
 "No update available" = "Yeni güncelleme yok";
 "Nothing to redo" = "Yinelenecek işlem yok";
 "Nothing to undo" = "Geri alınacak işlem yok";
-"Open a shelf or Library first" = "Önce bir askı veya Kütüphane’yi aç";
+"Open the panel or Library first" = "Önce paneli veya Kütüphane’yi aç";
 "Organization" = "Düzenleme";
 "Run action" = "Eylemi çalıştır";
 "Search" = "Arama";
 "Search actions…" = "Eylem ara…";
 "Search contents" = "İçerikte ara";
 "Search library" = "Kütüphanede ara";
-"Search visible shelves: text, links and image OCR" = "Açık askılarda ara: metin, bağlantı ve görsel OCR";
+"Search the panel: text, links and image OCR" = "Panelde ara: metin, bağlantı ve görsel OCR";
 "Select a folder first" = "Önce bir klasör seç";
 "Select a link first" = "Önce bir bağlantı seç";
 "Select a tag first" = "Önce bir etiket seç";
@@ -488,7 +446,6 @@
 "Select one image first" = "Önce tek bir görsel seç";
 "Select one item first" = "Önce tek bir öğe seç";
 "Selected item" = "Seçili öğe";
-"Shelves" = "Askılar";
 "Start editing text first" = "Önce metni düzenlemeye başla";
 "Start image markup first" = "Önce görseli işaretlemeye başla";
 "Trim video" = "Videoyu kırp";
@@ -524,7 +481,6 @@
 
 "%d unsaved copies will move to recoverable Library Trash. Pinned items, saved items, folders, tags and original files are kept." = "%d kaydedilmemiş kopya, Kütüphane’deki geri alınabilir Çöp Kutusu’na taşınacak. Sabitlenen ve kaydedilen öğeler, klasörler, etiketler ve orijinal dosyalar korunur.";
 
-
 "A shortcut could not be restored after recording. Choose another combination in Settings." = "Kayıttan sonra bir kısayol yeniden etkinleştirilemedi. Ayarlar’dan başka bir tuş birleşimi seç.";
 
 "Focus next pane" = "Sonraki bölmeye odaklan";
@@ -538,7 +494,6 @@
 "This image could not be opened for markup." = "Bu görsel işaretleme için açılamadı.";
 "Markup supports images up to 80 megapixels." = "İşaretleme en fazla 80 megapiksellik görselleri destekler.";
 "The marked image could not be rendered." = "İşaretlenen görsel oluşturulamadı.";
-
 
 /* Permanent deletion from Trash. */
 "Delete %d items permanently?" = "%d öğe kalıcı olarak silinsin mi?";

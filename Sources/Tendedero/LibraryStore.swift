@@ -516,16 +516,6 @@ extension String {
             DispatchQueue.main.async { completion(result) }
         }
     }
-    /// Shelf search shares the persisted, folded metadata/OCR index with the
-    /// Library, but includes both temporary and saved records still on a row.
-    /// It deliberately skips semantic suggestions: typing in a narrow shelf
-    /// needs literal matches, without starting an image/model scan per key.
-    func shelfMatchingIDsAsync(kind: LibraryKind, search: String, favoritesOnly: Bool = false,
-                               completion: @escaping (Result<[UUID], Error>) -> Void) {
-        var query = LibraryQuery(scope: .shelf, kind: kind, search: search)
-        query.searchMode = .text; query.favoritesOnly = favoritesOnly
-        queryIDsAsync(query, completion: completion)
-    }
     func records(_ ids: [UUID]) throws -> [LibraryRecord] { try ids.map { guard let record = try item($0) else { throw HistoryFiles.Failure.unsafeFile }; return record } }
     func resolveImageSearch(_ query: LibraryQuery, completion: @escaping (LibraryQuery) -> Void) {
         guard let imageSearch else { var query = query; query.visualIDs = []; completion(query); return }

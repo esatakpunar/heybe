@@ -209,107 +209,26 @@ final class ImageHistoryTests: HistoryTestCase {
         }
     }
 
-    @MainActor func testLineKeepsMoreThanScreenCapacityAndBoundsThumbnails() throws {
+    @MainActor func testHistoryKeepsEveryCaptureInOrderAcrossRestart() throws {
         try withEnvironment { defaults, folder, clock in
-            let line = Line(defaults: defaults, inbox: folder, now: { clock.date }, breeze: false, moveToTrash: fixtureTrash(folder))
-            line.setViewportWidth(800)
+            let line = Line(defaults: defaults, inbox: folder, now: { clock.date }, moveToTrash: fixtureTrash(folder))
             var urls: [URL] = []
             for _ in 0..<40 {
                 let url = try file(folder)
                 urls.append(url)
-                XCTAssertTrue(line.hang(url, quietly: true) != nil)
+                XCTAssertTrue(line.hang(url) != nil)
             }
             XCTAssertEqual(line.liveCount, 40)
             XCTAssertEqual(line.items.map(\.url), Array(urls.reversed()))
-            XCTAssertTrue(line.items.filter { $0.thumb != nil }.count <= 7)
-            let restarted = Line(defaults: defaults, inbox: folder, now: { clock.date }, breeze: false, moveToTrash: fixtureTrash(folder))
+            let restarted = Line(defaults: defaults, inbox: folder, now: { clock.date }, moveToTrash: fixtureTrash(folder))
             XCTAssertEqual(restarted.items.map(\.url), line.items.map(\.url))
         }
     }
 
-    @MainActor func testWheelBothDirectionsAndResizeClamp() throws {
-        try withEnvironment { defaults, folder, clock in
-            let line = Line(defaults: defaults, inbox: folder, now: { clock.date }, breeze: false, moveToTrash: fixtureTrash(folder))
-            line.setViewportWidth(400)
-            for _ in 0..<8 { line.hang(try file(folder), quietly: true) }
-            line.scroll(horizontal: 0, vertical: -3, precise: false)
-            XCTAssertEqual(line.scrollOffset, 72)
-            line.scroll(horizontal: -100, vertical: 0, precise: true)
-            XCTAssertEqual(line.scrollOffset, 172)
-            line.scroll(horizontal: 0, vertical: 2, precise: false)
-            XCTAssertEqual(line.scrollOffset, 124)
-            line.setScrollOffset(100_000)
-            XCTAssertEqual(line.scrollOffset, line.maximumScrollOffset)
-            line.setViewportWidth(10_000)
-            XCTAssertEqual(line.scrollOffset, 0)
-            XCTAssertEqual(line.maximumScrollOffset, 0)
-        }
-    }
 
-    @MainActor func testNewCaptureReturnsToNewestAndExpiredLineClamps() throws {
-        try withEnvironment { defaults, folder, clock in
-            let line = Line(defaults: defaults, inbox: folder, now: { clock.date }, breeze: false, moveToTrash: fixtureTrash(folder))
-            line.setViewportWidth(300)
-            for _ in 0..<6 { line.hang(try file(folder), quietly: true) }
-            line.setScrollOffset(500)
-            let new = try file(folder)
-            line.hang(new, quietly: true)
-            XCTAssertEqual(line.scrollOffset, 0)
-            XCTAssertEqual(line.items.first?.url, new)
-            line.setScrollOffset(500)
-            clock.date.addTimeInterval(31 * 86_400)
-            line.prune()
-            XCTAssertTrue(line.items.isEmpty)
-            XCTAssertEqual(line.scrollOffset, 0)
-        }
-    }
 
-    @MainActor func testScrollLoadsVisibleThumbnailsAndEvictsOffscreenImages() throws {
-        try withEnvironment { defaults, folder, clock in
-            let line = Line(defaults: defaults, inbox: folder, now: { clock.date }, breeze: false, moveToTrash: fixtureTrash(folder))
-            line.setViewportWidth(400)
-            for _ in 0..<30 { line.hang(try file(folder), quietly: true) }
-            line.setScrollOffset(line.maximumScrollOffset)
-            XCTAssertTrue(line.items.last?.thumb != nil)
-            XCTAssertNil(line.items.first?.thumb)
-            XCTAssertTrue(line.items.filter { $0.thumb != nil }.count <= 6)
-            line.setScrollOffset(.nan)
-            XCTAssertTrue(line.scrollOffset.isFinite)
-        }
-    }
 
-    func testLayoutStartsLeftAndLastCardIsReachable() {
-        XCTAssertEqual(Layout.x(index: 0), 99)
-        XCTAssertEqual(Layout.x(index: 1) - Layout.x(index: 0), 174)
-        let maximum = Layout.maximumOffset(count: 50, width: 1000)
-        XCTAssertEqual(Layout.x(index: 49, scrollOffset: maximum) + Layout.cardWidth / 2, 976)
-        XCTAssertTrue(Layout.visibleRange(count: 50, width: 1000, offset: maximum).contains(49))
-        XCTAssertEqual(Layout.maximumOffset(count: 1, width: 1000), 0)
-    }
 
-    @MainActor func testPanelRoutesSyntheticWheelLocally() throws {
-        _ = NSApplication.shared
-        let panel = LinePanel(content: NSView())
-        var deltas: [(CGFloat, CGFloat, Bool)] = []
-        panel.onScroll = { deltas.append(($0, $1, $2)) }
-        let cg = try XCTUnwrap(CGEvent(scrollWheelEvent2Source: nil, units: .line,
-            wheelCount: 2, wheel1: -3, wheel2: 0, wheel3: 0))
-        let event = try XCTUnwrap(NSEvent(cgEvent: cg))
-        panel.sendEvent(event)
-        XCTAssertEqual(deltas.count, 1)
-        XCTAssertEqual(deltas.first?.1, event.scrollingDeltaY)
-        XCTAssertFalse(panel.canBecomeKey)
-    }
-    @MainActor func testClearPersistsAndDoesNotReimportOrphans() throws {
-        try withEnvironment { defaults, folder, clock in
-            defaults.set(true, forKey: "soundOff")
-            let line = Line(defaults: defaults, inbox: folder, now: { clock.date }, breeze: false, moveToTrash: fixtureTrash(folder))
-            for _ in 0..<25 { line.hang(try file(folder), quietly: true) }
-            line.clear()
-            XCTAssertTrue(line.items.isEmpty)
-            XCTAssertTrue(Line(defaults: defaults, inbox: folder, now: { clock.date }, breeze: false, moveToTrash: fixtureTrash(folder)).items.isEmpty)
-        }
-    }
 
     @MainActor func testNestedClipboardNamesAreNotDeleted() throws {
         try withEnvironment { defaults, folder, clock in
@@ -328,7 +247,7 @@ final class ImageHistoryTests: HistoryTestCase {
     @MainActor func testSettingsOfferEveryDurationAndPersistSelection() throws {
         _ = NSApplication.shared
         try withEnvironment { defaults, folder, clock in
-            let line = Line(defaults: defaults, inbox: folder, now: { clock.date }, breeze: false, moveToTrash: fixtureTrash(folder))
+            let line = Line(defaults: defaults, inbox: folder, now: { clock.date }, moveToTrash: fixtureTrash(folder))
             let delegate = AppDelegate(line: line)
             let menu = NSMenu()
             delegate.menuNeedsUpdate(menu)

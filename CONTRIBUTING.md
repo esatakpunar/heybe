@@ -11,8 +11,9 @@ Use macOS 14 or newer with a selected Xcode/Swift toolchain capable of compiling
 ```sh
 swift package resolve
 swift test
+# Or the same suite with test classes in parallel:
+bash scripts/test-fast.sh
 bash scripts/test-clipboard.sh
-bash scripts/test-history.sh
 swift scripts/check-strings.swift
 bash scripts/build-community.sh
 ```

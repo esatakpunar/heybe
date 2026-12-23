@@ -35,7 +35,6 @@ jobs:
       - name: Shared version and parity guard tests
         run: |
           python ../scripts/check-release-version.py --require-windows
-          python ../scripts/sync-windows-locales.py --check
           python ../scripts/test-cross-platform-parity.py
       - name: Audit dependencies and run model/security tests
         run: |

@@ -125,9 +125,9 @@ import XCTest
         _ = NSApplication.shared
         let fixture = try SyntheticFixture(); defer { fixture.cleanup() }
         let store = try LibraryStore(defaults: fixture.defaults, inbox: fixture.inbox, now: { fixture.date })
-        let line = Line(defaults: fixture.defaults, inbox: fixture.inbox, now: { fixture.date }, breeze: false,
-            copyImage: { _ in }, copyText: { _ in }, library: store)
-        let id = try XCTUnwrap(line.hang(image(fixture), quietly: true))
+        let line = Line(defaults: fixture.defaults, inbox: fixture.inbox, now: { fixture.date },
+            copyImage: { _ in }, library: store)
+        let id = try XCTUnwrap(line.hang(image(fixture)))
         let delegate = AppDelegate(line: line, watchesFiles: false)
         defer { delegate.commandPalette?.window.close(); delegate.preview?.requestClose() }
         let model = try XCTUnwrap(delegate.panelModel); model.reset(); settle(model); XCTAssertEqual(model.focusedID, id)

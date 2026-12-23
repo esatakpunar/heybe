@@ -17,9 +17,9 @@ import XCTest
         XCTAssertTrue(predicate(), "Name-and-pin workflow did not settle")
     }
     private func line(_ f: SyntheticFixture, store: LibraryStore) -> Line {
-        let value = Line(defaults: f.defaults, inbox: f.inbox, now: { f.date }, breeze: false,
-            copyImage: { _ in }, copyText: { _ in }, library: store)
-        value.setPresentation(.all, requestFocus: false); return value
+        let value = Line(defaults: f.defaults, inbox: f.inbox, now: { f.date },
+            copyImage: { _ in }, library: store)
+        return value
     }
     private func populate(_ f: SyntheticFixture, store: LibraryStore) throws {
         for i in 0..<2 {
@@ -43,79 +43,13 @@ import XCTest
         try bindings.set([custom], for: .nameAndPin)
         let reloaded = KeyboardBindings(defaults: f.defaults)
         XCTAssertEqual(reloaded.shortcuts(.nameAndPin), [custom])
-        XCTAssertNil(reloaded.action(for: key(), in: .line))
+        XCTAssertNil(reloaded.action(for: key(), in: .library))
         XCTAssertEqual(reloaded.action(for: key(45, flags: [.command, .option], text: "n"), in: .library), .nameAndPin)
         XCTAssertThrowsError(try bindings.set([KeyShortcut(keyCode: 35, modifiers: 0, keyLabel: "P")], for: .nameAndPin))
         try bindings.set([], for: .nameAndPin)
         XCTAssertNil(reloaded.action(for: key(45, flags: [.command, .option], text: "n"), in: .library))
         try bindings.reset(.nameAndPin)
         XCTAssertEqual(reloaded.action(for: key(), in: .imagePreview), .nameAndPin)
-    }
-    func testShelfNamingSnapshotsVisibleBatchAndLeavesSearchTypingAlone() throws {
-        let f = try SyntheticFixture(); defer { f.cleanup() }
-        let store = try LibraryStore(defaults: f.defaults, inbox: f.inbox, now: { f.date })
-        try populate(f, store: store)
-        let line = line(f, store: store)
-        let keyboard = LineKeyboard(line: line, onCopy: { _ in }, onPreview: { _ in }, onClose: {})
-        var requested = [[UUID]](), singles = [UUID]()
-        line.onNameAndPinBatchRequested = { requested.append($0) }
-        line.onNameAndPinRequested = { singles.append($0) }
-        for shelf in Shelf.allCases {
-            line.focusShelf(shelf, requestFocus: false)
-            line.selectAllActive()
-            let expected = line.activeActionIDs
-            XCTAssertEqual(expected.count, 2)
-            XCTAssertTrue(keyboard.handle(key()))
-            XCTAssertEqual(requested.last, expected)
-            for id in expected { XCTAssertFalse(try store.item(id)?.favorite == true, "Opening the naming prompt must not pin yet") }
-            line.moveToShelfBoundary(last: true)
-            XCTAssertEqual(requested.last, expected, "The queued snapshot must not follow subsequent selection changes")
-            XCTAssertEqual(line.activeActionIDs, expected.suffix(1).map { $0 })
-        }
-        XCTAssertEqual(requested.count, 3); XCTAssertTrue(singles.isEmpty)
-        line.beginShelfSearch(.texts)
-        XCTAssertFalse(keyboard.handle(key()))
-        XCTAssertEqual(requested.count, 3)
-    }
-    func testMenuNameAndPinNamesTheWholeSelectionLikeTheKey() throws {
-        let f = try SyntheticFixture(); defer { f.cleanup() }
-        let store = try LibraryStore(defaults: f.defaults, inbox: f.inbox, now: { f.date })
-        try populate(f, store: store)
-        let line = line(f, store: store)
-        var batches = [[UUID]](), singles = [UUID]()
-        line.onNameAndPinBatchRequested = { batches.append($0) }
-        line.onNameAndPinRequested = { singles.append($0) }
-        for shelf in Shelf.allCases {
-            line.focusShelf(shelf, requestFocus: false)
-            line.selectAllActive()
-            let expected = line.activeActionIDs
-            XCTAssertEqual(expected.count, 2)
-            line.requestNameAndPin(expected[1], on: shelf)
-            XCTAssertEqual(batches.last, expected); XCTAssertTrue(singles.isEmpty)
-        }
-        line.focusShelf(.texts, requestFocus: false)
-        _ = try store.captureText("synthetic unnamed note outside")
-        wait { line.texts.displayEntries.count == 3 }
-        let entries = line.texts.displayEntries.map(\.id)
-        let outside = try XCTUnwrap(entries.last), selection = Set(entries.dropLast())
-        line.texts.select(entries[0], width: line.viewportWidth)
-        line.texts.select(entries[1], toggle: true, width: line.viewportWidth)
-        XCTAssertEqual(line.texts.selectedIDs, selection)
-        line.requestNameAndPin(outside, on: .texts)
-        XCTAssertEqual(singles, [outside]); XCTAssertEqual(batches.count, 3)
-        XCTAssertEqual(line.texts.selectedIDs, selection, "Opening the prompt for a card outside the selection keeps the selection")
-
-        let first = try XCTUnwrap(store.captureText("first menu note")), second = try XCTUnwrap(store.captureText("second menu note"))
-        try store.retain([first.id, second.id])
-        let model = LibraryModel(store: store)
-        wait { model.ids.contains(first.id) && model.ids.contains(second.id) }
-        model.selectAll()
-        var requested = [[UUID]](), single = [UUID]()
-        model.onNameAndPinBatchRequested = { requested.append($0) }; model.onNameAndPinRequested = { single.append($0) }
-        model.requestNameAndPin(first.id)
-        XCTAssertEqual(requested, [model.actionIDs]); XCTAssertGreaterThan(requested[0].count, 1); XCTAssertTrue(single.isEmpty)
-        XCTAssertTrue(model.select(first.id)); model.requestNameAndPin(first.id)
-        XCTAssertEqual(single, [first.id]); XCTAssertEqual(requested.count, 1)
     }
     func testLibraryNamingFlushesDraftAndSnapshotsSelectionWithoutInterceptingNativeEditors() throws {
         let f = try SyntheticFixture(); defer { f.cleanup() }

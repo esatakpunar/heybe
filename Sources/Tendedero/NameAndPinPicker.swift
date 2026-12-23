@@ -6,7 +6,7 @@ private enum NameAndPinFailure: Error, LocalizedError {
 }
 
 /// A name is metadata, never a replacement for the copied text, URL or pixels.
-/// Freeze the ordered selection before opening so later shelf changes cannot
+/// Freeze the ordered selection before opening so later list changes cannot
 /// broaden the batch or redirect a draft to another item.
 @MainActor final class NameAndPinPicker: NSObject, NSWindowDelegate, NSTextFieldDelegate {
     let window: ActionPreviewPanel
@@ -61,7 +61,7 @@ private enum NameAndPinFailure: Error, LocalizedError {
     }
 
     func show(relativeTo parent: NSWindow?) {
-        let frame = parent?.screen?.visibleFrame ?? LinePanel.screenUnderPointer()?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1000, height: 750)
+        let frame = parent?.screen?.visibleFrame ?? QuickPanelWindow.screenUnderPointer()?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1000, height: 750)
         let size = NSSize(width: min(520, max(240, frame.width - 32)), height: min(208, frame.height - 32))
         window.setFrame(NSRect(x: frame.midX - size.width / 2, y: frame.midY - size.height / 2, width: size.width, height: size.height), display: false)
         parent?.addChildWindow(window, ordered: .above)
@@ -78,7 +78,7 @@ private enum NameAndPinFailure: Error, LocalizedError {
         if event.keyCode == 53 { window.close(); return true }
         if event.keyCode == 36 || event.keyCode == 76 { confirm(event: event); return true }
         // Typing, selection, arrows, deletion and clipboard commands belong to
-        // the native field editor. This panel never forwards them to a shelf.
+        // the native field editor. This panel never forwards them to the quick panel.
         return false
     }
 
@@ -153,7 +153,7 @@ private enum NameAndPinFailure: Error, LocalizedError {
     }
 }
 
-/// Matches the shelves' and keyboard pickers' quiet rounded search surface.
+/// Matches the keyboard pickers' quiet rounded search surface.
 @MainActor private final class NameAndPinSurface: NSVisualEffectView {
     private let message = NSTextField(wrappingLabelWithString: "")
     private let progress = NSTextField(labelWithString: "")

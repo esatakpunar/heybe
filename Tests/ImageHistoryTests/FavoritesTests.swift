@@ -12,7 +12,7 @@ final class FavoritesTests: HistoryTestCase {
     @MainActor func testPinnedClipboardSurvivesExpiryAndRestart() throws {
         try fixture { f in
             let line = f.line(), url = try f.image()
-            let id = try XCTUnwrap(line.hang(url, quietly: true)); XCTAssertTrue(try line.togglePin(id))
+            let id = try XCTUnwrap(line.hang(url)); XCTAssertTrue(try line.togglePin(id))
             f.date.addTimeInterval(60 * 86400); line.setRetentionDays(1)
             XCTAssertEqual(line.items.count, 1); XCTAssertTrue(FileManager.default.fileExists(atPath: url.path))
             let restart = f.line(); XCTAssertTrue(restart.items[0].pinned)
@@ -24,13 +24,13 @@ final class FavoritesTests: HistoryTestCase {
     @MainActor func testExternalPinCreatesPrivateCopyAndPreservesOriginal() throws {
         try fixture { f in
             let original = try f.image(owned: false), bytes = try Data(contentsOf: original), line = f.line()
-            let id = try XCTUnwrap(line.hang(original, quietly: true)); try line.togglePin(id)
+            let id = try XCTUnwrap(line.hang(original)); try line.togglePin(id)
             let copy = line.items[0].url
-            XCTAssertFalse(copy == original); XCTAssertTrue(line.isAppCopy(id))
+            XCTAssertFalse(copy == original); XCTAssertTrue(line.isInInbox(id))
             XCTAssertEqual(line.items[0].originalPath, original.path); XCTAssertEqual(try Data(contentsOf: copy), bytes)
             XCTAssertEqual((try FileManager.default.attributesOfItem(atPath: copy.path)[.posixPermissions] as? NSNumber)?.intValue, 0o600)
             f.date.addTimeInterval(90 * 86400); line.prune(); XCTAssertEqual(line.items.count, 1)
-            line.select(id); line.trashSelection(line.trashSelectionSnapshot(), confirmed: true)
+            line.trash(id)
             XCTAssertTrue(line.items.isEmpty); XCTAssertEqual(try Data(contentsOf: original), bytes)
             XCTAssertFalse(FileManager.default.fileExists(atPath: copy.path))
         }
@@ -38,9 +38,9 @@ final class FavoritesTests: HistoryTestCase {
     @MainActor func testSaveToDesktopKeepsTheLibraryFileOfAPinnedImage() throws {
         try fixture { f in
             let store = try LibraryStore(defaults: f.defaults, inbox: f.inbox)
-            let line = Line(defaults: f.defaults, inbox: f.inbox, breeze: false, copyImage: { _ in }, copyText: { _ in }, library: store)
+            let line = Line(defaults: f.defaults, inbox: f.inbox, library: store)
             let desktop = f.folder.appendingPathComponent("Desktop"); try FileManager.default.createDirectory(at: desktop, withIntermediateDirectories: true)
-            let id = try XCTUnwrap(line.hang(try f.image(), quietly: true)); try store.toggleFavorite([id])
+            let id = try XCTUnwrap(line.hang(try f.image())); try store.toggleFavorite([id])
             RunLoop.main.run(until: Date().addingTimeInterval(0.3))
             let libraryFile = try XCTUnwrap(store.item(id)?.fileURL)
             line.saveToDesktop(id, desktop: desktop)
@@ -51,17 +51,6 @@ final class FavoritesTests: HistoryTestCase {
             XCTAssertEqual(record.fileURL, libraryFile)
             XCTAssertTrue(FileManager.default.fileExists(atPath: libraryFile.path))
             XCTAssertNotEqual(try XCTUnwrap(onDesktop.first).standardizedFileURL, libraryFile.standardizedFileURL)
-        }
-    }
-    @MainActor func testFavoritesFilterAndClearPreservePins() throws {
-        try fixture { f in
-            let line = f.line()
-            let pinned = try XCTUnwrap(line.hang(try f.image(), quietly: true)); try line.togglePin(pinned)
-            _ = line.hang(try f.image(), quietly: true)
-            line.setFavoritesOnly(true); XCTAssertEqual(line.displayItems.map(\.id), [pinned])
-            line.selectAll(); XCTAssertEqual(line.selectedItems.count, 1)
-            line.setFavoritesOnly(false); XCTAssertTrue(line.selectedItems.isEmpty)
-            line.clear(); XCTAssertEqual(line.items.map(\.id), [pinned]); XCTAssertTrue(f.line().items[0].pinned)
         }
     }
     @MainActor func testOldMetadataAndCorruptFavoritesRecovery() throws {
@@ -98,37 +87,12 @@ final class FavoritesTests: HistoryTestCase {
             fail = false; history.prune(); XCTAssertTrue(history.entries.isEmpty)
         }
     }
-    @MainActor func testMultiSelectionRangeToggleCancelAndFilter() throws {
-        try fixture { f in
-            let line = f.line(); for _ in 0..<6 { line.hang(try f.image(), quietly: true) }
-            let ids = line.items.map(\.id)
-            line.select(ids[1]); line.select(ids[4], extending: true); XCTAssertEqual(line.selectedIDs, Set(ids[1...4]))
-            line.select(ids[2], toggle: true); XCTAssertEqual(line.selectedItems.count, 3)
-            line.cancelSelection(); XCTAssertTrue(line.selectedItems.isEmpty); XCTAssertNil(line.focusedID)
-            line.selectAll(); XCTAssertEqual(line.selectedItems.count, 6)
-            line.setFavoritesOnly(true); XCTAssertTrue(line.selectedItems.isEmpty)
-        }
-    }
-    @MainActor func testTrashConfirmationSnapshotKeepsOriginalAndIgnoresNewSelection() throws {
-        try fixture { f in
-            let line = f.line(), original = try f.image(owned: false), owned = try f.image(), other = try f.image()
-            let originalID = try XCTUnwrap(line.hang(original, quietly: true)), ownedID = try XCTUnwrap(line.hang(owned, quietly: true))
-            let otherID = try XCTUnwrap(line.hang(other, quietly: true))
-            line.select(originalID); line.select(ownedID, toggle: true)
-            let snapshot = line.trashSelectionSnapshot(); XCTAssertEqual(snapshot.appCopies, 1); XCTAssertEqual(snapshot.originals, 1)
-            XCTAssertEqual(line.trashSelection(snapshot, confirmed: false), 0); XCTAssertEqual(line.items.count, 3)
-            line.select(otherID)
-            XCTAssertEqual(line.trashSelection(snapshot, confirmed: true), 2)
-            XCTAssertEqual(line.items.map(\.id), [otherID]); XCTAssertTrue(FileManager.default.fileExists(atPath: original.path))
-            XCTAssertTrue(FileManager.default.fileExists(atPath: other.path)); XCTAssertFalse(FileManager.default.fileExists(atPath: owned.path))
-        }
-    }
     @MainActor func testChangedFileBecomesSymlinkAndIsNeverTrashed() throws {
         try fixture { f in
             let line = f.line(), owned = try f.image(), original = try f.image(owned: false)
-            let id = try XCTUnwrap(line.hang(owned, quietly: true)); line.select(id); let snapshot = line.trashSelectionSnapshot()
+            let id = try XCTUnwrap(line.hang(owned))
             try FileManager.default.removeItem(at: owned); try FileManager.default.createSymbolicLink(at: owned, withDestinationURL: original)
-            XCTAssertEqual(line.trashSelection(snapshot, confirmed: true), 1)
+            line.trash(id); XCTAssertTrue(line.items.isEmpty || line.notice != nil)
             XCTAssertTrue(FileManager.default.fileExists(atPath: original.path))
             XCTAssertTrue((try URL(fileURLWithPath: owned.path).resourceValues(forKeys: [.isSymbolicLinkKey])).isSymbolicLink == true)
         }
@@ -144,38 +108,9 @@ final class FavoritesTests: HistoryTestCase {
             XCTAssertEqual(result.copies.map(\.lastPathComponent), ["Same (2).png", "Same (3).png"])
             XCTAssertEqual(result.failed, [missing]); XCTAssertEqual(try Data(contentsOf: existing), marker)
             XCTAssertEqual(try Data(contentsOf: first), bytes); XCTAssertTrue(FileManager.default.fileExists(atPath: second.path))
-            let line = f.line(); line.hang(first, quietly: true); line.selectAll()
-            let before = line.items.count; XCTAssertNil(try line.exportSelected(to: nil)); XCTAssertEqual(line.items.count, before)
             let sameFolder = try files.export([(first, first.lastPathComponent)], to: first.deletingLastPathComponent())
             XCTAssertEqual(sameFolder.copies[0].lastPathComponent, "Same (2).png")
         }
-    }
-    @MainActor func testKeyboardSelectionCopyPreviewEscapeAndScroll() throws {
-        try fixture { f in
-            let line = f.line(); line.setViewportWidth(350)
-            for _ in 0..<10 { line.hang(try f.image(), quietly: true) }
-            var copied: UUID?, previewed: UUID?, closed = 0
-            let keyboard = LineKeyboard(line: line, onCopy: { copied = $0 }, onPreview: { previewed = $0 }, onClose: { closed += 1 })
-            XCTAssertTrue(keyboard.handle(key(124))); XCTAssertEqual(line.focusedID, line.items[0].id)
-            for _ in 0..<6 { _ = keyboard.handle(key(124)) }
-            XCTAssertEqual(line.focusedID, line.items[6].id); XCTAssertTrue(line.scrollOffset > 0)
-            _ = keyboard.handle(key(124, flags: .shift)); XCTAssertEqual(line.selectedItems.count, 2)
-            _ = keyboard.handle(key(36)); _ = keyboard.handle(key(49)); XCTAssertEqual(copied, line.focusedID); XCTAssertEqual(previewed, line.focusedID)
-            XCTAssertTrue(keyboard.handle(key(8, flags: .command, text: "c")))
-            _ = keyboard.handle(key(53)); XCTAssertEqual(closed, 1); XCTAssertNil(line.focusedID)
-        }
-    }
-    @MainActor func testPanelKeyboardRequiresExplicitFocusAndStopsAfterClose() throws {
-        _ = NSApplication.shared
-        let panel = LinePanel(content: NSView()); var routed = 0
-        panel.onKey = { _ in routed += 1; return true }
-        panel.sendEvent(key(124)); XCTAssertEqual(routed, 0); XCTAssertFalse(panel.canBecomeKey)
-        panel.keyboardFocusAllowed = true
-        XCTAssertTrue(panel.canBecomeKey)
-        XCTAssertFalse(panel.routeKey(key(124), isFocused: false)); XCTAssertEqual(routed, 0)
-        XCTAssertTrue(panel.routeKey(key(124), isFocused: true)); XCTAssertEqual(routed, 1)
-        panel.keyboardFocusAllowed = false
-        XCTAssertFalse(panel.routeKey(key(124), isFocused: true)); XCTAssertEqual(routed, 1)
     }
     @MainActor func testShortcutValidationPersistenceAndNoDefaultInterception() throws {
         try fixture { f in

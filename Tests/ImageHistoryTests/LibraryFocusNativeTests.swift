@@ -35,7 +35,7 @@ import XCTest
         _ = NSApplication.shared
         let fixture = try SyntheticFixture(); defer { fixture.cleanup() }
         let store = try library(fixture), model = LibraryModel(store: store)
-        let line = Line(defaults: fixture.defaults, inbox: fixture.inbox, breeze: false, library: store)
+        let line = Line(defaults: fixture.defaults, inbox: fixture.inbox, library: store)
         let controller = LibraryCollectionController(model: model, line: line), host = host(controller)
         defer { host.window.contentView = nil }
         wait { model.ids.count == 12 && controller.collection.numberOfItems(inSection: 0) == 12 }
@@ -73,7 +73,7 @@ import XCTest
         for list in [false, true] {
             let fixture = try SyntheticFixture(); defer { fixture.cleanup() }
             let store = try library(fixture), model = LibraryModel(store: store)
-            let line = Line(defaults: fixture.defaults, inbox: fixture.inbox, breeze: false, library: store)
+            let line = Line(defaults: fixture.defaults, inbox: fixture.inbox, library: store)
             let controller: NSViewController = list ? LibraryTableController(model: model) : LibraryCollectionController(model: model, line: line)
             let host = host(controller); defer { host.window.contentView = nil }
             wait { model.ids.count == 12 && (list ? (controller as! LibraryTableController).table.numberOfRows == 12 : (controller as! LibraryCollectionController).collection.numberOfItems(inSection: 0) == 12) }
@@ -104,7 +104,7 @@ import XCTest
         let store = try library(fixture, count: 1), record = try XCTUnwrap(store.queryIDs(LibraryQuery()).first)
         let parent = try store.createCollection("Keyboard parent"), child = try store.createCollection("Keyboard child", parent: parent)
         try store.assign([record], to: parent)
-        let controller = LibraryWindowController(store: store, line: Line(defaults: fixture.defaults, inbox: fixture.inbox, breeze: false, library: store))
+        let controller = LibraryWindowController(store: store, line: Line(defaults: fixture.defaults, inbox: fixture.inbox, library: store))
         let window = try XCTUnwrap(controller.window), split = controller.splitController!
         defer { window.contentViewController = nil }
         window.contentView?.layoutSubtreeIfNeeded()
@@ -129,7 +129,7 @@ import XCTest
         let store = try library(fixture, count: 1), record = try XCTUnwrap(store.queryIDs(LibraryQuery()).first)
         let folder = try store.createCollection("Keyboard folder"); try store.addTag("Keyboard tag", to: [record])
         let tag = try XCTUnwrap(store.tags().first)
-        let controller = LibraryWindowController(store: store, line: Line(defaults: fixture.defaults, inbox: fixture.inbox, breeze: false, library: store))
+        let controller = LibraryWindowController(store: store, line: Line(defaults: fixture.defaults, inbox: fixture.inbox, library: store))
         let window = try XCTUnwrap(controller.window), split = controller.splitController!
         defer { window.contentViewController = nil }
         window.contentView?.layoutSubtreeIfNeeded()
@@ -147,7 +147,7 @@ import XCTest
     func testInspectorFocusRecognizesSharedFieldEditorAndSkipsEmptySelection() throws {
         _ = NSApplication.shared
         let fixture = try SyntheticFixture(); defer { fixture.cleanup() }
-        let store = try library(fixture, count: 1), controller = LibraryWindowController(store: store, line: Line(defaults: fixture.defaults, inbox: fixture.inbox, breeze: false, library: store))
+        let store = try library(fixture, count: 1), controller = LibraryWindowController(store: store, line: Line(defaults: fixture.defaults, inbox: fixture.inbox, library: store))
         let window = try XCTUnwrap(controller.window), split = controller.splitController!
         defer { window.contentViewController = nil }
         window.contentView?.layoutSubtreeIfNeeded()
@@ -169,7 +169,7 @@ import XCTest
             model.listMode = list
             wait { model.ids.count == 12 && !model.loading }
             XCTAssertTrue(model.focusContent()); XCTAssertTrue(model.contentFocusPending)
-            let line = Line(defaults: fixture.defaults, inbox: fixture.inbox, breeze: false, library: store)
+            let line = Line(defaults: fixture.defaults, inbox: fixture.inbox, library: store)
             let controller: NSViewController = list ? LibraryTableController(model: model) : LibraryCollectionController(model: model, line: line)
             _ = controller.view
             XCTAssertTrue(model.contentFocusPending, "An unattached view cannot acknowledge native keyboard focus")
@@ -188,7 +188,7 @@ import XCTest
             let fixture = try SyntheticFixture(); defer { fixture.cleanup() }
             let store = try library(fixture, count: 1)
             let controller = LibraryWindowController(store: store,
-                line: Line(defaults: fixture.defaults, inbox: fixture.inbox, breeze: false, library: store))
+                line: Line(defaults: fixture.defaults, inbox: fixture.inbox, library: store))
             let model = controller.model
             let window = try XCTUnwrap(controller.window), search = controller.toolbarController.searchField
             defer {
@@ -227,7 +227,7 @@ import XCTest
             let fixture = try SyntheticFixture(); defer { fixture.cleanup() }
             let store = try library(fixture, count: 1)
             let controller = LibraryWindowController(store: store,
-                line: Line(defaults: fixture.defaults, inbox: fixture.inbox, breeze: false, library: store))
+                line: Line(defaults: fixture.defaults, inbox: fixture.inbox, library: store))
             let model = controller.model
             let window = try XCTUnwrap(controller.window), search = controller.toolbarController.searchField
             defer {

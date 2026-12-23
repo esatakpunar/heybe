@@ -32,7 +32,6 @@ fileprivate struct LibraryCardState: Equatable {
     let focused: Bool
     let image: ObjectIdentifier?
     let list: Bool
-    let theme: ShelfTheme
     let copied: Bool
     let shortcuts: String
 }
@@ -44,7 +43,7 @@ fileprivate struct LibraryCardState: Equatable {
     static func ownsDefault(_ event: NSEvent) -> Bool {
         guard event.type == .keyDown, let key = KeyShortcut.capture(event, allowPlain: true) else { return false }
         return KeyboardAction.allCases.contains { action in
-            action.contexts.contains(.library) && action.defaults(in: .library).contains {
+            action.contexts.contains(.library) && action.defaults.contains {
                 $0.keyCode == key.keyCode && $0.modifiers == key.modifiers
             }
         }
@@ -72,7 +71,6 @@ fileprivate struct LibraryCardState: Equatable {
     private let thumbs = ThumbnailStore()
     private var dataSource: NSCollectionViewDiffableDataSource<Int, UUID>!
     private var subscription: AnyCancellable?
-    private var themeSubscription: AnyCancellable?
     private var refreshing = false
     private var previousIDs = [UUID]()
     private var previousListMode = false
@@ -92,7 +90,6 @@ fileprivate struct LibraryCardState: Equatable {
         model.thumbnailStats = { [weak self] in self?.thumbs.stats }
         model.collectionStats = { [weak self] in guard let self else { return nil }; return (self.cardConfigurationCount, self.refreshPassCount) }
         subscription = model.objectWillChange.sink { [weak self] _ in self?.enqueueRefresh() }
-        themeSubscription = line.$theme.dropFirst().removeDuplicates().sink { [weak self] _ in self?.enqueueRefresh() }
         model.onRecordsChanged = { [weak self] _ in self?.enqueueRefresh() }
         model.onContentFocus = { [weak self] in _ = self?.focusContent() }
         model.onContentFocusReady = { [weak self] in self?.focusContent() ?? false }
@@ -184,7 +181,7 @@ fileprivate struct LibraryCardState: Equatable {
     private func card(_ id: UUID, image: NSImage?) -> LibraryCard {
         let summary = model.cardSummary(id), record = summary?.record
         return LibraryCard(record: record, tagLabel: summary?.tagLabel ?? "", keyboardBindings: model.keyboardBindings, selected: model.selectedIDs.contains(id), focused: model.focusedID == id,
-            image: image, list: model.listMode, theme: line.theme,
+            image: image, list: model.listMode,
             copied: model.copiedIDs.contains(id), onSelect: { [weak self] flags in
                 guard let self else { return }
                 // A plain drag from an existing selection must keep its peers.
@@ -203,7 +200,7 @@ fileprivate struct LibraryCardState: Equatable {
         let url = record?.kind == .image ? record?.fileURL : record?.thumbnailPath.map { URL(fileURLWithPath: $0) }
         let image = url.flatMap { thumbs.image(for: $0, pixels: thumbnailPixels) }
         let state = LibraryCardState(id: id, record: record, tags: summary?.tagLabel ?? "", selected: model.selectedIDs.contains(id), focused: model.focusedID == id,
-            image: image.map(ObjectIdentifier.init), list: model.listMode, theme: line.theme, copied: model.copiedIDs.contains(id), shortcuts: shortcutHint)
+            image: image.map(ObjectIdentifier.init), list: model.listMode, copied: model.copiedIDs.contains(id), shortcuts: shortcutHint)
         guard item.state != state else { return }
         item.state = state; cardConfigurationCount += 1; item.configure(card(id, image: image))
     }
@@ -249,8 +246,6 @@ private struct LibraryGrabArea: NSViewRepresentable {
     func makeNSView(context: Context) -> GrabView { let view = GrabView(); configure(view); return view }
     func updateNSView(_ view: GrabView, context: Context) { configure(view) }
     private func configure(_ view: GrabView) {
-        view.selectionMode = true; view.usesCornerActions = false
-        view.selectsOnMouseDown = true; view.operationMask = .copy
         view.onClick = onSelect; view.onDoubleClick = onPreview; view.payloadProvider = dragItems
     }
 }
@@ -263,7 +258,6 @@ private struct LibraryCard: View {
     let focused: Bool
     let image: NSImage?
     let list: Bool
-    let theme: ShelfTheme
     let copied: Bool
     let onSelect: (NSEvent.ModifierFlags) -> Void
     let onCopy: () -> Void
@@ -271,7 +265,8 @@ private struct LibraryCard: View {
     let onPreview: () -> Void
     let dragItems: () -> [ShelfDragItem]
     @State private var hovering = false
-    private var shelf: Shelf { record?.kind == .text ? .texts : record?.kind == .link ? .links : .images }
+    private var icon: String { record?.kind == .text ? "text.alignleft" : record?.kind == .link ? "link" : "photo" }
+    private var kindTitle: String { record?.kind == .text ? L("Texts") : record?.kind == .link ? L("Links") : L("Images") }
     var body: some View {
         Group {
             if let record {
@@ -297,17 +292,17 @@ private struct LibraryCard: View {
     }
     @ViewBuilder private func media(_ record: LibraryRecord) -> some View {
         ZStack(alignment: .topLeading) {
-            theme.wash(shelf)
+            Color.primary.opacity(0.04)
             if let image { Image(nsImage: image).resizable().scaledToFit().frame(maxWidth: .infinity, maxHeight: .infinity) }
             else if record.kind == .text {
                 Text(record.text ?? "").font(.system(size: list ? 10 : 13)).lineLimit(list ? 3 : 6).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).padding(12)
-            } else { Image(systemName: shelf.icon).font(.system(size: 30, weight: .light)).foregroundStyle(theme.accent(shelf)).frame(maxWidth: .infinity, maxHeight: .infinity) }
+            } else { Image(systemName: icon).font(.system(size: 30, weight: .light)).foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity) }
         }
     }
     private func title(_ record: LibraryRecord) -> some View {
         VStack(alignment: .leading, spacing: 5) {
             Text(record.displayTitle.isEmpty ? L("Untitled note") : record.displayTitle).font(.system(size: 12, weight: .semibold)).lineLimit(list ? 1 : 2)
-            HStack(spacing: 5) { Image(systemName: shelf.icon); Text(record.kind == .link ? record.author ?? record.linkURL?.host ?? shelf.title : shelf.title); if record.favorite { Image(systemName: "pin.fill").foregroundStyle(.tint) } }
+            HStack(spacing: 5) { Image(systemName: icon); Text(record.kind == .link ? record.author ?? record.linkURL?.host ?? kindTitle : kindTitle); if record.favorite { Image(systemName: "pin.fill").foregroundStyle(.tint) } }
                 .font(.system(size: 10)).foregroundStyle(.secondary).lineLimit(1)
             if !tagLabel.isEmpty { Text(tagLabel).font(.system(size: 10)).foregroundStyle(.secondary).lineLimit(1).help(tagLabel) }
         }.frame(maxWidth: .infinity, alignment: .leading)

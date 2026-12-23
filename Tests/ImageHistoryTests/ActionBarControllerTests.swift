@@ -38,21 +38,6 @@ import XCTest
         }
     }
 
-    func testShelfCommandsOpenWhileSearchingAndPlainRemappedKeysStillType() throws {
-        let f = try SyntheticFixture(); defer { f.cleanup() }
-        let store = try LibraryStore(defaults: f.defaults, inbox: f.inbox)
-        let line = Line(defaults: f.defaults, inbox: f.inbox, breeze: false,
-            copyImage: { _ in }, copyText: { _ in }, library: store)
-        let keyboard = LineKeyboard(line: line, onCopy: { _ in }, onPreview: { _ in }, onClose: {})
-        var opened = 0; line.onCommandsRequested = { opened += 1 }
-        XCTAssertTrue(keyboard.perform(.searchShelf)); XCTAssertNotNil(line.searchEditingShelf)
-        XCTAssertTrue(keyboard.handle(key(40, flags: .command, text: "k"))); XCTAssertEqual(opened, 1)
-        XCTAssertFalse(keyboard.handle(key(35, text: "p")))
-        try line.keyboardBindings.set([KeyShortcut(keyCode: 40, modifiers: 0, keyLabel: "K")], for: .commandPalette)
-        XCTAssertFalse(keyboard.handle(key(40, text: "k"))); XCTAssertEqual(opened, 1)
-        XCTAssertTrue(keyboard.perform(.commandPalette)); XCTAssertEqual(opened, 2)
-        XCTAssertFalse(keyboard.perform(.markupMarker))
-    }
 
     func testLibraryExplicitActionsShareSelectionAndLeaveNativeEditingKeysAlone() throws {
         _ = NSApplication.shared
@@ -101,7 +86,7 @@ import XCTest
         let shown = try XCTUnwrap(store.captureText("Preview selection"))
         let photo = try store.captureImage(image(f))
         let controller = LibraryWindowController(store: store,
-            line: Line(defaults: f.defaults, inbox: f.inbox, breeze: false, library: store),
+            line: Line(defaults: f.defaults, inbox: f.inbox, library: store),
             copyPasteboard: NSPasteboard(name: NSPasteboard.Name("action-bar-preview-\(UUID())")))
         defer { controller.dismissPreviews(); controller.window?.contentViewController = nil }
         controller.model.changeScope(.recent); wait { controller.model.ids.count == 3 && !controller.model.loading }
@@ -132,7 +117,7 @@ import XCTest
         let store = try LibraryStore(defaults: f.defaults, inbox: f.inbox)
         let record = try XCTUnwrap(store.captureText("Actions control leaves this note intact"))
         let before = try store.item(record.id)
-        let controller = LibraryWindowController(store: store, line: Line(defaults: f.defaults, inbox: f.inbox, breeze: false, library: store))
+        let controller = LibraryWindowController(store: store, line: Line(defaults: f.defaults, inbox: f.inbox, library: store))
         defer { controller.window?.contentViewController = nil }
         let item = try XCTUnwrap(controller.window?.toolbar?.items.first { $0.itemIdentifier == LibraryToolbarController.commandID })
         XCTAssertTrue(item.toolTip?.contains("⇧⌘K") == true)
@@ -149,7 +134,7 @@ import XCTest
         let recent = try XCTUnwrap(store.captureText("Recent target"))
         let trashed = try XCTUnwrap(store.captureText("Trash target"))
         try store.retain([saved.id]); try store.trash([trashed.id])
-        let controller = LibraryWindowController(store: store, line: Line(defaults: f.defaults, inbox: f.inbox, breeze: false, library: store))
+        let controller = LibraryWindowController(store: store, line: Line(defaults: f.defaults, inbox: f.inbox, library: store))
         defer { controller.dismissPreviews(); controller.window?.contentViewController = nil }
         let model = controller.model
         model.changeScope(.recent); model.setKind(.link)

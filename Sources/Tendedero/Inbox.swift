@@ -57,9 +57,9 @@ enum InboxSettings {
 /// Cmd+Shift+5: the floating thumbnail is turned off, so the file is written
 /// at once instead of five seconds later, and captures are saved as files in
 /// Tendedero's own folder, so the Desktop only gets what you keep. Saving to
-/// the clipboard or Preview would leave nothing to hang, and a click on the
-/// line copies anyway.
-/// Screen recordings go there too, and hang on the line like screenshots.
+/// the clipboard or Preview would leave nothing to collect, and Return in the
+/// panel copies anyway.
+/// Screen recordings go there too, and reach the history like screenshots.
 ///
 /// The previous values are saved first and put back when the mode is turned
 /// off or the app quits, so macOS is never left pointing at a folder nobody

@@ -1,5 +1,4 @@
 /* Upstream translations retained; untranslated fork additions fall back to English. */
-"%d app copies will move to recoverable Trash. %d original files stay in place; only their history entries are removed." = "%d 个应用副本将移至可恢复的废纸篓。%d 个原始文件保留在原处，仅移除其历史记录。";
 "%d items" = "%d 个项目";
 "%d items copied" = "已复制 %d 个项目";
 "%d selected" = "已选择 %d 项";
@@ -12,11 +11,8 @@
 "All" = "全部";
 "Also watch folders" = "同时监视文件夹";
 "Any time" = "任何时间";
-"Appearance" = "外观";
 "Application" = "应用程序";
 "Apply domain" = "应用域名";
-"Both shelves" = "两个挂架";
-"Bring the line down" = "放下晾衣绳";
 "Cancel" = "取消";
 "Capture copied links" = "保存复制的链接";
 "Change Shortcut" = "更改快捷键";
@@ -29,21 +25,16 @@
 "Clipboard" = "剪贴板";
 "Close" = "关闭";
 "Close preview" = "关闭预览";
-"Colors" = "颜色";
 "Contacts the linked website or YouTube in the background. Private markers, local addresses and links with known secret parameters are skipped." = "在后台访问关联的网站或 YouTube。跳过隐私标记、本地地址以及包含已知机密参数的链接。";
 "Content type" = "内容类型";
 "Copied" = "已复制";
-"Copied web addresses appear here when link capture is enabled" = "启用链接捕获后，复制的网址会显示在这里";
 "Copies are saved locally. Text and link capture is silent. A single web address goes to Links; paragraphs stay as text." = "复制内容保存在本地。文本和链接会在后台静默捕获。单个网址会归入“链接”；段落仍作为文本。";
 "Copy" = "复制";
 "Copy latest image" = "复制最新图像";
 "Copy-latest shortcut" = "复制最新图像的快捷键";
 "Could not change the login setting" = "无法更改登录项设置";
 "Could not copy selected items" = "无法复制所选项目";
-"Could not export copies" = "无法导出副本";
-"Could not save a favorite copy" = "无法保存已固定的副本";
 "Could not save text history" = "无法保存文本历史";
-"Discard" = "丢弃";
 "Dismiss" = "关闭提示";
 "Domain, e.g. youtube.com" = "域名，例如 youtube.com";
 "Edit text" = "编辑文本";
@@ -63,13 +54,13 @@
 "Folders" = "文件夹";
 "General" = "常规";
 "Handle screenshots" = "接管截图";
-"Hang copied images" = "挂上复制的图片";
-"Hang copied text" = "挂起复制的文本";
-"Hide line" = "隐藏晾衣绳";
+"Save copied images" = "保存复制的图片";
+"Save copied text" = "保存复制的文本";
+"Hide panel" = "隐藏面板";
 "History" = "历史记录";
 "Image" = "图像";
 "Image preview" = "图像预览";
-"Image, text and link shelves, with a private local library." = "图像、文本和链接挂架，以及私密的本地资料库。";
+"Image, text and link history, with a private local library." = "图像、文本和链接历史记录，以及私密的本地资料库。";
 "Images" = "图像";
 "Its contents stay in your library." = "其中的内容会保留在资料库中。";
 "Keep for %d days" = "保留 %d 天";
@@ -91,20 +82,15 @@
 "Links" = "链接";
 "Loading" = "正在加载";
 "Loading…" = "正在加载…";
-"Markup" = "标记";
 "Medium" = "中";
 "Move %d items to recoverable Trash?" = "要将 %d 个项目移至可恢复的废纸篓吗？";
 "Move ClipBoardLine to the Applications folder and try again." = "请先把 ClipBoardLine 移到「应用程序」文件夹，再试一次。";
-"Move app copies to Trash" = "将应用副本移到废纸篓";
-"Move selected texts to recoverable Trash?" = "将所选文本移到可恢复的废纸篓？";
-"Move this text to recoverable Trash?" = "将此文本移至可恢复的废纸篓？";
 "Move to Trash" = "移到废纸篓";
 "Move to Trash…" = "移至废纸篓…";
 "Move to folder" = "移到文件夹";
 "My library" = "我的资料库";
-"Neutral glass" = "中性玻璃";
 "New folder" = "新建文件夹";
-"New images saved to this folder will hang on the line." = "保存到此文件夹的新图片会挂到晾衣绳上。";
+"New images saved to this folder will be added to the history." = "保存到此文件夹的新图片会添加到历史记录。";
 "New note" = "新建便笺";
 "New subfolder" = "新建子文件夹";
 "Newest first" = "最新优先";
@@ -116,8 +102,7 @@
 "Nothing here yet" = "这里还没有内容";
 "Off" = "关闭";
 "Oldest first" = "最早优先";
-"On the line" = "在晾衣绳上";
-"Open" = "打开";
+"Panel" = "面板";
 "Open at login" = "登录时打开";
 "Open data folder" = "打开数据文件夹";
 "Open file" = "打开文件";
@@ -125,7 +110,6 @@
 "Open in browser" = "在浏览器中打开";
 "Open library" = "打开资料库";
 "Open screenshots folder" = "打开截图文件夹";
-"Over full screen apps" = "在全屏 App 上";
 "Pin favorite" = "固定";
 "Press a key with Control or Command" = "按下 Control 或 Command 加一个键";
 "Press the new shortcut" = "请按下新的快捷键";
@@ -138,8 +122,6 @@
 "Record shortcut…" = "录制快捷键…";
 "Refresh link preview" = "刷新链接预览";
 "Remove folder" = "移除文件夹";
-"Remove history entries" = "移除历史记录";
-"Remove selected images?" = "移除所选图像？";
 "Remove tag" = "移除标签";
 "Remove this folder?" = "要移除此文件夹吗？";
 "Remove this tag?" = "要移除此标签吗？";
@@ -152,47 +134,37 @@
 "Save to Desktop" = "存储到桌面";
 "Save to library" = "保存到资料库";
 "Screenshots" = "截图";
-"Screenshots hang instantly and skip the Desktop. Your macOS screenshot settings are restored when the app quits." = "截图会立即挂到晾衣绳上，不会保存到桌面。退出应用时会恢复 macOS 截图设置。";
-"Screenshots will hang on the line the instant you take them, without the floating thumbnail, and will not pile up on your Desktop. Drag one to a folder to keep it, or discard it with the cross. You can turn this off in Settings, and your settings come back when ClipBoardLine quits." = "截图会在拍摄后立即挂到晾衣绳上，不显示浮动缩略图，也不会堆在桌面上。拖到文件夹即可保留，或点叉号丢弃。可在设置中关闭此功能，ClipBoardLine 退出后会恢复原设置。";
+"Screenshots go straight to the history and skip the Desktop. Your macOS screenshot settings are restored when the app quits." = "截图会直接添加到历史记录，不会保存到桌面。退出应用时会恢复 macOS 截图设置。";
+"Screenshots will go straight to the history, without the floating thumbnail, and will not pile up on your Desktop. Drag one to a folder to keep a copy there. You can turn this off in Settings, and your settings come back when ClipBoardLine quits." = "截图会直接添加到历史记录，不显示浮动缩略图，也不会堆在桌面上。拖到文件夹即可保留一份副本。可在设置中关闭此功能，ClipBoardLine 退出后会恢复原设置。";
 "Search this view" = "搜索此视图";
 "Select an item to view its details" = "选择一个项目以查看详情";
 "Selected files could not be read; nothing was copied" = "无法读取所选文件；未复制任何内容";
 "Set copy-latest shortcut" = "设置复制最新图像的快捷键";
 "Settings" = "设置";
 "Settings…" = "设置…";
-"Shelf settings" = "挂架设置";
 "Shortcut" = "快捷键";
 "Shortcut unavailable; the previous shortcut is kept" = "快捷键不可用，保留原快捷键";
 "Show details" = "显示详情";
 "Show in Finder" = "在访达中显示";
-"Show line" = "显示晾衣绳";
-"Show or hide the line" = "显示或隐藏晾衣绳";
-"Size" = "大小";
+"Show panel" = "显示面板";
+"Show or hide the panel" = "显示或隐藏面板";
 "Small" = "小";
-"Soft colors" = "柔和色彩";
 "Some app copies could not be moved to Trash" = "部分应用副本无法移至废纸篓";
 "Some text copies could not be moved to Trash" = "部分文本副本无法移至废纸篓";
 "Sort" = "排序";
-"Sounds" = "声音";
 "Sources" = "来源";
 "Space" = "空格";
 "Stop Watching" = "停止监视";
-"Switch shelf" = "切换挂架";
-"Tab switches the active shelf" = "Tab 切换活动挂架";
 "Tag" = "标签";
 "Tags" = "标签";
 "Tags (match all)" = "标签（全部匹配）";
-"Take a screenshot and it will hang here" = "截个图，它就会挂在这里";
-"Take down" = "取下";
-"Take down everything to the left" = "取下左侧全部";
-"Take down everything to the right" = "取下右侧全部";
+"Remove from list" = "从列表中移除";
 "Text" = "文本";
 "Text archive could not be opened; the existing file is kept" = "无法打开文本归档，现有文件将保留";
 "Text archive is full; new text was not saved" = "文本归档已满，新文本未保存";
 "Text copied" = "文本已复制";
 "Text preview" = "文本预览";
 "Texts" = "文本";
-"Texts appear here after you enable Hang copied text" = "启用“挂起复制的文本”后，新文本将显示在此处";
 "This selection is too large to copy; select fewer items" = "所选内容太多，无法复制；请减少选择的项目";
 "Title" = "标题";
 "Toggle full screen" = "切换全屏";
@@ -212,8 +184,6 @@
 "View recent copies" = "查看最近的副本";
 "Watch" = "监视";
 "Watch up to three folders for new images. Removing a folder leaves its files untouched." = "最多监视三个文件夹中的新图像。移除文件夹不会影响其中的文件。";
-"When something new hangs" = "有新内容挂上时";
-"When the pointer rests in the menu bar" = "指针停在菜单栏时";
 "You can restore them from Library → Trash. Original files stay in place." = "可从“资料库”→“废纸篓”中恢复。原始文件会保留在原处。";
 
 // Standard text editing
@@ -242,10 +212,9 @@
 "Select previous item" = "选择上一个项目";
 "Set shortcut" = "设置快捷键";
 "Show pinned items" = "显示已固定的项目";
-"Single keys work while browsing the line, Library or a preview. Typing and standard editing shortcuts stay with the editor." = "浏览晾衣绳、资料库或预览时可使用单键。输入和标准编辑快捷键仍由编辑器处理。";
+"Single keys work while browsing Library or a preview. The panel’s own keys are fixed. Typing and standard editing shortcuts stay with the editor." = "浏览资料库或预览时可使用单键。面板自身的按键是固定的。输入和标准编辑快捷键仍由编辑器处理。";
 "This shortcut is already used for %@" = "此快捷键已用于 %@";
-"This shortcut opens Library from other apps. The browsing shortcut above works on the line." = "此快捷键可从其他应用打开资料库。上方的浏览快捷键适用于晾衣绳。";
-"Visible shelves" = "可见挂架";
+"This shortcut opens Library from other apps. In the panel, press ⌘L." = "此快捷键可从其他应用打开资料库。在面板中请按 ⌘L。";
 
 "Browsing shortcuts" = "浏览快捷键";
 "Navigation and selection" = "导航与选择";
@@ -257,8 +226,8 @@
 "Reopen to apply language" = "重新打开应用以应用语言";
 "Open edits are saved before the app reopens." = "重新打开应用前会保存未关闭的编辑。";
 "The app could not reopen. Quit and open it to apply the language." = "无法重新打开应用。请退出并重新启动，以应用此语言。";
-"The line is empty" = "晾衣绳为空";
-"%d images · %d texts · %d links on the line" = "晾衣绳上有 %d 张图像 · %d 条文本 · %d 个链接";
+"The history is empty" = "历史记录为空";
+"%d images · %d texts · %d links in the history" = "历史记录中有 %d 张图像 · %d 条文本 · %d 个链接";
 "Reading images… %d of %d" = "正在读取图像…第 %d 张，共 %d 张";
 "Search in" = "搜索范围";
 "Text and visual content" = "文本和视觉内容";
@@ -280,39 +249,30 @@
 
 "Hide details" = "隐藏详细信息";
 
-"Undo take down" = "撤销取下";
-"Toggle link shelf" = "切换链接架";
-"Toggle text shelf" = "切换文本架";
-"Toggle image shelf" = "切换图片架";
+"Undo remove from list" = "撤销从列表中移除";
 "Pin to folder…" = "固定到文件夹…";
 "Pin %d items to a folder" = "将 %d 个项目固定到文件夹";
 "Pin without folder" = "不选择文件夹直接固定";
 
-/* Search across the visible shelves. */
-"Clear search" = "清除搜索";
-"Search text and OCR" = "搜索文本和 OCR";
+/* Search and Library entry points. */
 
 "Browse results" = "浏览结果";
 
-"Search shelves" = "搜索挂架";
-"Search visible shelves…" = "搜索已显示的挂架…";
+"Search history" = "搜索历史记录";
 
-/* Jump to either end of the active shelf. */
+/* Jump to either end of the current list. */
 "First item" = "第一项";
 "Last item" = "最后一项";
 
 /* Keyboard workflow */
 "Paste into previous app" = "粘贴到上一个应用";
 "Copy text from image" = "复制图像中的文字";
-"Select item %d" = "选择第 %d 项";
 "Search folders…" = "搜索文件夹…";
 "Search tags…" = "搜索标签…";
 "Add tag to %d items" = "为 %d 个项目添加标签";
 "Create tag “%@”" = "创建标签“%@”";
 "No matching folders" = "没有匹配的文件夹";
 "No matching tags" = "没有匹配的标签";
-"Search shelves from other apps" = "从其他应用搜索挂架";
-"This shortcut opens the shelves with search ready." = "此快捷键会打开挂架并准备好搜索。";
 "Reading image text…" = "正在读取图像文字…";
 "Image text copied" = "已复制图像文字";
 "No text found in image" = "图像中未找到文字";
@@ -320,8 +280,8 @@
 "Could not copy image text" = "无法复制图像文字";
 "Accessibility permission is needed to paste into another app." = "需要“辅助功能”权限才能粘贴到其他应用。";
 "Open Accessibility Settings" = "打开辅助功能设置";
-"Select a text field in another app, then reopen the shelves." = "请在其他应用中选择文本框，然后重新打开挂架。";
-"The target text field changed. Reopen the shelves and try again." = "目标文本框已更改。请重新打开挂架并重试。";
+"Select a text field in another app, then reopen the panel." = "请在其他应用中选择文本框，然后重新打开面板。";
+"The target text field changed. Reopen the panel and try again." = "目标文本框已更改。请重新打开面板并重试。";
 "Could not paste into the target app." = "无法粘贴到目标应用。";
 "Pasted" = "已粘贴";
 
@@ -443,37 +403,35 @@
 "More annotation actions" = "更多批注操作";
 "Annotation tool" = "批注工具";
 
-"Previous shelf page" = "上一页挂架";
+"Previous page" = "上一页";
 
-"Next shelf page" = "下一页挂架";
+"Next page" = "下一页";
 
 /* Searchable action bar. */
 "Actions" = "操作";
-"Available on the shelves" = "可在置物架中使用";
+"Available in the panel" = "可在面板中使用";
 "Available in Library" = "可在资料库中使用";
-"Available on the shelves or in Library" = "可在置物架或资料库中使用";
+"Available in the panel or Library" = "可在面板或资料库中使用";
 "Edit item details" = "编辑项目详情";
 "Finish editing first" = "请先完成编辑";
 "Library unavailable" = "资料库不可用";
 "Library views" = "资料库视图";
 "No annotations to clear" = "没有可清除的标注";
 "No filters to clear" = "没有可清除的筛选";
-"No images on the line" = "置物架中没有图像";
+"No images in the history" = "历史记录中没有图像";
 "No items in this view" = "此视图中没有项目";
-"No items to the left" = "左侧没有项目";
-"No items to the right" = "右侧没有项目";
 "No matching actions" = "没有匹配的操作";
 "No update available" = "没有可用更新";
 "Nothing to redo" = "没有可重做的操作";
 "Nothing to undo" = "没有可撤销的操作";
-"Open a shelf or Library first" = "请先打开置物架或资料库";
+"Open the panel or Library first" = "请先打开面板或资料库";
 "Organization" = "整理";
 "Run action" = "执行操作";
 "Search" = "搜索";
 "Search actions…" = "搜索操作…";
 "Search contents" = "搜索内容";
 "Search library" = "搜索资料库";
-"Search visible shelves: text, links and image OCR" = "搜索已显示的置物架：文本、链接及图像 OCR";
+"Search the panel: text, links and image OCR" = "搜索面板：文本、链接及图像 OCR";
 "Select a folder first" = "请先选择文件夹";
 "Select a link first" = "请先选择链接";
 "Select a tag first" = "请先选择标签";
@@ -488,7 +446,6 @@
 "Select one image first" = "请先选择一张图像";
 "Select one item first" = "请先选择一个项目";
 "Selected item" = "所选项目";
-"Shelves" = "置物架";
 "Start editing text first" = "请先开始编辑文本";
 "Start image markup first" = "请先开始图像标记";
 "Trim video" = "修剪视频";
@@ -524,7 +481,6 @@
 
 "%d unsaved copies will move to recoverable Library Trash. Pinned items, saved items, folders, tags and original files are kept." = "%d 个未保存的副本将移至资料库中可恢复的废纸篓。已固定的项目、已保存的项目、文件夹、标签和原始文件都会保留。";
 
-
 "A shortcut could not be restored after recording. Choose another combination in Settings." = "录制后无法恢复某个快捷键。请在设置中选择其他组合键。";
 
 "Focus next pane" = "聚焦下一个面板";
@@ -538,7 +494,6 @@
 "This image could not be opened for markup." = "无法打开此图像进行标记。";
 "Markup supports images up to 80 megapixels." = "标记功能支持最高 8000 万像素的图像。";
 "The marked image could not be rendered." = "无法渲染已标记的图像。";
-
 
 /* Permanent deletion from Trash. */
 "Delete %d items permanently?" = "要永久删除 %d 个项目吗？";

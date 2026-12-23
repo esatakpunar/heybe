@@ -288,7 +288,7 @@ import XCTest
         let f = try SyntheticFixture(); defer { f.cleanup() }
         let store = try LibraryStore(defaults: f.defaults, inbox: f.inbox, now: { f.date })
         let record = try store.captureImage(image(f))
-        let line = Line(defaults: f.defaults, inbox: f.inbox, now: { f.date }, breeze: false, library: store)
+        let line = Line(defaults: f.defaults, inbox: f.inbox, now: { f.date }, library: store)
         let board = NSPasteboard(name: .init("markup-copy-\(UUID())")); defer { board.releaseGlobally() }
         let app = AppDelegate(line: line, watchesFiles: false, copyPasteboard: board)
         app.openPreview(record.id); let preview = try XCTUnwrap(app.preview)
@@ -311,7 +311,7 @@ import XCTest
         let store = try LibraryStore(defaults: f.defaults, inbox: f.inbox, now: { f.date })
         _ = try store.captureImage(image(f)); f.date += 1
         let record = try store.captureImage(image(f)); _ = try store.captureText("Another shelf")
-        let line = Line(defaults: f.defaults, inbox: f.inbox, now: { f.date }, breeze: false, library: store)
+        let line = Line(defaults: f.defaults, inbox: f.inbox, now: { f.date }, library: store)
         let board = NSPasteboard(name: .init("markup-failed-save-\(UUID())")); defer { board.releaseGlobally() }
         let app = AppDelegate(line: line, watchesFiles: false, copyPasteboard: board)
         app.openPreview(record.id); let preview = try XCTUnwrap(app.preview), panel = preview.window
@@ -337,7 +337,7 @@ import XCTest
         let f = try SyntheticFixture(); defer { f.cleanup() }
         let store = try LibraryStore(defaults: f.defaults, inbox: f.inbox, now: { f.date })
         let record = try store.captureImage(image(f)); f.date += 1; _ = try store.captureText("Text destination")
-        let line = Line(defaults: f.defaults, inbox: f.inbox, now: { f.date }, breeze: false, copyImage: { _ in }, copyText: { _ in }, library: store)
+        let line = Line(defaults: f.defaults, inbox: f.inbox, now: { f.date }, library: store)
         let board = NSPasteboard(name: .init("markup-cross-shelf-\(UUID())")); defer { board.releaseGlobally() }
         let app = AppDelegate(line: line, watchesFiles: false, copyPasteboard: board)
         app.openPreview(record.id); let preview = try XCTUnwrap(app.preview), panel = try XCTUnwrap(preview.window as? ActionPreviewPanel)
@@ -360,7 +360,7 @@ import XCTest
         let f = try SyntheticFixture(); defer { f.cleanup() }
         let store = try LibraryStore(defaults: f.defaults, inbox: f.inbox, now: { f.date })
         let record = try store.captureImage(image(f))
-        let line = Line(defaults: f.defaults, inbox: f.inbox, now: { f.date }, breeze: false, copyImage: { _ in }, copyText: { _ in }, library: store)
+        let line = Line(defaults: f.defaults, inbox: f.inbox, now: { f.date }, library: store)
         let board = NSPasteboard(name: .init("markup-close-text-\(UUID())")); defer { board.releaseGlobally() }
         let app = AppDelegate(line: line, watchesFiles: false, copyPasteboard: board)
         app.openPreview(record.id); let preview = try XCTUnwrap(app.preview)
@@ -402,7 +402,7 @@ import XCTest
         let f = try SyntheticFixture(); defer { f.cleanup() }
         let store = try LibraryStore(defaults: f.defaults, inbox: f.inbox, now: { f.date })
         let record = try store.captureImage(image(f)); try store.retain([record.id])
-        let line = Line(defaults: f.defaults, inbox: f.inbox, now: { f.date }, breeze: false, library: store)
+        let line = Line(defaults: f.defaults, inbox: f.inbox, now: { f.date }, library: store)
         let board = NSPasteboard(name: .init("markup-main-library-\(UUID())")); defer { board.releaseGlobally() }
         let library = LibraryWindowController(store: store, line: line, copyPasteboard: board)
         defer { library.dismissPreviews(); library.window?.close() }
@@ -439,7 +439,7 @@ import XCTest
         let f = try SyntheticFixture(); defer { f.cleanup() }
         let store = try LibraryStore(defaults: f.defaults, inbox: f.inbox, now: { f.date })
         let record = try store.captureImage(image(f)); try store.retain([record.id])
-        let line = Line(defaults: f.defaults, inbox: f.inbox, now: { f.date }, breeze: false, library: store)
+        let line = Line(defaults: f.defaults, inbox: f.inbox, now: { f.date }, library: store)
         let board = NSPasteboard(name: .init("markup-main-failed-flush-\(UUID())")); defer { board.releaseGlobally() }
         let library = LibraryWindowController(store: store, line: line, copyPasteboard: board)
         let realFlush = library.model.onFlushPreview
@@ -462,7 +462,7 @@ import XCTest
         let f = try SyntheticFixture(); defer { f.cleanup() }
         let store = try LibraryStore(defaults: f.defaults, inbox: f.inbox, now: { f.date })
         let record = try store.captureImage(image(f)); try store.retain([record.id])
-        let line = Line(defaults: f.defaults, inbox: f.inbox, now: { f.date }, breeze: false, library: store)
+        let line = Line(defaults: f.defaults, inbox: f.inbox, now: { f.date }, library: store)
         let board = NSPasteboard(name: .init("markup-library-to-shelf-\(UUID())")); defer { board.releaseGlobally() }
         let app = AppDelegate(line: line, watchesFiles: false, copyPasteboard: board)
         app.showLibrary(); let library = try XCTUnwrap(app.libraryController)
