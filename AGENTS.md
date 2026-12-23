@@ -14,6 +14,12 @@ counterpart.
 retired: only the Windows suite still executes it. Do not edit it to match the
 panel. `windows/locales.js` is frozen too; the Mac catalogs no longer generate it.
 
+## Website
+
+`site/` is the static English and Turkish website; `.github/workflows/pages.yml`
+publishes it from `main`. Keep both languages in step, and load nothing from
+other servers. `docs/` holds project documents and is not published.
+
 ## Delivery
 
 Never push to, or open a pull request against, `orkunisitmak/clipboardline`

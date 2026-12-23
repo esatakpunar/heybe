@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heybe: Mac için pano geçmişi</title>
+<meta name="description" content="Heybe, Mac&#x27;inde kopyaladığın metin, link ve görselleri aranabilir tek listede tutar. Kısayola bas, birkaç harf yaz, Return&#x27;e bas.">
+<link rel="icon" type="image/svg+xml" href="../assets/heybe.svg">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="alternate" hreflang="en" href="../">
+<script defer src="../assets/panel.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">İçeriğe geç</a>
+<header><div class="wrap">
+  <a class="brand" href="./"><img src="../assets/heybe.svg" alt="" width="34" height="34">Heybe</a>
+  <a href="#keys">Tuşlar</a>
+  <a href="#build">Derleme</a>
+  <a href="../" hreflang="en" lang="en">English</a>
+</div></header>
+<main id="main">
+<div class="hero wrap">
+  <h1>Kopyaladığın her&nbsp;şey bir kısayol ötede.</h1>
+  <p>Heybe, Mac'inde kopyaladığın metin, link ve görselleri tek listede tutar. ⌃⌥T'ye bas, birkaç harf yaz, Return'e bas ve kaldığın yerden devam et.</p>
+  <div class="panel" role="group" aria-label="Heybe panelini örnek içerikle dene" data-copied="Return “%s” öğesini kopyalar ve paneli kapatır">
+    <div class="find">
+      <svg width="17" height="17" viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="m11 11 4.500 4.500"/></svg>
+      <input type="text" role="combobox" aria-expanded="true" aria-controls="rows" aria-autocomplete="list" aria-label="Pano geçmişinde ara…" placeholder="Pano geçmişinde ara…" autocomplete="off" autocapitalize="off" spellcheck="false" disabled>
+      <div class="kinds"><button type="button" data-kind="" aria-pressed="true">Tümü</button><button type="button" data-kind="image" aria-pressed="false">Görseller</button><button type="button" data-kind="text" aria-pressed="false">Metinler</button><button type="button" data-kind="link" aria-pressed="false">Linkler</button></div>
+    </div>
+    <ul class="rows" id="rows" role="listbox" aria-label="Örnek kopyalar">
+        <li id="row-0" role="option" aria-selected="true" data-kind="text"><i class="thumb" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 3.5h12M2 8h12M2 12.5h7"/></svg></i><span>Perşembe 14.30, ikinci kat, Defne’yi sor</span><small>şimdi</small></li>
+        <li id="row-1" role="option" aria-selected="false" data-kind="image" data-inside="kapı b14 koltuk 12a istanbul lizbon"><i class="thumb" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="5" fill="#3b6ea5"/><rect x="4" y="8" width="24" height="16" rx="2" fill="#fff"/><path d="M7 12h9M7 16h6M7 20h8" stroke="#3b6ea5" stroke-width="2"/><path d="M21 11v10M24 11v10" stroke="#222" stroke-width="1.500"/></svg></i><span>Biniş kartı</span><small>4 dk. önce</small></li>
+        <li id="row-2" role="option" aria-selected="false" data-kind="link"><i class="thumb" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6.5 9.5 9.5 6.5M7 4.5l1.6-1.6a3.2 3.2 0 0 1 4.5 4.5L11.5 9M9 11.500l-1.600 1.600a3.200 3.200 0 0 1-4.500-4.500L4.500 7"/></svg></i><span>tr.wikipedia.org/wiki/Heybe</span><small>22 dk. önce</small></li>
+        <li id="row-3" role="option" aria-selected="false" data-kind="text"><i class="thumb" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 3.5h12M2 8h12M2 12.5h7"/></svg></i><span>git switch -c fix/empty-search</span><small>1 sa. önce</small></li>
+        <li id="row-4" role="option" aria-selected="false" data-kind="image" data-inside="dağ"><i class="thumb" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="5" fill="#9cc3d9"/><circle cx="22" cy="10" r="4" fill="#fff3c9"/><path d="M0 24 10 13l8 9 5-5 9 8v2a5 5 0 0 1-5 5H5a5 5 0 0 1-5-5z" fill="#3f6b57"/></svg></i><span>Kaçkarlar, sabah erken</span><small>3 sa. önce</small></li>
+        <li id="row-5" role="option" aria-selected="false" data-kind="text"><i class="thumb" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 3.5h12M2 8h12M2 12.5h7"/></svg></i><span>2 bardak un, 1 bardak yoğurt, yarım paket maya</span><small>dün</small></li>
+        <li id="row-6" role="option" aria-selected="false" data-kind="link"><i class="thumb" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6.5 9.5 9.5 6.5M7 4.5l1.6-1.6a3.2 3.2 0 0 1 4.5 4.5L11.5 9M9 11.500l-1.600 1.600a3.200 3.200 0 0 1-4.500-4.500L4.500 7"/></svg></i><span>developer.apple.com/design</span><small>dün</small></li>
+        <li id="row-7" role="option" aria-selected="false" data-kind="text"><i class="thumb" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 3.5h12M2 8h12M2 12.5h7"/></svg></i><span>Teşekkürler, oldu. İmzalı kopyayı bu akşam gönderirim.</span><small>evvelsi gün</small></li>
+    </ul>
+    <p class="none" hidden>Eşleşen içerik yok</p>
+    <div class="hints"><span class="notice" role="status"></span><span class="keys"><b>↵</b> Kopyala &ensp; <b>⌘↵</b> Yapıştır &ensp; <span class="wide"><b>Space</b> Önizleme</span></span><span class="end"><b>⌘K</b> Eylemler</span></div>
+  </div>
+  <p class="note">Bu panel çalışıyor: <kbd>kapı</kbd> yaz, biniş kartı çıksın. Heybe görsellerin içindeki yazıyı da okur. Satırlar örnektir, panona dokunulmaz.</p>
+</div>
+<div class="weave" aria-hidden="true"></div>
+<section id="keys"><div class="wrap split">
+  <div><h2>Elin klavyeden kalkmaz.</h2><p>Panel her uygulamanın üstünde, tam ekranda da açılır. İmleç arama alanında, en yeni kopya seçili gelir.</p><p>Sabitlediğin, etiketlediğin ve klasöre koyduğun öğeler geçmiş süresi dolunca da kalır. Gerisi, seçtiğin gün sayısı dolunca gider.</p><p><a href="https://github.com/esatakpunar/heybe/blob/main/README.tr.md">Tüm tuşlar README'de</a></p></div>
+  <table>
+      <tr><th scope="row"><kbd>⌃⌥T</kbd></th><td>Paneli aç veya kapat</td></tr>
+      <tr><th scope="row"><kbd>↑ ↓</kbd></th><td>Listede gez</td></tr>
+      <tr><th scope="row"><kbd>Tab</kbd></th><td>Sonraki filtre: tümü, görseller, metinler, linkler</td></tr>
+      <tr><th scope="row"><kbd>Return</kbd></th><td>Kopyala ve kapat</td></tr>
+      <tr><th scope="row"><kbd>⌘Return</kbd></th><td>Geldiğin uygulamaya yapıştır</td></tr>
+      <tr><th scope="row"><kbd>⌘1 – ⌘9</kbd></th><td>O satırı kopyala ve kapat</td></tr>
+      <tr><th scope="row"><kbd>Space</kbd></th><td>Arama boşken önizle</td></tr>
+      <tr><th scope="row"><kbd>⌘P</kbd></th><td>Sabitle</td></tr>
+      <tr><th scope="row"><kbd>⌘⌫</kbd></th><td>Kaldır; ⌘Z geri alır</td></tr>
+  </table>
+</div></section>
+<section><div class="wrap split">
+  <h2>Saklayacakların için Kütüphane.</h2>
+  <dl>
+      <dt>Klasör, etiket ve not</dt><dd>Izgara ve liste görünümü olan normal bir pencere. Değişiklikler yazdıkça kaydedilir.</dd>
+      <dt>Önizle ve işaretle</dt><dd>Görsellere yakınlaş, kırp, üzerine çiz. Orijinali saklanır.</dd>
+      <dt>Ekran kaydını kırp</dt><dd>MP4 ve MOV dosyaları önizlemede oynar ve kırpılır.</dd>
+      <dt>Dokuz dil</dt><dd>Heybe, Mac'inin dilini veya Ayarlar'da seçtiğin dili kullanır.</dd>
+  </dl>
+</div></section>
+<section id="privacy"><div class="wrap split">
+  <div><h2>Mac'inde kalır.</h2><p>Hesap yok, bulut eşitlemesi yok. Yazı tanıma ve görsel arama cihaz üzerinde çalışır.</p><p>Heybe parola kasası değildir. Uygulamaların gizli diye işaretlediği kopyaları atlar, ama neyin toplanacağına sen karar verirsin.</p></div>
+  <dl>
+      <dt>Metin ve görsel kapalı gelir</dt><dd>Sen açana kadar yalnız kopyalanan linkler toplanır.</dd>
+      <dt>Kart numarası ve IBAN atlanır</dt><dd>Yalnız ödeme kartı numarası veya IBAN olan bir kopya hiç kaydedilmez.</dd>
+      <dt>Link önizlemesi ağa çıkar</dt><dd>Açıkken Heybe, başlık ve resim için linkin sitesine bağlanır. Kapatabilirsin.</dd>
+      <dt>Yapıştırmak izin ister</dt><dd>⌘Return için macOS Erişilebilirlik izni gerekir. Kopyalamak için gerekmez.</dd>
+  </dl>
+</div></section>
+<section id="build"><div class="wrap split">
+  <div><h2>Şimdilik kendin derliyorsun.</h2><p>Henüz imzalı indirme yok. macOS 14 veya sonrası olan bir Mac, Xcode ve Python 3 gerekir.</p><p>Uygulama <code>build</code> klasöründe oluşur ve menü çubuğunda yaşar. ClipBoardLine kullanıyorsan önce ondan çık: ikisi de ⌃⌥T ile açılır.</p><p><a href="https://github.com/esatakpunar/heybe">GitHub'da kaynak kod</a></p></div>
+  <pre tabindex="0"><code>git clone https://github.com/esatakpunar/heybe.git
+cd heybe
+bash scripts/build-community.sh
+open build/Heybe.app</code></pre>
+</div></section>
+</main>
+<footer><div class="wrap">
+  <p>Yolda topladığını heybeye atarsın, lazım olunca çıkarırsın. Bu da kopyaladıkların için öyle.</p>
+  <p>Heybe, <a href="https://github.com/orkunisitmak/clipboardline">ClipBoardLine</a>'ın bağımsız bir fork'udur; o da Alejandro Buján'ın <a href="https://github.com/alejandrobujan/tendedero">Tendedero</a> uygulamasının değiştirilmiş halidir. İki projenin de bu uygulamayla resmî bir bağı yoktur.</p>
+  <p><a href="https://github.com/esatakpunar/heybe/blob/main/LICENSE">MIT Lisansı</a> · <a href="https://github.com/esatakpunar/heybe/blob/main/PRIVACY.md">Gizlilik</a> · <a href="https://github.com/esatakpunar/heybe/blob/main/THIRD_PARTY_NOTICES.md">Üçüncü taraf bildirimleri</a></p>
+</div></footer>
+</body>
+</html>
