@@ -135,7 +135,7 @@
 "Save to library" = "Salvar na biblioteca";
 "Screenshots" = "Capturas de tela";
 "Screenshots go straight to the history and skip the Desktop. Your macOS screenshot settings are restored when the app quits." = "As capturas de tela vão direto para o histórico, sem passar pela Mesa. Os ajustes de captura do macOS são restaurados quando o app é encerrado.";
-"Screenshots will go straight to the history, without the floating thumbnail, and will not pile up on your Desktop. Drag one to a folder to keep a copy there. You can turn this off in Settings, and your settings come back when Heybe quits." = "As capturas de tela vão direto para o histórico, sem a miniatura flutuante e sem se acumular na Mesa. Arraste uma para uma pasta para guardar uma cópia. Você pode desativar isso em Configurações; seus ajustes voltarão quando o Heybe for encerrado.";
+"Screenshots will go straight to the history, be copied automatically and appear on a Heybe card instead of the floating thumbnail. They will not pile up on your Desktop. Drag one to a folder to keep a copy there. You can turn this off in Settings, and your settings come back when Heybe quits." = "As capturas de tela vão direto para o histórico, são copiadas automaticamente e aparecem em um cartão do Heybe no lugar da miniatura flutuante. Elas não se acumulam na Mesa. Arraste uma para uma pasta para guardar uma cópia. Você pode desativar isso em Configurações; seus ajustes voltarão quando o Heybe for encerrado.";
 "Search this view" = "Buscar nesta visualização";
 "Select an item to view its details" = "Selecione um item para ver seus detalhes";
 "Selected files could not be read; nothing was copied" = "Não foi possível ler os arquivos selecionados; nada foi copiado";
@@ -512,3 +512,8 @@
 "The new recovery code works now. The old one no longer does." = "O novo código de recuperação já funciona. O antigo não funciona mais.";
 "The recovery code was not changed. Keep using the previous one." = "O código de recuperação não mudou. Continue usando o anterior.";
 "Damaged items that could not be opened: %d" = "Itens danificados que não puderam ser abertos: %d";
+"Copy text" = "Copiar texto";
+"Screenshot preview" = "Prévia da captura";
+"Show a preview card" = "Mostrar um cartão de prévia";
+"Copy automatically" = "Copiar automaticamente";
+"Copying automatically replaces what is on the clipboard. Screen recordings are never copied automatically." = "A cópia automática substitui o que está na área de transferência. Gravações de tela nunca são copiadas automaticamente.";

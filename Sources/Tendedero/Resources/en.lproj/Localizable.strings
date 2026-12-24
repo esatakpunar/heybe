@@ -135,7 +135,7 @@
 "Save to library" = "Save to library";
 "Screenshots" = "Screenshots";
 "Screenshots go straight to the history and skip the Desktop. Your macOS screenshot settings are restored when the app quits." = "Screenshots go straight to the history and skip the Desktop. Your macOS screenshot settings are restored when the app quits.";
-"Screenshots will go straight to the history, without the floating thumbnail, and will not pile up on your Desktop. Drag one to a folder to keep a copy there. You can turn this off in Settings, and your settings come back when Heybe quits." = "Screenshots will go straight to the history, without the floating thumbnail, and will not pile up on your Desktop. Drag one to a folder to keep a copy there. You can turn this off in Settings, and your settings come back when Heybe quits.";
+"Screenshots will go straight to the history, be copied automatically and appear on a Heybe card instead of the floating thumbnail. They will not pile up on your Desktop. Drag one to a folder to keep a copy there. You can turn this off in Settings, and your settings come back when Heybe quits." = "Screenshots will go straight to the history, be copied automatically and appear on a Heybe card instead of the floating thumbnail. They will not pile up on your Desktop. Drag one to a folder to keep a copy there. You can turn this off in Settings, and your settings come back when Heybe quits.";
 "Search this view" = "Search this view";
 "Select an item to view its details" = "Select an item to view its details";
 "Selected files could not be read; nothing was copied" = "Selected files could not be read; nothing was copied";
@@ -512,3 +512,8 @@
 "The new recovery code works now. The old one no longer does." = "The new recovery code works now. The old one no longer does.";
 "The recovery code was not changed. Keep using the previous one." = "The recovery code was not changed. Keep using the previous one.";
 "Damaged items that could not be opened: %d" = "Damaged items that could not be opened: %d";
+"Copy text" = "Copy text";
+"Screenshot preview" = "Screenshot preview";
+"Show a preview card" = "Show a preview card";
+"Copy automatically" = "Copy automatically";
+"Copying automatically replaces what is on the clipboard. Screen recordings are never copied automatically." = "Copying automatically replaces what is on the clipboard. Screen recordings are never copied automatically.";

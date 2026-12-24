@@ -135,7 +135,7 @@
 "Save to library" = "Kütüphaneye kaydet";
 "Screenshots" = "Ekran görüntüleri";
 "Screenshots go straight to the history and skip the Desktop. Your macOS screenshot settings are restored when the app quits." = "Ekran görüntüleri doğrudan geçmişe eklenir, masaüstüne birikmez. Uygulama kapandığında macOS ekran görüntüsü ayarlarınız geri yüklenir.";
-"Screenshots will go straight to the history, without the floating thumbnail, and will not pile up on your Desktop. Drag one to a folder to keep a copy there. You can turn this off in Settings, and your settings come back when Heybe quits." = "Ekran görüntüleri, yüzen küçük resim olmadan doğrudan geçmişe eklenir ve masaüstünüzde birikmez. Bir kopyasını saklamak için klasöre sürükleyin. Ayarlar’dan kapatabilirsiniz; Heybe kapandığında önceki ekran görüntüsü ayarlarınız geri yüklenir.";
+"Screenshots will go straight to the history, be copied automatically and appear on a Heybe card instead of the floating thumbnail. They will not pile up on your Desktop. Drag one to a folder to keep a copy there. You can turn this off in Settings, and your settings come back when Heybe quits." = "Ekran görüntüleri, doğrudan geçmişe eklenir, otomatik kopyalanır ve yüzen küçük resim yerine Heybe’nin önizleme kartında görünür. Masaüstünüzde birikmez. Bir kopyasını saklamak için klasöre sürükleyin. Ayarlar’dan kapatabilirsiniz; Heybe kapandığında önceki ekran görüntüsü ayarlarınız geri yüklenir.";
 "Search this view" = "Bu görünümde ara";
 "Select an item to view its details" = "Ayrıntıları görmek için bir içerik seçin";
 "Selected files could not be read; nothing was copied" = "Seçili dosyalar okunamadı; hiçbir şey kopyalanmadı";
@@ -512,3 +512,8 @@
 "The new recovery code works now. The old one no longer does." = "Yeni kurtarma kodu artık geçerli. Eskisi artık çalışmaz.";
 "The recovery code was not changed. Keep using the previous one." = "Kurtarma kodu değişmedi. Öncekini kullanmaya devam et.";
 "Damaged items that could not be opened: %d" = "Bozuk olduğu için açılamayan öğe: %d";
+"Copy text" = "Metni al";
+"Screenshot preview" = "Ekran görüntüsü önizlemesi";
+"Show a preview card" = "Önizleme kartını göster";
+"Copy automatically" = "Otomatik kopyala";
+"Copying automatically replaces what is on the clipboard. Screen recordings are never copied automatically." = "Otomatik kopyalama panodakinin yerine geçer. Ekran kayıtları hiçbir zaman otomatik kopyalanmaz.";

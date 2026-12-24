@@ -94,6 +94,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var previewDisplayedID: UUID?
     private(set) var previewWindow: ActionPreviewPanel?
     private var emptyPreview: EmptyShelfPreview?
+    private(set) var screenshotCard: ScreenshotCard?
+    /// The screenshot being edited from its card; its saved edits are copied.
+    private var editedScreenshotID: UUID?
     private lazy var textWatcher: TextClipboardWatcher = {
         let callback: (String) -> Void = { [weak self] text in
             // Capture only changes data. It never opens the panel or
@@ -262,7 +265,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         safetyWatcher?.stop()
         safetyWatcher = nil
         watcher = ScreenshotWatcher(
-            onNew: { [weak self] url in self?.hangCapture(url) },
+            onNew: { [weak self] url in self?.receiveFromScreenshotFolder(url) },
             onChange: { [weak self] in self?.line.prune() })
         watcher.start()
         if Inbox.isEnabled, watcher.folder.standardizedFileURL != ScreenshotWatcher.desktop.standardizedFileURL {
@@ -270,7 +273,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 folder: ScreenshotWatcher.desktop,
                 onNew: { [weak self] url in
                     log.notice("Screenshot landed on the Desktop despite inbox mode: \(url.lastPathComponent, privacy: .public)")
-                    self?.hangCapture(url)
+                    self?.receiveFromScreenshotFolder(url)
                 },
                 onChange: { [weak self] in self?.line.prune() })
             safety.start()
@@ -337,7 +340,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let alert = NSAlert()
         alert.messageText = L("Let Heybe handle your screenshots?")
         alert.informativeText = L(
-            "Screenshots will go straight to the history, without the floating thumbnail, and will not pile up on your Desktop. Drag one to a folder to keep a copy there. You can turn this off in Settings, and your settings come back when Heybe quits.")
+            "Screenshots will go straight to the history, be copied automatically and appear on a Heybe card instead of the floating thumbnail. They will not pile up on your Desktop. Drag one to a folder to keep a copy there. You can turn this off in Settings, and your settings come back when Heybe quits.")
         alert.addButton(withTitle: L("Turn on"))
         alert.addButton(withTitle: L("Not now"))
         if let icon = NSImage(named: "Tendedero") ?? NSApp.applicationIconImage { alert.icon = icon }
@@ -382,6 +385,61 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     /// A new screenshot or copied image only changes data.
     func hangCapture(_ url: URL) { line.hang(url) }
+
+    /// The card and the automatic copy replace the macOS thumbnail, which is
+    /// only turned off while Heybe handles screenshots.
+    private func receiveFromScreenshotFolder(_ url: URL) {
+        if Inbox.isEnabled { receiveScreenshot(url) } else { hangCapture(url) }
+    }
+    private var screenshotCardSettings: ScreenshotCardSettings { .init(defaults: line.library?.defaults ?? .standard) }
+
+    func receiveScreenshot(_ url: URL) {
+        guard let id = line.hang(url) else { return }
+        // Copied images are stored in the same folder.
+        guard !line.historyFiles.isClipboardCopy(url) else { return }
+        let settings = screenshotCardSettings, isRecording = isRecordingFile(url)
+        let copied = settings.copiesAutomatically && !isRecording && copyScreenshot(id, url: url)
+        guard settings.showsCard else { return }
+        screenshotCard?.dismiss()
+        let card = ScreenshotCard(itemID: id, fileURL: url, image: makeThumbnail(url, maxPixels: 480), isRecording: isRecording, copied: copied)
+        card.onOpen = { [weak self] in self?.openFromScreenshotCard(id) }
+        card.onCopy = { [weak self, weak card] in
+            guard let self, let card else { return }
+            if self.copyScreenshot(id, url: url) { card.showCopied() } else { card.report(L("Could not copy selected items")) }
+        }
+        card.onCopyText = { [weak self, weak card] in
+            guard let self, let card else { return }
+            card.report(L("Reading image text…"))
+            self.textPasteID = nil
+            self.imageTextCopy?.copy(id) { [weak self, weak card] in
+                if let self { card?.report(self.imageTextMessage($0)) }
+            }
+        }
+        card.onClose = { [weak self, weak card] in if self?.screenshotCard === card { self?.screenshotCard = nil } }
+        screenshotCard = card
+        card.present(on: QuickPanelWindow.screenUnderPointer())
+    }
+    /// Copies without saving edits first: a screenshot must not finish a crop
+    /// that is still open in the editor.
+    private func copyScreenshot(_ id: UUID, url: URL) -> Bool {
+        guard let items = try? ClipboardTransfer.imageItems([url]),
+              ClipboardTransfer.write(items, to: isolatedCopyBoard ?? .general) else { return false }
+        try? line.library?.markCopied([id])
+        return true
+    }
+    private func openFromScreenshotCard(_ id: UUID) {
+        screenshotCard?.dismiss()
+        guard let model = panelModel else { return }
+        // The preview walks the panel's list, which is loaded only once the panel was open.
+        if !isRevealed { model.reset() }
+        model.whenSettled { [weak self] in
+            guard let self else { return }
+            self.showPanelPreview(id)
+            guard self.previewSession?.currentID == id, let preview = self.preview else { return }
+            self.editedScreenshotID = id
+            preview.beginMarkup()
+        }
+    }
 
     @objc func toggle() {
         if isRevealed { closePanelAndItsWindows() } else { setRevealed(true) }
@@ -936,6 +994,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             do {
                 let saved = try store.saveImageMarkup(id, document: document)
                 if let source = saved.markupSourceURL, let rendered = saved.fileURL { image.updateMarkupSource(source, renderedURL: rendered) }
+                if self.editedScreenshotID == id, self.screenshotCardSettings.copiesAutomatically, let rendered = saved.fileURL {
+                    _ = self.copyScreenshot(id, url: rendered)
+                }
                 return true
             } catch { self.line.notice = error.localizedDescription; return false }
         }
@@ -983,7 +1044,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func previewDidClose(_ session: PanelPreviewSession) {
         guard previewSession === session else { return }
         preview = nil; textPreview = nil; linkPreview = nil; previewSession = nil; previewDisplayedID = nil
-        emptyPreview = nil; previewWindow = nil
+        emptyPreview = nil; previewWindow = nil; editedScreenshotID = nil
         focusPanel()
     }
 
@@ -1247,12 +1308,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             else { self.reportImageText(result) }
         }
     }
-    private func reportImageText(_ result: ImageTextCopy.Outcome) {
+    private func reportImageText(_ result: ImageTextCopy.Outcome) { reportActionStatus(imageTextMessage(result)) }
+    private func imageTextMessage(_ result: ImageTextCopy.Outcome) -> String {
         switch result {
-        case .copied: reportActionStatus(L("Image text copied"))
-        case .noText: reportActionStatus(L("No text found in image"))
-        case .unavailable: reportActionStatus(L("Image text unavailable"))
-        case .failed: reportActionStatus(L("Could not copy image text"))
+        case .copied: L("Image text copied")
+        case .noText: L("No text found in image")
+        case .unavailable: L("Image text unavailable")
+        case .failed: L("Could not copy image text")
         }
     }
     private func dismissAfterCopy() {

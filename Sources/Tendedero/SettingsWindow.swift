@@ -244,6 +244,7 @@ private struct SettingsView: View {
         }
     }
 
+    private var screenshotCard: ScreenshotCardSettings { .init(defaults: line.library?.defaults ?? .standard) }
     private var sources: some View {
         Group {
             Section {
@@ -262,8 +263,13 @@ private struct SettingsView: View {
             Section {
                 Toggle(L("Handle screenshots"), isOn: model.binding(get: { Inbox.isEnabled }, set: model.setScreenshots))
                     .disabled(!model.allowsSystemChanges)
+                Group {
+                    Toggle(L("Show a preview card"), isOn: model.binding(get: { screenshotCard.showsCard }, set: { screenshotCard.showsCard = $0 }))
+                    Toggle(L("Copy automatically"), isOn: model.binding(get: { screenshotCard.copiesAutomatically }, set: { screenshotCard.copiesAutomatically = $0 }))
+                }.disabled(!Inbox.isEnabled)
             } header: { Text(L("Screenshots")) } footer: {
-                Text(L("Screenshots go straight to the history and skip the Desktop. Your macOS screenshot settings are restored when the app quits."))
+                Text(L("Screenshots go straight to the history and skip the Desktop. Your macOS screenshot settings are restored when the app quits.")
+                    + "\n" + L("Copying automatically replaces what is on the clipboard. Screen recordings are never copied automatically."))
             }
             Section {
                 ForEach(AppDelegate.extraFolders, id: \.path) { folder in

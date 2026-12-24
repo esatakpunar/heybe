@@ -135,7 +135,7 @@
 "Save to library" = "ライブラリに保存";
 "Screenshots" = "スクリーンショット";
 "Screenshots go straight to the history and skip the Desktop. Your macOS screenshot settings are restored when the app quits." = "スクリーンショットは直接履歴に追加され、デスクトップには保存されません。アプリ終了時にmacOSのスクリーンショット設定を元に戻します。";
-"Screenshots will go straight to the history, without the floating thumbnail, and will not pile up on your Desktop. Drag one to a folder to keep a copy there. You can turn this off in Settings, and your settings come back when Heybe quits." = "スクリーンショットはフローティングサムネールなしで直接履歴に追加され、デスクトップにたまりません。フォルダにドラッグするとコピーを保存できます。設定でオフにでき、Heybeの終了時に設定は元に戻ります。";
+"Screenshots will go straight to the history, be copied automatically and appear on a Heybe card instead of the floating thumbnail. They will not pile up on your Desktop. Drag one to a folder to keep a copy there. You can turn this off in Settings, and your settings come back when Heybe quits." = "スクリーンショットは直接履歴に追加されて自動でコピーされ、フローティングサムネールの代わりにHeybeのプレビューカードに表示されます。デスクトップにはたまりません。フォルダにドラッグするとコピーを保存できます。設定でオフにでき、Heybeの終了時に設定は元に戻ります。";
 "Search this view" = "この表示を検索";
 "Select an item to view its details" = "詳細を表示するには項目を選択してください";
 "Selected files could not be read; nothing was copied" = "選択したファイルを読み取れませんでした。何もコピーされませんでした";
@@ -512,3 +512,8 @@
 "The new recovery code works now. The old one no longer does." = "新しい復旧コードが有効になりました。以前のコードは使えません。";
 "The recovery code was not changed. Keep using the previous one." = "復旧コードは変更されませんでした。以前のコードを引き続き使ってください。";
 "Damaged items that could not be opened: %d" = "破損のため開けなかった項目: %d";
+"Copy text" = "テキストをコピー";
+"Screenshot preview" = "スクリーンショットのプレビュー";
+"Show a preview card" = "プレビューカードを表示";
+"Copy automatically" = "自動でコピー";
+"Copying automatically replaces what is on the clipboard. Screen recordings are never copied automatically." = "自動コピーはクリップボードの内容を置き換えます。画面収録が自動でコピーされることはありません。";

@@ -135,7 +135,7 @@
 "Save to library" = "라이브러리에 저장";
 "Screenshots" = "스크린샷";
 "Screenshots go straight to the history and skip the Desktop. Your macOS screenshot settings are restored when the app quits." = "스크린샷은 바로 기록에 추가되고 바탕화면에 저장되지 않습니다. 앱을 종료하면 macOS 스크린샷 설정을 복원합니다.";
-"Screenshots will go straight to the history, without the floating thumbnail, and will not pile up on your Desktop. Drag one to a folder to keep a copy there. You can turn this off in Settings, and your settings come back when Heybe quits." = "스크린샷은 떠 있는 썸네일 없이 바로 기록에 추가되고 바탕화면에 쌓이지 않습니다. 폴더로 드래그하면 복사본을 보관할 수 있습니다. 설정에서 끌 수 있으며 Heybe를 종료하면 설정이 복원됩니다.";
+"Screenshots will go straight to the history, be copied automatically and appear on a Heybe card instead of the floating thumbnail. They will not pile up on your Desktop. Drag one to a folder to keep a copy there. You can turn this off in Settings, and your settings come back when Heybe quits." = "스크린샷은 바로 기록에 추가되고 자동으로 복사되며, 떠 있는 썸네일 대신 Heybe 미리보기 카드에 표시됩니다. 바탕화면에는 쌓이지 않습니다. 폴더로 드래그하면 복사본을 보관할 수 있습니다. 설정에서 끌 수 있으며 Heybe를 종료하면 설정이 복원됩니다.";
 "Search this view" = "이 보기 검색";
 "Select an item to view its details" = "자세히 보려면 항목을 선택하세요";
 "Selected files could not be read; nothing was copied" = "선택한 파일을 읽을 수 없어 아무것도 복사되지 않았습니다";
@@ -512,3 +512,8 @@
 "The new recovery code works now. The old one no longer does." = "새 복구 코드가 이제 유효합니다. 이전 코드는 더 이상 사용할 수 없습니다.";
 "The recovery code was not changed. Keep using the previous one." = "복구 코드가 변경되지 않았습니다. 이전 코드를 계속 사용하세요.";
 "Damaged items that could not be opened: %d" = "손상되어 열 수 없는 항목: %d";
+"Copy text" = "텍스트 복사";
+"Screenshot preview" = "스크린샷 미리보기";
+"Show a preview card" = "미리보기 카드 표시";
+"Copy automatically" = "자동으로 복사";
+"Copying automatically replaces what is on the clipboard. Screen recordings are never copied automatically." = "자동 복사는 클립보드의 내용을 대체합니다. 화면 기록은 자동으로 복사되지 않습니다.";

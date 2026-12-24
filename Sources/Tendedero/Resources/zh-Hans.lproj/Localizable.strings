@@ -135,7 +135,7 @@
 "Save to library" = "保存到资料库";
 "Screenshots" = "截图";
 "Screenshots go straight to the history and skip the Desktop. Your macOS screenshot settings are restored when the app quits." = "截图会直接添加到历史记录，不会保存到桌面。退出应用时会恢复 macOS 截图设置。";
-"Screenshots will go straight to the history, without the floating thumbnail, and will not pile up on your Desktop. Drag one to a folder to keep a copy there. You can turn this off in Settings, and your settings come back when Heybe quits." = "截图会直接添加到历史记录，不显示浮动缩略图，也不会堆在桌面上。拖到文件夹即可保留一份副本。可在设置中关闭此功能，Heybe 退出后会恢复原设置。";
+"Screenshots will go straight to the history, be copied automatically and appear on a Heybe card instead of the floating thumbnail. They will not pile up on your Desktop. Drag one to a folder to keep a copy there. You can turn this off in Settings, and your settings come back when Heybe quits." = "截图会直接添加到历史记录，自动复制，并以 Heybe 预览卡片代替浮动缩略图显示，不会堆在桌面上。拖到文件夹即可保留一份副本。可在设置中关闭此功能，Heybe 退出后会恢复原设置。";
 "Search this view" = "搜索此视图";
 "Select an item to view its details" = "选择一个项目以查看详情";
 "Selected files could not be read; nothing was copied" = "无法读取所选文件；未复制任何内容";
@@ -512,3 +512,8 @@
 "The new recovery code works now. The old one no longer does." = "新的恢复代码已生效，旧代码不再可用。";
 "The recovery code was not changed. Keep using the previous one." = "恢复代码未更改，请继续使用之前的代码。";
 "Damaged items that could not be opened: %d" = "因损坏而无法打开的项目：%d";
+"Copy text" = "复制文字";
+"Screenshot preview" = "截图预览";
+"Show a preview card" = "显示预览卡片";
+"Copy automatically" = "自动复制";
+"Copying automatically replaces what is on the clipboard. Screen recordings are never copied automatically." = "自动复制会替换剪贴板中的内容。屏幕录制绝不会自动复制。";

@@ -69,6 +69,7 @@ Panel tuşları sabittir. Kütüphane ve önizleme tuşları Ayarlar → Klavye 
 - **İşaretleme ve kırpma.** Görsel seçiliyken ⌘E: kalem, fosforlu kalem, şekiller, oklar, metin ve pikselleştirme. Orijinaller ve düzenlenebilir işaretler saklanır.
 - **Görseldeki metin.** Görseli Space ile aç, yazının üstünde fareyi sürükleyerek seç; örneğin yalnız bir linki. ⌘C seçimi kopyalar; metin veya link kaynağı açıksa seçim listeye de eklenir. ⌘Return yapıştırır.
 - **Pikselleştirme.** Görselin bir bölümünü iri karelere çevirir. Kopyalanan, yapıştırılan veya dışa aktarılan görselde orada ne yazdığı artık bulunmaz; orijinal, Mac'inde Heybe'de kalır. Parolalar için içi dolu dikdörtgen daha da güvenlidir, çünkü kareler ortalama renkleri korur.
+- **Ekran görüntüleri.** "Ekran görüntülerini yönet" açıkken yeni görüntü hemen kopyalanır ve köşede küçük bir kartta görünür: düzenle, metnini al veya bir uygulamaya sürükle. Kart ve otomatik kopyalama Ayarlar → Kaynaklar'dan ayrı ayrı kapatılabilir.
 - **Ekran kayıtları.** MP4 ve MOV dosyaları önizlenir ve kırpılır.
 - **Geçmiş.** Metin, görsel ve linklerin her birinin kendi süresi vardır: 1, 3, 7, 15 veya 30 gün. Aynı metni yeniden kopyalamak yeni kayıt eklemez, var olanı tazeler.
 - **Kurtarma.** Listeden kaldırılan öğeler ⌘Z ile döner. Kütüphane'nin çöp kutusundakiler, sen kalıcı olarak silene kadar geri alınabilir.

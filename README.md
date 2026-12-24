@@ -69,6 +69,7 @@ Panel keys are fixed. Library and preview keys can be changed or turned off in S
 - **Markup and crop.** Press ⌘E on an image: pen, marker, shapes, arrows, text and pixelate. Originals and editable marks are kept.
 - **Text in images.** Open an image with Space and drag over its text to select it, for example only a link. ⌘C copies the selection, which also joins the list when its source (text or links) is on, and ⌘Return pastes it.
 - **Pixelate.** Turns part of an image into large blocks. The copied, pasted or exported image no longer contains what was there; the original stays in Heybe on your Mac. For passwords, a filled rectangle is safer still, because blocks keep the average colors.
+- **Screenshots.** With "Handle screenshots" on, a new screenshot is copied at once and shown on a small card in the corner: edit it, copy its text or drag it into an app. The card and the automatic copy can each be turned off in Settings → Sources.
 - **Screen recordings.** MP4 and MOV files can be previewed and trimmed.
 - **History.** Text, images and links each have their own retention of 1, 3, 7, 15 or 30 days. Copying the same text again refreshes its entry instead of adding another.
 - **Recovery.** Items removed from the list can be brought back with ⌘Z. Items in the Library's Trash can be restored until you delete them for good.
