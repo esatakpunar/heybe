@@ -15,6 +15,12 @@ import Combine
     @Published private(set) var focusedID: UUID?
     @Published private(set) var isLoading = false
     @Published var notice: String?
+    /// The key for something just done without it.
+    @Published var tip: TaughtShortcut?
+    /// The list of shortcuts stands in for the history.
+    @Published var showsShortcuts = false
+    /// The row the number keys count from, while the keys are shown.
+    @Published private(set) var firstSlot: Int?
     var onVisibleLinks: (([UUID]) -> Void)?
     /// The index of the top row on screen, asked from the view at the moment a
     /// numbered key needs it: rows can move without the list scrolling.
@@ -24,6 +30,7 @@ import Combine
 
     let store: LibraryStore
     let pasteboard: NSPasteboard
+    let coach: ShortcutCoach
     private let debounce: TimeInterval
     private var limit = QuickPanelModel.pageSize
     private var hasMore = false
@@ -40,6 +47,7 @@ import Combine
     private var subscriptions = Set<AnyCancellable>()
 
     init(store: LibraryStore, pasteboard: NSPasteboard = .general, debounce: TimeInterval = 0.08) {
+        coach = ShortcutCoach(defaults: store.defaults)
         self.store = store; self.pasteboard = pasteboard; self.debounce = max(0, debounce)
         store.$revision.dropFirst().sink { [weak self] _ in self?.load() }.store(in: &subscriptions)
         store.$searchRevision.dropFirst().sink { [weak self] _ in
@@ -66,12 +74,12 @@ import Combine
     /// Every opening starts from the whole history with the newest item selected.
     func reset() {
         waiting.removeAll()
-        query = ""; kind = nil; pinnedOnly = false; notice = nil
+        query = ""; kind = nil; pinnedOnly = false; notice = nil; tip = nil; showsShortcuts = false
         restart()
     }
     func setQuery(_ value: String) {
         guard value != query else { return }
-        query = value; restart(after: debounce)
+        query = value; showsShortcuts = false; restart(after: debounce)
     }
     func setKind(_ value: LibraryKind?) {
         guard value != kind else { return }
@@ -232,6 +240,18 @@ import Combine
         var items = [ShelfDragItem]()
         perform { items = try LibraryTransfer.dragItems(store.records(ids), store: store) }
         return items
+    }
+    var showsKeys: Bool { firstSlot != nil }
+    func showKeys(_ on: Bool) {
+        let first = on ? max(0, firstVisibleIndex()) : nil
+        if first != firstSlot { firstSlot = first }
+    }
+    /// The numbers stay with the rows on screen while the list scrolls.
+    func listScrolled() { if showsKeys { showKeys(true) } }
+    /// Counted from zero, like `id(atVisibleSlot:)`.
+    func visibleSlot(of id: UUID) -> Int? {
+        guard let firstSlot, let index = index(of: id), (0..<9).contains(index - firstSlot) else { return nil }
+        return index - firstSlot
     }
     func id(atVisibleSlot slot: Int) -> UUID? {
         let index = max(0, firstVisibleIndex()) + slot

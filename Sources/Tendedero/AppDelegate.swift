@@ -142,6 +142,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             })
         let window = QuickPanelWindow(model: model, capture: capture, reduceMotion: reduceMotion)
         window.onCommand = { [weak self] in self?.perform($0) }
+        window.onTeach = { [weak self] in self?.teach($0, byKey: $1) }
         window.onResignKey = { [weak self] in self?.closePanelIfAbandoned() }
         window.onBeforeMouseKeyFocus = { [weak self] in self?.capturePasteTarget() }
         model.onVisibleLinks = { [weak self] in self?.metadataService?.request($0) }
@@ -458,7 +459,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
-    func setRevealed(_ on: Bool, restoreApplication: Bool = true) {
+    func setRevealed(_ on: Bool, restoreApplication: Bool = true, fromMenu: Bool = false) {
         // While macOS asks who is there, the panel can close but not open over another app.
         guard on != isRevealed, !(on && isOpeningProtected), let panel = quickPanel, let model = panelModel else { return }
         if !on { panelDismissals += 1 }
@@ -467,6 +468,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             withPasteTargetForFocusHandoff {
                 model.reset()
                 model.notice = unseenNotice; unseenNotice = nil
+                model.tip = model.coach.startOpening(fromMenu: fromMenu)
                 panel.present(on: QuickPanelWindow.screenUnderPointer())
                 panel.focusSearch()
             }
@@ -513,6 +515,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func perform(_ command: QuickPanelCommand) {
         guard let model = panelModel else { return }
+        if model.showsShortcuts {
+            // The rows are out of sight, so no key may act on them.
+            model.showsShortcuts = false
+            switch command { case .filter, .pinnedOnly, .library, .settings, .actions: break; default: return }
+        }
         switch command {
         case let .move(delta, extending): model.move(delta, extending: extending)
         case let .filter(delta): model.cycleKind(delta)
@@ -527,6 +534,54 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 self.performOnRows(command, model: model)
             }
         }
+    }
+
+    /// Counts a key that is about to do something, and names the key after the
+    /// same thing was done another way.
+    private func teach(_ command: QuickPanelCommand, byKey: Bool) {
+        guard let model = panelModel else { return }
+        if byKey { model.tip = nil }
+        guard !model.showsShortcuts, let shortcut = TaughtShortcut(command), hasEffect(command, model: model) else { return }
+        if byKey { model.coach.recordUse(shortcut) }
+        // The Actions button and the edit button carry their key already.
+        else if shortcut != .actions, shortcut != .edit { teach(shortcut) }
+    }
+    private func teach(_ shortcut: TaughtShortcut) {
+        if let tip = panelModel?.coach.suggest(shortcut) { panelModel?.tip = tip }
+    }
+    private func hasEffect(_ command: QuickPanelCommand, model: QuickPanelModel) -> Bool {
+        switch command {
+        case let .copySlot(slot): model.id(atVisibleSlot: slot) != nil
+        case .edit: model.editableRow != nil
+        case .undo: model.store.canUndoShelfRemoval
+        case .openLink: model.actionIDs.count == 1 && model.rows.first { $0.id == model.actionIDs.first }?.kind == .link
+        case .copy, .copyAndClose, .paste, .pasteText, .pin, .remove, .preview, .actions: !model.actionIDs.isEmpty
+        default: true
+        }
+    }
+    /// The panel's key for something chosen from its Actions list.
+    private static func taught(_ action: ActionBarAction) -> TaughtShortcut? {
+        switch action {
+        case .keyboard(.copy): .copyOnly
+        case .keyboard(.paste): .paste
+        case .keyboard(.pasteImageText): .pasteText
+        case .keyboard(.preview): .preview
+        case .keyboard(.markup), .keyboard(.editText): .edit
+        case .keyboard(.pin): .pin
+        case .keyboard(.pinnedOnly): .pinnedOnly
+        case .keyboard(.removeFromLine): .remove
+        case .keyboard(.undoRemoveFromLine): .undo
+        case .keyboard(.open): .openLink
+        case .keyboard(.library): .library
+        case .menu(.settings): .settings
+        default: nil
+        }
+    }
+
+    private func showShortcutList() {
+        setRevealed(true)
+        guard isRevealed else { return }
+        panelModel?.showsShortcuts = true; focusPanel()
     }
 
     private func performOnRows(_ command: QuickPanelCommand, model: QuickPanelModel) {
@@ -719,7 +774,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         defer { clearResolvedShortcutWarning() }
         hotKey = nil
         guard let shortcut = Shortcut.current else { return }
-        hotKey = HotKey(shortcut) { [weak self] in self?.toggle() }
+        hotKey = HotKey(shortcut) { [weak self] in
+            guard let self else { return }
+            if !self.isRevealed { self.panelModel?.coach.recordUse(.open) }
+            self.toggle()
+        }
     }
 
     private func changeShortcut() {
@@ -806,7 +865,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         identity.isEnabled = false
         menu.addItem(identity)
         menu.addItem(.separator())
-        let toggleItem = ClosureMenuItem(isRevealed ? L("Hide panel") : L("Show panel")) { [weak self] in self?.toggle() }
+        let toggleItem = ClosureMenuItem(isRevealed ? L("Hide panel") : L("Show panel")) { [weak self] in
+            guard let self else { return }
+            if self.isRevealed { self.toggle() } else { self.setRevealed(true, fromMenu: true) }
+        }
         toggleItem.isEnabled = startupError == nil
         if let shortcut = Shortcut.current, shortcut.key.count == 1 {
             toggleItem.keyEquivalent = shortcut.key
@@ -1493,6 +1555,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func performActionBar(_ action: ActionBarAction, snapshot: ActionBarSnapshot) {
         guard flushPreviewEdits(), libraryController?.flush() ?? true else { return }
+        if snapshot.origin == .panel, let shortcut = Self.taught(action) { teach(shortcut) }
         switch action {
         case let .keyboard(action): performActionBarKeyboard(action, snapshot: snapshot)
         case let .menu(action): performActionBarMenu(action, snapshot: snapshot)
@@ -1693,6 +1756,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         case .markupFinish: markup(.finishEditing)
         case .markupStyles: markup(.styles)
         case .toggleLine: toggle()
+        case .shortcutList: showShortcutList()
         case .copyLatestImage: copyLatest()
         case .openScreenshotsFolder: NSWorkspace.shared.open(watcher?.folder ?? line.historyFiles.inbox)
         case .pauseCapture: capture.togglePause()

@@ -60,6 +60,8 @@ Kendin derlersen bu adım gerekmez.
 | `⌘L / ⌘, / ⌘K` | Kütüphane / Ayarlar / diğer tüm işlemler |
 | `Esc` | Önce aramayı temizle, sonra kapat |
 
+Heybe bu tuşları sen çalışırken öğretir. Bir işi fareyle veya Eylemler listesinden yapınca panelin altında tuşu yazar; o tuşu üç kez kullanınca hatırlatmayı bırakır. `⌘` tuşunu basılı tutarsan tuşları ve satır numaralarını görürsün; tam liste `⌘K` → Panel kısayolları'nda. Ayarlar → Klavye kısayolları → Kısayolları öğret'ten kapatabilirsin.
+
 Panel tuşları sabittir. Kütüphane ve önizleme tuşları Ayarlar → Klavye kısayolları'ndan değiştirilebilir veya kapatılabilir.
 
 ## Kütüphane, önizleme ve düzenleme

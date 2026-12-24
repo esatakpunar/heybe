@@ -517,3 +517,12 @@
 "Show a preview card" = "Önizleme kartını göster";
 "Copy automatically" = "Otomatik kopyala";
 "Copying automatically replaces what is on the clipboard. Screen recordings are never copied automatically." = "Otomatik kopyalama panodakinin yerine geçer. Ekran kayıtları hiçbir zaman otomatik kopyalanmaz.";
+"Copy that row" = "O satırı kopyala";
+"Copy, keep the panel open" = "Kopyala, panel açık kalsın";
+"Next type" = "Sonraki tür";
+"Next time:" = "Bir dahaki sefere:";
+"%1$d of %2$d learned. A key counts after three uses." = "%2$d kısayoldan %1$d tanesi öğrenildi. Üç kullanımda öğrenilmiş sayılır.";
+"Learned" = "Öğrenildi";
+"Panel shortcuts" = "Panel kısayolları";
+"Teach shortcuts" = "Kısayolları öğret";
+"After you use the mouse or the Actions list, the panel names the key for it. Holding ⌘ shows the keys. Only how often you used each key is stored, on this Mac." = "Fareyi veya Eylemler listesini kullandığında panel o işin tuşunu gösterir. ⌘ basılı tutulunca tuşlar görünür. Yalnızca her tuşu kaç kez kullandığın bu Mac'te saklanır.";

@@ -517,3 +517,12 @@
 "Show a preview card" = "Mostrar um cartão de prévia";
 "Copy automatically" = "Copiar automaticamente";
 "Copying automatically replaces what is on the clipboard. Screen recordings are never copied automatically." = "A cópia automática substitui o que está na área de transferência. Gravações de tela nunca são copiadas automaticamente.";
+"Copy that row" = "Copiar essa linha";
+"Copy, keep the panel open" = "Copiar sem fechar o painel";
+"Next type" = "Próximo tipo";
+"Next time:" = "Da próxima vez:";
+"%1$d of %2$d learned. A key counts after three uses." = "%1$d de %2$d aprendidos. Uma tecla conta após três usos.";
+"Learned" = "Aprendido";
+"Panel shortcuts" = "Atalhos do painel";
+"Teach shortcuts" = "Ensinar os atalhos";
+"After you use the mouse or the Actions list, the panel names the key for it. Holding ⌘ shows the keys. Only how often you used each key is stored, on this Mac." = "Depois que você usa o mouse ou a lista de ações, o painel mostra a tecla correspondente. Segurar ⌘ mostra as teclas. Só é guardado, neste Mac, quantas vezes você usou cada tecla.";

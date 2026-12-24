@@ -244,6 +244,7 @@ private struct SettingsView: View {
         }
     }
 
+    private var coach: ShortcutCoach { .init(defaults: line.library?.defaults ?? .standard) }
     private var screenshotCard: ScreenshotCardSettings { .init(defaults: line.library?.defaults ?? .standard) }
     private var sources: some View {
         Group {
@@ -344,6 +345,11 @@ private struct SettingsView: View {
             Section(L("Show or hide the panel")) {
                 LabeledContent(L("Shortcut")) { Text(Shortcut.current?.display ?? L("None")).monospaced() }
                 Button(L("Change Shortcut…"), action: model.changeToggleShortcut)
+            }
+            Section {
+                Toggle(L("Teach shortcuts"), isOn: model.binding(get: { coach.isEnabled }, set: { coach.isEnabled = $0 }))
+            } footer: {
+                Text(L("After you use the mouse or the Actions list, the panel names the key for it. Holding ⌘ shows the keys. Only how often you used each key is stored, on this Mac.")).font(.caption).foregroundStyle(.secondary)
             }
             Section(L("Copy latest image")) {
                 Picker(L("Copy-latest shortcut"), selection: model.binding(get: { model.copyShortcutChoice }, set: {

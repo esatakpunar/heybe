@@ -31,7 +31,7 @@ enum ActionBarMenuAction: String, CaseIterable {
     case searchAll, searchText, searchVisual, daysAny, days7, days30
     case refreshLink, openFile, quickLook, revealFile, saveToDesktop, trimVideo
     case resetZoom, markupUndo, markupRedo, markupDelete, markupClear, markupSave, markupFinish, markupStyles
-    case toggleLine, copyLatestImage, openScreenshotsFolder, pauseCapture, checkUpdates, installUpdate, upstreamReleases, quit
+    case toggleLine, shortcutList, copyLatestImage, openScreenshotsFolder, pauseCapture, checkUpdates, installUpdate, upstreamReleases, quit
 }
 
 @MainActor enum ActionBarCatalog {
@@ -426,7 +426,7 @@ enum ActionBarMenuAction: String, CaseIterable {
         case .installUpdate: return require(c.canInstallUpdate, L("No update available"))
         case .clearUnsavedHistory: return require(c.libraryAvailable, L("Library unavailable"))
         case .settings, .settingsGeneral, .settingsHistory, .settingsSources, .settingsShortcuts, .settingsAbout,
-             .toggleLine, .openScreenshotsFolder, .upstreamReleases, .quit: return (true, "")
+             .toggleLine, .shortcutList, .openScreenshotsFolder, .upstreamReleases, .quit: return (true, "")
         }
     }
 
@@ -536,6 +536,7 @@ enum ActionBarMenuAction: String, CaseIterable {
         case .markupFinish: return (L("Done") + " · " + L("Image markup"), markup, "checkmark", ["done", "finish", "markup", "bitti", "tamamla", "işaretleme"])
         case .markupStyles: return (L("Annotation style"), markup, "slider.horizontal.3", ["style", "color", "width", "fill", "font", "annotation", "stil", "renk", "kalınlık", "dolgu", "yazı", "işaretleme"])
         case .toggleLine: return (L("Show panel"), app, "rectangle.3.group", ["show", "hide", "shelf", "line", "göster", "gizle", "askı"])
+        case .shortcutList: return (L("Panel shortcuts"), app, "keyboard", ["keyboard", "shortcuts", "keys", "learn", "help", "klavye", "kısayol", "tuş", "öğren", "yardım"])
         case .copyLatestImage: return (L("Copy latest image"), app, "doc.on.doc", ["copy", "latest", "image", "kopyala", "son", "görsel"])
         case .openScreenshotsFolder: return (L("Open screenshots folder"), app, "folder", ["screenshots", "folder", "open", "ekran görüntüsü", "klasör", "aç"])
         case .pauseCapture: return (L("Pause clipboard for 1 hour"), app, "pause.circle", ["pause", "resume", "stop", "private", "capture", "duraklat", "devam", "durdur", "gizli", "kayıt"])

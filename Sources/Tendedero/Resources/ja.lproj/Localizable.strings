@@ -517,3 +517,12 @@
 "Show a preview card" = "プレビューカードを表示";
 "Copy automatically" = "自動でコピー";
 "Copying automatically replaces what is on the clipboard. Screen recordings are never copied automatically." = "自動コピーはクリップボードの内容を置き換えます。画面収録が自動でコピーされることはありません。";
+"Copy that row" = "その行をコピー";
+"Copy, keep the panel open" = "パネルを閉じずにコピー";
+"Next type" = "次の種類";
+"Next time:" = "次回は:";
+"%1$d of %2$d learned. A key counts after three uses." = "%2$d個中%1$d個を習得。3回使うと習得になります。";
+"Learned" = "習得済み";
+"Panel shortcuts" = "パネルのショートカット";
+"Teach shortcuts" = "ショートカットを案内";
+"After you use the mouse or the Actions list, the panel names the key for it. Holding ⌘ shows the keys. Only how often you used each key is stored, on this Mac." = "マウスやアクションの一覧を使うと、対応するキーをパネルに表示します。⌘を押し続けるとキーが表示されます。保存されるのは各キーの使用回数だけで、このMacの中にとどまります。";

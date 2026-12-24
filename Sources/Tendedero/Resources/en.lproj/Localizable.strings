@@ -517,3 +517,12 @@
 "Show a preview card" = "Show a preview card";
 "Copy automatically" = "Copy automatically";
 "Copying automatically replaces what is on the clipboard. Screen recordings are never copied automatically." = "Copying automatically replaces what is on the clipboard. Screen recordings are never copied automatically.";
+"Copy that row" = "Copy that row";
+"Copy, keep the panel open" = "Copy, keep the panel open";
+"Next type" = "Next type";
+"Next time:" = "Next time:";
+"%1$d of %2$d learned. A key counts after three uses." = "%1$d of %2$d learned. A key counts after three uses.";
+"Learned" = "Learned";
+"Panel shortcuts" = "Panel shortcuts";
+"Teach shortcuts" = "Teach shortcuts";
+"After you use the mouse or the Actions list, the panel names the key for it. Holding ⌘ shows the keys. Only how often you used each key is stored, on this Mac." = "After you use the mouse or the Actions list, the panel names the key for it. Holding ⌘ shows the keys. Only how often you used each key is stored, on this Mac.";

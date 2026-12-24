@@ -10,8 +10,13 @@ import SwiftUI
 
     let searchField = NSTextField()
     var onCommand: ((QuickPanelCommand) -> Void)?
+    /// Runs before `onCommand`, with whether a key asked for the command.
+    var onTeach: ((QuickPanelCommand, _ byKey: Bool) -> Void)?
     var onResignKey: (() -> Void)?
     var onBeforeMouseKeyFocus: (() -> Void)?
+    /// Long enough that ⌘E or ⌘K never makes the keys flash.
+    static let holdDelay: TimeInterval = 0.5
+    private var hold: DispatchWorkItem?
     private let model: QuickPanelModel
     private let reduceMotion: () -> Bool
     private var subscriptions = Set<AnyCancellable>()
@@ -40,7 +45,7 @@ import SwiftUI
         backdrop.material = .popover; backdrop.state = .active; backdrop.blendingMode = .behindWindow
         backdrop.maskImage = Self.mask
         let host = NSHostingView(rootView: QuickPanelView(model: model, searchField: searchField, capture: capture) { [weak self] in
-            self?.onCommand?($0)
+            self?.onPointerCommand($0)
         })
         host.sizingOptions = []; host.frame = backdrop.bounds; host.autoresizingMask = [.width, .height]
         backdrop.addSubview(host); contentView = backdrop
@@ -86,7 +91,7 @@ import SwiftUI
     }
     /// Leaves at once: a fading panel would still own the keyboard and take
     /// the ⌘V that follows a copy.
-    func dismiss() { orderOut(nil) }
+    func dismiss() { hideKeys(); orderOut(nil) }
 
     func focusSearch() {
         if searchField.currentEditor() == nil { makeFirstResponder(searchField) }
@@ -100,21 +105,35 @@ import SwiftUI
         let state = QuickPanelKeyState(queryIsEmpty: searchField.stringValue.isEmpty,
             hasTextSelection: (editor?.selectedRange().length ?? 0) > 0, isComposing: editor?.hasMarkedText() == true)
         guard let command = QuickPanelKey.command(for: event, state: state) else { return false }
+        if !event.isARepeat { onTeach?(command, true) }
         onCommand?(command); return true
     }
+    func onPointerCommand(_ command: QuickPanelCommand) { onTeach?(command, false); onCommand?(command) }
+
+    /// Holding Command alone shows which keys do what.
+    private func commandChanged(_ event: NSEvent) {
+        hideKeys()
+        guard event.modifierFlags.intersection([.command, .option, .control, .shift]) == .command, model.coach.isEnabled else { return }
+        let work = DispatchWorkItem { [weak self] in self?.model.showKeys(true) }
+        hold = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.holdDelay, execute: work)
+    }
+    private func hideKeys() { hold?.cancel(); hold = nil; model.showKeys(false) }
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         route(event) || super.performKeyEquivalent(with: event)
     }
     override func sendEvent(_ event: NSEvent) {
         if event.type == .leftMouseDown, !isKeyWindow { onBeforeMouseKeyFocus?() }
+        if event.type == .flagsChanged { commandChanged(event) }
         if event.type == .keyDown {
+            hold?.cancel()
             if route(event) { return }
             // Clicking a row or a filter must not strand later typing.
             focusSearch()
         }
         super.sendEvent(event)
     }
-    override func resignKey() { super.resignKey(); onResignKey?() }
+    override func resignKey() { super.resignKey(); hideKeys(); onResignKey?() }
 
     func controlTextDidChange(_ notification: Notification) { model.setQuery(searchField.stringValue) }
 }

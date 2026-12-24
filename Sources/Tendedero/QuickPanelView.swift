@@ -19,7 +19,7 @@ struct QuickPanelView: View {
         VStack(spacing: 0) {
             header
             Divider()
-            if model.rows.isEmpty { placeholder } else { list }
+            if model.showsShortcuts { QuickPanelShortcutList(coach: model.coach) } else if model.rows.isEmpty { placeholder } else { list }
             Divider()
             footer
         }
@@ -39,7 +39,7 @@ struct QuickPanelView: View {
             HStack(spacing: 2) {
                 ForEach(QuickPanelModel.kinds, id: \.self) { kind in
                     let active = model.kind == kind
-                    Button { model.setKind(kind) } label: {
+                    Button { choose(kind) } label: {
                         Text(Self.title(kind)).font(.system(size: 12, weight: active ? .semibold : .regular))
                             .foregroundStyle(active ? .primary : .secondary)
                             .padding(.horizontal, 8).padding(.vertical, 4)
@@ -49,6 +49,10 @@ struct QuickPanelView: View {
                 }
             }.fixedSize()
         }.padding(.horizontal, 16).frame(height: 52)
+    }
+    private func choose(_ kind: LibraryKind?) {
+        guard let from = QuickPanelModel.kinds.firstIndex(of: model.kind), let to = QuickPanelModel.kinds.firstIndex(of: kind), from != to else { return }
+        send(.filter(to - from))
     }
     static func title(_ kind: LibraryKind?) -> String {
         switch kind { case nil: L("All"); case .image: L("Images"); case .text: L("Texts"); case .link: L("Links") }
@@ -61,7 +65,7 @@ struct QuickPanelView: View {
                     LazyVStack(spacing: 0) {
                         ForEach(model.rows) { record in
                             QuickPanelRow(record: record, now: time.date, selected: model.selectedIDs.contains(record.id),
-                                          model: model, send: send)
+                                          slot: model.visibleSlot(of: record.id), model: model, send: send)
                                 .frame(height: Self.rowHeight).id(record.id)
                                 .onAppear { model.rowBecameVisible(record.id) }
                         }
@@ -96,6 +100,20 @@ struct QuickPanelView: View {
             if let notice = model.notice {
                 Text(notice).lineLimit(1).truncationMode(.tail).foregroundStyle(.primary).help(notice)
                 Spacer()
+                if let tip = model.tip { tipText(tip) }
+            } else if model.showsShortcuts {
+                Text(String(format: L("%1$d of %2$d learned. A key counts after three uses."), learned, shortcuts.count)).monospacedDigit().lineLimit(1)
+                Spacer()
+                Button { send(.cancel) } label: { hint("Esc", L("Close")) }.buttonStyle(.plain)
+            } else if model.showsKeys {
+                ViewThatFits(in: .horizontal) {
+                    keys([.paste, .edit, .pin, .remove, .library, .actions]); keys([.paste, .edit, .pin, .library, .actions]); keys([.paste, .edit, .pin, .actions])
+                }
+                Spacer(minLength: 0)
+            } else if let tip = model.tip {
+                tipText(tip)
+                Spacer()
+                Button { send(.actions) } label: { hint("⌘K", L("Actions")) }.buttonStyle(.plain)
             } else {
                 hint("↵", L("Copy")); hint("⌘↵", L("Paste")); hint("Space", L("Preview"))
                 if let row = model.editableRow {
@@ -107,8 +125,46 @@ struct QuickPanelView: View {
             }
         }.font(.system(size: 11)).foregroundStyle(.secondary).padding(.horizontal, 16).frame(height: 32)
     }
+    private var shortcuts: [TaughtShortcut] { TaughtShortcut.allCases.filter { $0.key != nil } }
+    private var learned: Int { shortcuts.filter(model.coach.isLearned).count }
+    private func keys(_ shortcuts: [TaughtShortcut]) -> some View {
+        HStack(spacing: 14) { ForEach(shortcuts, id: \.self) { hint($0.key ?? "", $0.title) } }
+    }
+    private func tipText(_ tip: TaughtShortcut) -> some View {
+        HStack(spacing: 5) {
+            Image(systemName: "keyboard").accessibilityHidden(true)
+            Text(L("Next time:"))
+            Text(tip.key ?? "").fontWeight(.semibold)
+            Text(tip.title)
+        }.foregroundStyle(.tint).lineLimit(1).fixedSize().accessibilityElement(children: .combine)
+    }
     private func hint(_ key: String, _ title: String) -> some View {
         HStack(spacing: 4) { Text(key).fontWeight(.semibold); Text(title) }.fixedSize().contentShape(Rectangle())
+    }
+}
+
+/// Every key of the panel on one page, with a check mark on the ones in use.
+struct QuickPanelShortcutList: View {
+    let coach: ShortcutCoach
+    var body: some View {
+        let shortcuts = TaughtShortcut.allCases.filter { $0.key != nil }, half = (shortcuts.count + 1) / 2
+        HStack(alignment: .top, spacing: 24) {
+            column(shortcuts.prefix(half)); column(shortcuts.dropFirst(half))
+        }.padding(.horizontal, 20).padding(.vertical, 16).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+    private func column(_ shortcuts: ArraySlice<TaughtShortcut>) -> some View {
+        VStack(spacing: 0) {
+            ForEach(shortcuts, id: \.self) { shortcut in
+                let learned = coach.isLearned(shortcut)
+                HStack(spacing: 8) {
+                    Text(shortcut.key ?? "").font(.system(size: 12, weight: .semibold)).frame(width: 58, alignment: .trailing)
+                    Text(shortcut.title).font(.system(size: 12)).lineLimit(1).truncationMode(.tail).help(shortcut.title)
+                    Spacer(minLength: 4)
+                    Image(systemName: "checkmark").font(.system(size: 10, weight: .bold)).foregroundStyle(.tint)
+                        .opacity(learned ? 1 : 0).accessibilityLabel(L("Learned")).accessibilityHidden(!learned)
+                }.frame(height: 34).accessibilityElement(children: .combine)
+            }
+        }.frame(maxWidth: .infinity)
     }
 }
 
@@ -116,7 +172,8 @@ struct QuickPanelView: View {
 private struct QuickPanelScrollProbe: NSViewRepresentable {
     let model: QuickPanelModel
     func makeNSView(context: Context) -> NSView {
-        let view = NSView()
+        let view = QuickPanelScrollProbeView()
+        view.onScroll = { [weak model] in model?.listScrolled() }
         model.firstVisibleIndex = { [weak view] in
             guard let view, let clip = view.enclosingScrollView?.contentView else { return 0 }
             let offset = clip.bounds.minY - view.convert(view.bounds, to: clip).minY
@@ -126,6 +183,18 @@ private struct QuickPanelScrollProbe: NSViewRepresentable {
         return view
     }
     func updateNSView(_ view: NSView, context: Context) {}
+}
+
+private final class QuickPanelScrollProbeView: NSView {
+    var onScroll: (() -> Void)?
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        NotificationCenter.default.removeObserver(self)
+        guard window != nil, let clip = enclosingScrollView?.contentView else { return }
+        clip.postsBoundsChangedNotifications = true
+        NotificationCenter.default.addObserver(self, selector: #selector(scrolled), name: NSView.boundsDidChangeNotification, object: clip)
+    }
+    @objc private func scrolled() { onScroll?() }
 }
 
 private struct QuickPanelSearchField: NSViewRepresentable {
@@ -138,6 +207,8 @@ struct QuickPanelRow: View {
     let record: LibraryRecord
     let now: Date
     let selected: Bool
+    /// Which number key copies this row, while the keys are shown.
+    var slot: Int?
     let model: QuickPanelModel
     let send: (QuickPanelCommand) -> Void
 
@@ -148,8 +219,13 @@ struct QuickPanelRow: View {
             if record.isProtected { Text(verbatim: "••••••").font(.system(size: 13)).opacity(0.6).fixedSize().accessibilityHidden(true) }
             Spacer(minLength: 12)
             if record.favorite { Image(systemName: "pin.fill").font(.system(size: 10)).accessibilityLabel(L("Favorites")) }
+            // The key takes the place of the date, so the title does not move.
             Text(Self.age(record.createdAt, now: now)).font(.system(size: 11)).monospacedDigit().fixedSize()
                 .foregroundStyle(selected ? AnyShapeStyle(.white.opacity(0.8)) : AnyShapeStyle(.secondary))
+                .opacity(slot == nil ? 1 : 0)
+                .overlay(alignment: .trailing) {
+                    if let slot { Text(verbatim: "⌘\(slot + 1)").font(.system(size: 12, weight: .semibold)).monospacedDigit().fixedSize() }
+                }
         }
         .foregroundStyle(selected ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
         .padding(.horizontal, 8).frame(maxHeight: .infinity)

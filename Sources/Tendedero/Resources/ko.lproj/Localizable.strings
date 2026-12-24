@@ -517,3 +517,12 @@
 "Show a preview card" = "미리보기 카드 표시";
 "Copy automatically" = "자동으로 복사";
 "Copying automatically replaces what is on the clipboard. Screen recordings are never copied automatically." = "자동 복사는 클립보드의 내용을 대체합니다. 화면 기록은 자동으로 복사되지 않습니다.";
+"Copy that row" = "해당 행 복사";
+"Copy, keep the panel open" = "패널을 닫지 않고 복사";
+"Next type" = "다음 종류";
+"Next time:" = "다음에는:";
+"%1$d of %2$d learned. A key counts after three uses." = "%2$d개 중 %1$d개 익힘. 세 번 사용하면 익힌 것으로 봅니다.";
+"Learned" = "익힘";
+"Panel shortcuts" = "패널 단축키";
+"Teach shortcuts" = "단축키 알려주기";
+"After you use the mouse or the Actions list, the panel names the key for it. Holding ⌘ shows the keys. Only how often you used each key is stored, on this Mac." = "마우스나 동작 목록을 사용하면 패널이 해당 키를 알려줍니다. ⌘를 누르고 있으면 키가 표시됩니다. 각 키를 사용한 횟수만 이 Mac에 저장됩니다.";

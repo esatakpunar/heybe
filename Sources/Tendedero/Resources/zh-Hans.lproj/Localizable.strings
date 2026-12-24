@@ -517,3 +517,12 @@
 "Show a preview card" = "显示预览卡片";
 "Copy automatically" = "自动复制";
 "Copying automatically replaces what is on the clipboard. Screen recordings are never copied automatically." = "自动复制会替换剪贴板中的内容。屏幕录制绝不会自动复制。";
+"Copy that row" = "复制该行";
+"Copy, keep the panel open" = "复制并保持面板打开";
+"Next type" = "下一类型";
+"Next time:" = "下次试试：";
+"%1$d of %2$d learned. A key counts after three uses." = "已掌握 %1$d/%2$d 个。使用三次即算掌握。";
+"Learned" = "已掌握";
+"Panel shortcuts" = "面板快捷键";
+"Teach shortcuts" = "教我使用快捷键";
+"After you use the mouse or the Actions list, the panel names the key for it. Holding ⌘ shows the keys. Only how often you used each key is stored, on this Mac." = "使用鼠标或操作列表后，面板会提示对应的按键。按住 ⌘ 可显示按键。仅在这台 Mac 上保存每个按键的使用次数。";

@@ -60,6 +60,8 @@ Building it yourself avoids that step.
 | `⌘L / ⌘, / ⌘K` | Library / Settings / all other actions |
 | `Esc` | Clear the search, then close |
 
+Heybe teaches these keys while you work. After you do something with the mouse or the Actions list, the bottom of the panel names its key, and stops once you have used the key three times. Hold `⌘` to see the keys and the row numbers, or choose `⌘K` → Panel shortcuts for the whole list. Turn this off in Settings → Keyboard shortcuts → Teach shortcuts.
+
 Panel keys are fixed. Library and preview keys can be changed or turned off in Settings → Keyboard shortcuts.
 
 ## Library, previews and editing
