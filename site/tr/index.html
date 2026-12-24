@@ -6,31 +6,44 @@
 <title>Heybe: Mac için pano geçmişi</title>
 <meta name="description" content="Heybe, Mac&#x27;inde kopyaladığın metin, link ve görselleri aranabilir tek listede tutar. Kısayola bas, birkaç harf yaz, Return&#x27;e bas.">
 <link rel="icon" type="image/svg+xml" href="../assets/heybe.svg">
+<link rel="preload" href="../assets/handjet.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/style.css">
 <link rel="alternate" hreflang="en" href="../">
-<script defer src="../assets/panel.js"></script>
+<script type="application/json" id="words">{"tasks": {"search": "“kapı” yaz. Biniş kartı çıkar, çünkü Heybe görsellerin içindeki yazıyı da okur.", "pasteText": "Biniş kartının resmini değil, içindeki yazıyı mesaja koy.", "hold": "⌘ tuşunu biraz basılı tut. Her satırın numarası, altta da diğer tuşlar görünür.", "slot": "Bir satırı üstüne gitmeden, numarasıyla kopyala. Numaraya tıklayabilirsin de.", "copy": "Seçili satırı kopyala. Panel kapanır, imleç mesaja döner.", "pin": "Seçili satırı sabitle; eski kopyalar silinirken o kalır.", "filter": "Türler arasında gez: tümü, görseller, metinler, linkler.", "preview": "Seçili satıra yakından bak. Aynı tuş kapatır.", "paste": "Seçili satırı doğrudan mesaja yapıştır.", "remove": "Seçili satırı listeden kaldır.", "undo": "Kaldırdığın satırı geri getir.", "open": "Paneli aç. Mac'inde her uygulamada, tam ekranda da çalışır."}, "finished": "On iki tuşun hepsini kullandın, bordür tamamlandı. Masa hâlâ senin, oynamaya devam et.", "press": "Benim için yap: %s", "learned": "kullanıldı", "tip": "Bir dahaki sefere: %k %s", "pasteNow": "“%s” kopyalandı. Şimdi mesaja yapıştır.", "pinned": "Sabitlendi", "unpinned": "Sabitleme kaldırıldı", "removed": "Listeden kaldırıldı", "restored": "Listeye geri geldi", "noText": "(Bu görselde yazı yok)", "sample": "kapı", "shot": {"copied": "Kopyalandı. Hemen yapıştırabilirsin.", "taken": "Mac'te bu görüntü artık listende ve panonda olurdu. Şimdi karttan düzenle veya metnini kopyala.", "small": "Çok küçük oldu. Resmin daha büyük bir kısmının üstünden sürükle.", "copiedImage": "Görüntü yeniden kopyalandı.", "copiedText": "Metin kopyalandı.", "noText": "Bu kısımda okunabilir yazı yok.", "text": "Heybe resimden şunu okudu: %s", "kept": "Kart gitti, görüntü listende duruyor.", "editing": "Başkalarının görmemesi gereken yerin üstünden sürükle; örneğin rezervasyon kodunun. Bir şeyi göstermek için Ok'u seç.", "copiedEdit": "Düzenlendi ve kopyalandı.", "saved": "Düzenlenen görüntü kopyalandı, orijinali saklandı. Metni kopyala'yı dene: pikselleştirdiğin yer artık metinde yok.", "pass": {"title": "Biniş kartı", "from": "İstanbul", "to": "Lizbon", "nameLabel": "Yolcu", "name": "Defne Kaya", "gateLabel": "Kapı", "gate": "B14", "seatLabel": "Koltuk", "seat": "12A", "timeLabel": "Biniş", "time": "10:45", "codeLabel": "Rezervasyon kodu", "code": "QX7R2M"}}, "caps": {"search": ["k", "a", "p", "ı"], "pasteText": ["⇧", "⌘", "↵"], "hold": ["⌘"], "slot": ["⌘", "1–9"], "copy": ["↵"], "pin": ["⌘", "P"], "filter": ["Tab"], "preview": ["Space"], "paste": ["⌘", "↵"], "remove": ["⌘", "⌫"], "undo": ["⌘", "Z"], "open": ["⌃", "⌥", "V"]}, "names": {"search": "Ara", "pasteText": "Görseldeki metni yapıştır", "hold": "Tuşları göster", "slot": "O satırı kopyala", "copy": "Kopyala", "pin": "Sabitle", "filter": "Sonraki tür", "preview": "Önizle", "paste": "Yapıştır", "remove": "Kaldır", "undo": "Geri al", "open": "Aç"}}</script>
+<script defer src="../assets/desk.js"></script>
+<script defer src="../assets/shot.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">İçeriğe geç</a>
-<header><div class="wrap">
-  <a class="brand" href="./"><img src="../assets/heybe.svg" alt="" width="34" height="34">Heybe</a>
-  <a href="#keys">Tuşlar</a>
+<header class="field"><div class="wrap">
+  <a class="brand" href="./"><img src="../assets/heybe.svg" alt="" width="36" height="36">Heybe</a>
+  <a class="wide" href="#desk">Dene</a>
+  <a class="wide" href="#shots">Ekran görüntüsü</a>
   <a href="#build">İndir</a>
   <a href="../" hreflang="en" lang="en">English</a>
 </div></header>
 <main id="main">
+<div class="field">
 <div class="hero wrap">
-  <h1>Kopyaladığın her&nbsp;şey bir kısayol ötede.</h1>
-  <p>Heybe, Mac'inde kopyaladığın metin, link ve görselleri tek listede tutar. ⌃⌥V'ye bas, birkaç harf yaz, Return'e bas ve kaldığın yerden devam et.</p>
-  <div class="panel" role="group" aria-label="Heybe panelini örnek içerikle dene" data-copied="Return “%s” öğesini kopyalar ve paneli kapatır">
+  <h1>Kopyaladığın her şey bir kısayol ötede.</h1>
+  <p>Heybe, Mac'inde kopyaladığın metin, link ve görselleri tek listede tutar, tuşlarını da sen kullandıkça öğretir. Aşağıdaki masa çalışıyor; önce burada dene.</p>
+  <a class="get" href="https://github.com/esatakpunar/heybe/releases">Mac için indir</a>
+</div>
+<div class="wrap" id="desk">
+  <div class="tray" hidden><p role="status"></p><button class="caps" type="button"></button></div>
+  <div class="desk" role="group" aria-label="Heybe paneli açık, örnek bir Mac masaüstü">
+    <div class="menubar"><button type="button" aria-expanded="true" aria-label="Paneli aç veya kapat"><svg width="17" height="17" viewBox="4 13 92 92" fill="currentColor" aria-hidden="true"><path d="M56.0 57.4L53.7 40.0L25.2 40.0C26.1 30.4 30.9 27.0 42.0 27.0L62.0 27.0C72.0 27.0 76.1 30.2 76.8 40.0L60.7 40.0L64.9 70.9C65.0 71.2 65.0 71.5 65.0 71.8C65.0 73.2 64.9 74.5 64.8 75.7C65.7 75.9 66.8 76.0 68.0 76.0L84.0 76.0C92.0 76.0 96.0 72.0 96.0 64.0L92.8 40.0L90.9 40.0C89.6 22.1 79.9 13.0 62.0 13.0L42.0 13.0C23.2 13.0 12.5 22.1 11.2 40.0L8.3 40.0L6.0 57.4C22.7 68.2 39.3 68.2 56.0 57.4ZM23.0 55.0L31.0 47.0L39.0 55.0L31.0 63.0ZM58.0 71.8L57.1 65.0C39.8 75.0 22.2 75.0 4.9 65.0L4.0 71.8C4.0 82.6 9.4 88.0 20.2 88.0L41.8 88.0C52.6 88.0 58.0 82.6 58.0 71.8Z"/></svg>⌃⌥V</button></div>
+    <div class="draft"><label for="message">Defne'ye mesaj</label><textarea id="message" spellcheck="false" disabled>Selam Defne, yarın Lizbon'a iniyorum. </textarea><ul class="files" aria-label="Mesaja eklenenler"></ul></div>
+    <div class="panel" role="group" aria-label="Heybe">
     <div class="find">
       <svg width="17" height="17" viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="m11 11 4.500 4.500"/></svg>
       <input type="text" role="combobox" aria-expanded="true" aria-controls="rows" aria-autocomplete="list" aria-label="Pano geçmişinde ara…" placeholder="Pano geçmişinde ara…" autocomplete="off" autocapitalize="off" spellcheck="false" disabled>
       <div class="kinds"><button type="button" data-kind="" aria-pressed="true">Tümü</button><button type="button" data-kind="image" aria-pressed="false">Görseller</button><button type="button" data-kind="text" aria-pressed="false">Metinler</button><button type="button" data-kind="link" aria-pressed="false">Linkler</button></div>
     </div>
+    <div class="body">
     <ul class="rows" id="rows" role="listbox" aria-label="Örnek kopyalar">
         <li id="row-0" role="option" aria-selected="true" data-kind="text"><i class="thumb" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 3.5h12M2 8h12M2 12.5h7"/></svg></i><span>Perşembe 14.30, ikinci kat, Defne’yi sor</span><small>şimdi</small></li>
-        <li id="row-1" role="option" aria-selected="false" data-kind="image" data-inside="kapı b14 koltuk 12a istanbul lizbon"><i class="thumb" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="5" fill="#3b6ea5"/><rect x="4" y="8" width="24" height="16" rx="2" fill="#fff"/><path d="M7 12h9M7 16h6M7 20h8" stroke="#3b6ea5" stroke-width="2"/><path d="M21 11v10M24 11v10" stroke="#222" stroke-width="1.500"/></svg></i><span>Biniş kartı</span><small>4 dk. önce</small></li>
+        <li id="row-1" role="option" aria-selected="false" data-kind="image" data-text="Kapı B14, koltuk 12A, biniş 10:45" data-inside="kapı b14 koltuk 12a istanbul lizbon"><i class="thumb" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="5" fill="#3b6ea5"/><rect x="4" y="8" width="24" height="16" rx="2" fill="#fff"/><path d="M7 12h9M7 16h6M7 20h8" stroke="#3b6ea5" stroke-width="2"/><path d="M21 11v10M24 11v10" stroke="#222" stroke-width="1.500"/></svg></i><span>Biniş kartı</span><small>4 dk. önce</small></li>
         <li id="row-2" role="option" aria-selected="false" data-kind="link"><i class="thumb" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6.5 9.5 9.5 6.5M7 4.5l1.6-1.6a3.2 3.2 0 0 1 4.5 4.5L11.5 9M9 11.500l-1.600 1.600a3.200 3.200 0 0 1-4.500-4.500L4.500 7"/></svg></i><span>tr.wikipedia.org/wiki/Heybe</span><small>22 dk. önce</small></li>
         <li id="row-3" role="option" aria-selected="false" data-kind="text"><i class="thumb" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 3.5h12M2 8h12M2 12.5h7"/></svg></i><span>git switch -c fix/empty-search</span><small>1 sa. önce</small></li>
         <li id="row-4" role="option" aria-selected="false" data-kind="image" data-inside="dağ"><i class="thumb" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="5" fill="#9cc3d9"/><circle cx="22" cy="10" r="4" fill="#fff3c9"/><path d="M0 24 10 13l8 9 5-5 9 8v2a5 5 0 0 1-5 5H5a5 5 0 0 1-5-5z" fill="#3f6b57"/></svg></i><span>Kaçkarlar, sabah erken</span><small>3 sa. önce</small></li>
@@ -39,35 +52,52 @@
         <li id="row-7" role="option" aria-selected="false" data-kind="text"><i class="thumb" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 3.5h12M2 8h12M2 12.5h7"/></svg></i><span>Teşekkürler, oldu. İmzalı kopyayı bu akşam gönderirim.</span><small>evvelsi gün</small></li>
     </ul>
     <p class="none" hidden>Eşleşen içerik yok</p>
-    <div class="hints"><span class="notice" role="status"></span><span class="keys"><b>↵</b> Kopyala &ensp; <b>⌘↵</b> Yapıştır &ensp; <span class="wide"><b>Space</b> Önizleme</span></span><span class="end"><b>⌘K</b> Eylemler</span></div>
+    <div class="look" role="status" hidden></div>
+    <div class="menu" role="group" aria-label="Eylemler" hidden><button type="button" data-run="paste">Yapıştır<b>⌘↵</b></button><button type="button" data-run="pasteText">Görseldeki metni yapıştır<b>⇧⌘↵</b></button><button type="button" data-run="pin">Sabitle<b>⌘P</b></button><button type="button" data-run="remove">Listeden kaldır<b>⌘⌫</b></button></div>
+    </div>
+    <div class="hints"><span class="notice" role="status"></span><span class="keys"><b>↵</b> Kopyala &ensp; <b>⌘↵</b> Yapıştır &ensp; <span class="wide"><b>Space</b> Önizleme</span></span><span class="held" hidden><b>⌘↵</b> Yapıştır &ensp; <b>⌘P</b> Sabitle &ensp; <span class="wide"><b>⌘⌫</b> Listeden kaldır</span></span><button type="button"><b>⌘K</b> Eylemler</button></div>
+    </div>
   </div>
-  <p class="note">Bu panel çalışıyor: <kbd>kapı</kbd> yaz, biniş kartı çıksın. Heybe görsellerin içindeki yazıyı da okur. Satırlar örnektir, panona dokunulmaz.</p>
 </div>
-<div class="weave" aria-hidden="true"></div>
-<section id="keys"><div class="wrap split">
-  <div><h2>Elin klavyeden kalkmaz.</h2><p>Panel her uygulamanın üstünde, tam ekranda da açılır. İmleç arama alanında, en yeni kopya seçili gelir.</p><p>Sabitlediğin, etiketlediğin ve klasöre koyduğun öğeler geçmiş süresi dolunca da kalır. Gerisi, seçtiğin gün sayısı dolunca gider.</p><p>Tuşları ezberlemen gerekmez. Bir işi fareyle yapınca Heybe tuşunu söyler, ⌘ basılıyken de tuşları gösterir.</p><p><a href="https://github.com/esatakpunar/heybe/blob/main/README.tr.md">Tüm tuşlar README'de</a></p></div>
-  <table>
-      <tr><th scope="row"><kbd>⌃⌥V</kbd></th><td>Paneli aç veya kapat</td></tr>
-      <tr><th scope="row"><kbd>↑ ↓</kbd></th><td>Listede gez</td></tr>
-      <tr><th scope="row"><kbd>Tab</kbd></th><td>Sonraki filtre: tümü, görseller, metinler, linkler</td></tr>
-      <tr><th scope="row"><kbd>Return</kbd></th><td>Kopyala ve kapat</td></tr>
-      <tr><th scope="row"><kbd>⌘Return</kbd></th><td>Geldiğin uygulamaya yapıştır</td></tr>
-      <tr><th scope="row"><kbd>⇧⌘Return</kbd></th><td>Görselin içindeki metni yapıştır</td></tr>
-      <tr><th scope="row"><kbd>⌘1 – ⌘9</kbd></th><td>O satırı kopyala ve kapat</td></tr>
-      <tr><th scope="row"><kbd>Space</kbd></th><td>Arama boşken önizle</td></tr>
-      <tr><th scope="row"><kbd>⌘E</kbd></th><td>Görseli veya metni düzenle</td></tr>
-      <tr><th scope="row"><kbd>⌘P</kbd></th><td>Sabitle</td></tr>
-      <tr><th scope="row"><kbd>⌘⌫</kbd></th><td>Kaldır; ⌘Z geri alır</td></tr>
-  </table>
+<div class="band wrap" id="keys">
+  <ol>
+    <li><button type="button" data-key="search" aria-current="false"><svg viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true"><path class="cloth" d="M0 0h18v18H0z"/><path class="knot" d="M8 1h2v1h1v1h1v1h1v1h1v1h1v1h1v1h1v2h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5v-1H4v-1H3v-1H2v-1H1V8h1V7h1V6h1V5h1V4h1V3h1V2h1zM1 1h3v1H2v2H1zM14 1h3v3h-1V2h-2zM1 14h1v2h2v1H1zM16 14h1v3h-3v-1h2z"/><path class="eye" d="M8 5h2v1h1v1h1v1h1v2h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5V8h1V7h1V6h1z"/></svg><kbd>A–Z</kbd>Ara<span class="sr"></span></button></li>
+    <li><button type="button" data-key="pasteText" aria-current="false"><svg viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true"><path class="cloth" d="M0 0h18v18H0z"/><path class="knot" d="M8 1h2v1h1v1h1v1h1v1h1v1h1v1h1v1h1v2h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5v-1H4v-1H3v-1H2v-1H1V8h1V7h1V6h1V5h1V4h1V3h1V2h1zM1 1h3v1H2v2H1zM14 1h3v3h-1V2h-2zM1 14h1v2h2v1H1zM16 14h1v3h-3v-1h2z"/><path class="eye" d="M8 5h2v1h1v1h1v1h1v2h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5V8h1V7h1V6h1z"/></svg><kbd>⇧⌘↵</kbd>Görseldeki metni yapıştır<span class="sr"></span></button></li>
+    <li><button type="button" data-key="hold" aria-current="false"><svg viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true"><path class="cloth" d="M0 0h18v18H0z"/><path class="knot" d="M8 1h2v1h1v1h1v1h1v1h1v1h1v1h1v1h1v2h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5v-1H4v-1H3v-1H2v-1H1V8h1V7h1V6h1V5h1V4h1V3h1V2h1zM1 1h3v1H2v2H1zM14 1h3v3h-1V2h-2zM1 14h1v2h2v1H1zM16 14h1v3h-3v-1h2z"/><path class="eye" d="M8 5h2v1h1v1h1v1h1v2h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5V8h1V7h1V6h1z"/></svg><kbd>⌘</kbd>Tuşları göster<span class="sr"></span></button></li>
+    <li><button type="button" data-key="slot" aria-current="false"><svg viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true"><path class="cloth" d="M0 0h18v18H0z"/><path class="knot" d="M8 1h2v1h1v1h1v1h1v1h1v1h1v1h1v1h1v2h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5v-1H4v-1H3v-1H2v-1H1V8h1V7h1V6h1V5h1V4h1V3h1V2h1zM1 1h3v1H2v2H1zM14 1h3v3h-1V2h-2zM1 14h1v2h2v1H1zM16 14h1v3h-3v-1h2z"/><path class="eye" d="M8 5h2v1h1v1h1v1h1v2h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5V8h1V7h1V6h1z"/></svg><kbd>⌘1–9</kbd>O satırı kopyala<span class="sr"></span></button></li>
+    <li><button type="button" data-key="copy" aria-current="false"><svg viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true"><path class="cloth" d="M0 0h18v18H0z"/><path class="knot" d="M8 1h2v1h1v1h1v1h1v1h1v1h1v1h1v1h1v2h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5v-1H4v-1H3v-1H2v-1H1V8h1V7h1V6h1V5h1V4h1V3h1V2h1zM1 1h3v1H2v2H1zM14 1h3v3h-1V2h-2zM1 14h1v2h2v1H1zM16 14h1v3h-3v-1h2z"/><path class="eye" d="M8 5h2v1h1v1h1v1h1v2h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5V8h1V7h1V6h1z"/></svg><kbd>↵</kbd>Kopyala<span class="sr"></span></button></li>
+    <li><button type="button" data-key="pin" aria-current="false"><svg viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true"><path class="cloth" d="M0 0h18v18H0z"/><path class="knot" d="M8 1h2v1h1v1h1v1h1v1h1v1h1v1h1v1h1v2h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5v-1H4v-1H3v-1H2v-1H1V8h1V7h1V6h1V5h1V4h1V3h1V2h1zM1 1h3v1H2v2H1zM14 1h3v3h-1V2h-2zM1 14h1v2h2v1H1zM16 14h1v3h-3v-1h2z"/><path class="eye" d="M8 5h2v1h1v1h1v1h1v2h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5V8h1V7h1V6h1z"/></svg><kbd>⌘P</kbd>Sabitle<span class="sr"></span></button></li>
+    <li><button type="button" data-key="filter" aria-current="false"><svg viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true"><path class="cloth" d="M0 0h18v18H0z"/><path class="knot" d="M8 1h2v1h1v1h1v1h1v1h1v1h1v1h1v1h1v2h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5v-1H4v-1H3v-1H2v-1H1V8h1V7h1V6h1V5h1V4h1V3h1V2h1zM1 1h3v1H2v2H1zM14 1h3v3h-1V2h-2zM1 14h1v2h2v1H1zM16 14h1v3h-3v-1h2z"/><path class="eye" d="M8 5h2v1h1v1h1v1h1v2h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5V8h1V7h1V6h1z"/></svg><kbd>Tab</kbd>Sonraki tür<span class="sr"></span></button></li>
+    <li><button type="button" data-key="preview" aria-current="false"><svg viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true"><path class="cloth" d="M0 0h18v18H0z"/><path class="knot" d="M8 1h2v1h1v1h1v1h1v1h1v1h1v1h1v1h1v2h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5v-1H4v-1H3v-1H2v-1H1V8h1V7h1V6h1V5h1V4h1V3h1V2h1zM1 1h3v1H2v2H1zM14 1h3v3h-1V2h-2zM1 14h1v2h2v1H1zM16 14h1v3h-3v-1h2z"/><path class="eye" d="M8 5h2v1h1v1h1v1h1v2h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5V8h1V7h1V6h1z"/></svg><kbd>Space</kbd>Önizle<span class="sr"></span></button></li>
+    <li><button type="button" data-key="paste" aria-current="false"><svg viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true"><path class="cloth" d="M0 0h18v18H0z"/><path class="knot" d="M8 1h2v1h1v1h1v1h1v1h1v1h1v1h1v1h1v2h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5v-1H4v-1H3v-1H2v-1H1V8h1V7h1V6h1V5h1V4h1V3h1V2h1zM1 1h3v1H2v2H1zM14 1h3v3h-1V2h-2zM1 14h1v2h2v1H1zM16 14h1v3h-3v-1h2z"/><path class="eye" d="M8 5h2v1h1v1h1v1h1v2h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5V8h1V7h1V6h1z"/></svg><kbd>⌘↵</kbd>Yapıştır<span class="sr"></span></button></li>
+    <li><button type="button" data-key="remove" aria-current="false"><svg viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true"><path class="cloth" d="M0 0h18v18H0z"/><path class="knot" d="M8 1h2v1h1v1h1v1h1v1h1v1h1v1h1v1h1v2h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5v-1H4v-1H3v-1H2v-1H1V8h1V7h1V6h1V5h1V4h1V3h1V2h1zM1 1h3v1H2v2H1zM14 1h3v3h-1V2h-2zM1 14h1v2h2v1H1zM16 14h1v3h-3v-1h2z"/><path class="eye" d="M8 5h2v1h1v1h1v1h1v2h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5V8h1V7h1V6h1z"/></svg><kbd>⌘⌫</kbd>Kaldır<span class="sr"></span></button></li>
+    <li><button type="button" data-key="undo" aria-current="false"><svg viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true"><path class="cloth" d="M0 0h18v18H0z"/><path class="knot" d="M8 1h2v1h1v1h1v1h1v1h1v1h1v1h1v1h1v2h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5v-1H4v-1H3v-1H2v-1H1V8h1V7h1V6h1V5h1V4h1V3h1V2h1zM1 1h3v1H2v2H1zM14 1h3v3h-1V2h-2zM1 14h1v2h2v1H1zM16 14h1v3h-3v-1h2z"/><path class="eye" d="M8 5h2v1h1v1h1v1h1v2h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5V8h1V7h1V6h1z"/></svg><kbd>⌘Z</kbd>Geri al<span class="sr"></span></button></li>
+    <li><button type="button" data-key="open" aria-current="false"><svg viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true"><path class="cloth" d="M0 0h18v18H0z"/><path class="knot" d="M8 1h2v1h1v1h1v1h1v1h1v1h1v1h1v1h1v2h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5v-1H4v-1H3v-1H2v-1H1V8h1V7h1V6h1V5h1V4h1V3h1V2h1zM1 1h3v1H2v2H1zM14 1h3v3h-1V2h-2zM1 14h1v2h2v1H1zM16 14h1v3h-3v-1h2z"/><path class="eye" d="M8 5h2v1h1v1h1v1h1v2h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5V8h1V7h1V6h1z"/></svg><kbd>⌃⌥V</kbd>Aç<span class="sr"></span></button></li>
+  </ol>
+  <p class="goal" hidden>Kullandığın her tuş bordürde kendi motifini boyar. Denemek istediğin tuşun motifine tıkla. Aynı işi fareyle yaparsan panel bir dahaki sefer için tuşunu söyler. Uygulama da bunu, o tuşu üç kez kullanana kadar yapar.</p>
+  <p class="elsewhere" hidden>Bu cihaz Mac gibi görünmüyor: ⌘ yazan yerde Ctrl'ye bas veya tuşlara tıkla.</p>
+  <p>Satırlar örnektir; panon okunmaz ve değişmez. Esc paneli kapatır, Tab yeniden sayfada gezdirir. Bu Mac'te Heybe zaten çalışıyorsa ⌃⌥V gerçek paneli açar. <a href="https://github.com/esatakpunar/heybe/blob/main/README.tr.md">Tüm tuşlar README'de</a>.</p>
+</div>
+</div>
+<section id="shots"><div class="wrap">
+  <h2>Ekran görüntüsü çektiğin gibi hazır.</h2>
+  <p>Her zamanki gibi ⇧⌘4'e bas. Heybe görüntüyü hemen kopyalar, köşeye bir kart koyar; düzenlemek tek tık uzaktadır. Denemek için biniş kartının üstünden sürükle.</p>
+  <div class="shot" hidden>
+    <canvas tabindex="0" role="button" aria-label="Bir biniş kartı. Bir kısmını çekmek için sürükle, tamamını çekmek için Return&#x27;e bas."></canvas>
+    <div class="card" role="group" aria-label="Ekran görüntüsü kartı" hidden><canvas aria-hidden="true"></canvas><p role="status"></p><div class="acts"><button type="button" data-do="copy">Kopyala</button><button type="button" data-do="edit">Düzenle</button><button type="button" data-do="text">Metni kopyala</button><button type="button" data-do="close">Kapat</button></div></div>
+    <div class="edit" hidden><canvas tabindex="0" role="img" aria-label="Düzenleyicideki ekran görüntüsü. Çizmek için sürükle, rezervasyon kodunu pikselleştirmek için Return&#x27;e bas."></canvas><div class="acts"><button type="button" data-tool="blur" aria-pressed="true">Pikselleştir</button><button type="button" data-tool="arrow" aria-pressed="false">Ok</button><button type="button" data-do="undo">Geri al</button><button type="button" class="done" data-do="done">Bitti</button></div></div>
+  </div>
+  <p class="after" role="status"></p>
+  <div class="acts"><button type="button" class="whole" hidden>Kartın tamamını çek</button></div>
 </div></section>
 <section><div class="wrap split">
   <h2>Saklayacakların için Kütüphane.</h2>
   <dl>
       <dt>Klasör, etiket ve not</dt><dd>Izgara ve liste görünümü olan normal bir pencere. Değişiklikler yazdıkça kaydedilir.</dd>
       <dt>Görselleri düzenle</dt><dd>Kırp, üzerine çiz, başkalarının görmemesi gerekeni pikselleştir. Orijinal saklanır.</dd>
-      <dt>Ekran görüntüsünü hemen kullan</dt><dd>Yeni görüntü kopyalanır ve küçük bir kartta görünür: düzenle, metnini al veya bir uygulamaya sürükle.</dd>
       <dt>Görseldeki yazıyı seç</dt><dd>Ekran görüntüsündeki linkin veya kodun üstünden geç, yalnız o kısmı kopyala.</dd>
       <dt>Ekran kaydını kırp</dt><dd>MP4 ve MOV dosyaları önizlemede oynar ve kırpılır.</dd>
+      <dt>Gizli öğeler</dt><dd>Bir API anahtarını veya kapı kodunu Touch ID arkasına al. İçeriği şifrelenir; Mac anahtarını kaybederse kurtarma kodu açar.</dd>
       <dt>Dokuz dil</dt><dd>Heybe, Mac'inin dilini veya Ayarlar'da seçtiğin dili kullanır.</dd>
   </dl>
 </div></section>
@@ -82,7 +112,7 @@
   </dl>
 </div></section>
 <section id="build"><div class="wrap split">
-  <div><h2>İndir veya kendin derle.</h2><p><a href="https://github.com/esatakpunar/heybe/releases">Zip dosyasını GitHub'dan al</a>. Apple silicon veya Intel üzerinde macOS 14 ya da sonrası gerekir.</p><p>Heybe, Apple Developer ID ile imzalı değil; macOS ilk açılışta durdurur. Bu kaynağa güveniyorsan Sistem Ayarları → Gizlilik ve Güvenlik → Yine de Aç ile izin ver.</p><p>Kendin derlemek için Xcode ve Python 3 gerekir. Heybe menü çubuğunda yaşar. ClipBoardLine kullanıyorsan önce ondan çık: ikisi de macOS'un ekran görüntülerini kaydettiği yeri yönetebilir.</p><p><a href="https://github.com/esatakpunar/heybe">GitHub'da kaynak kod</a></p></div>
+  <div><h2>İndir veya kendin derle.</h2><a class="get" href="https://github.com/esatakpunar/heybe/releases">Mac için indir</a><p>Apple silicon veya Intel üzerinde macOS 14 ya da sonrası gerekir.</p><p>Heybe, Apple Developer ID ile imzalı değil; macOS ilk açılışta durdurur. Bu kaynağa güveniyorsan Sistem Ayarları → Gizlilik ve Güvenlik → Yine de Aç ile izin ver.</p><p>Kendin derlemek için Xcode ve Python 3 gerekir. Heybe menü çubuğunda yaşar. ClipBoardLine kullanıyorsan önce ondan çık: ikisi de macOS'un ekran görüntülerini kaydettiği yeri yönetebilir.</p><p><a href="https://github.com/esatakpunar/heybe">GitHub'da kaynak kod</a></p></div>
   <pre tabindex="0"><code>git clone https://github.com/esatakpunar/heybe.git
 cd heybe
 bash scripts/build-community.sh

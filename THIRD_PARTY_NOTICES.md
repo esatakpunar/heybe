@@ -26,6 +26,10 @@ The optional offline model assets are pinned to Apple Core ML model revision `3e
 
 When models are included, the builder preserves `LICENSE-MobileCLIP-S2`, `LICENSE-Apple-code`, `ACKNOWLEDGEMENTS-MobileCLIP` and `model-source.json` in `Contents/Resources/CLIP/`. Keep these files with any redistributed model bundle. Source builds without these models continue to offer the local OCR path.
 
+## Handjet
+
+The website sets its headings in [Handjet](https://github.com/rosettatype/Handjet), copyright 2018 The Handjet Project Authors, under the SIL Open Font License 1.1. `site/assets/handjet.woff2` is a modified copy: one fixed weight and shape, limited to Latin letters. The complete license is in [`site/assets/handjet-OFL.txt`](site/assets/handjet-OFL.txt). The app does not contain this font.
+
 ## Platform components
 
 macOS uses operating-system frameworks including AppKit, SwiftUI, Vision, Core ML and SQLite's system interface. They are not copied into this source repository.

@@ -6,31 +6,44 @@
 <title>Heybe: clipboard history for Mac</title>
 <meta name="description" content="Heybe keeps the text, links and images you copy in one searchable list on your Mac. Press a shortcut, type a few letters, press Return.">
 <link rel="icon" type="image/svg+xml" href="assets/heybe.svg">
+<link rel="preload" href="assets/handjet.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css">
 <link rel="alternate" hreflang="tr" href="tr/">
-<script defer src="assets/panel.js"></script>
+<script type="application/json" id="words">{"tasks": {"search": "Type “gate”. The boarding pass turns up, because Heybe reads the text inside images.", "pasteText": "Put the text of the boarding pass in the message, without the picture.", "hold": "Hold ⌘ for a moment. Every row shows its number, and the bottom shows more keys.", "slot": "Copy a row by its number, without moving to it. You can also click the number.", "copy": "Copy the selected row. The panel closes and the message has the cursor again.", "pin": "Pin the selected row, so it stays when older copies expire.", "filter": "Go through the types: all, images, texts, links.", "preview": "Look at the selected row more closely. The same key closes it.", "paste": "Paste the selected row straight into the message.", "remove": "Remove the selected row from the list.", "undo": "Bring the removed row back.", "open": "Open the panel. On your Mac this works in any app, even in full screen."}, "finished": "You have used all twelve, and the border is finished. The desk is still yours to play with.", "press": "Do it for me: %s", "learned": "used", "tip": "Next time: %k %s", "pasteNow": "“%s” is copied. Paste it into the message.", "pinned": "Pinned", "unpinned": "No longer pinned", "removed": "Removed from the list", "restored": "Back in the list", "noText": "(No text in this image)", "sample": "gate", "shot": {"copied": "Copied. You can paste it already.", "taken": "On a Mac, the picture is now in your list and on the clipboard. Next, edit it or copy its text from the card.", "small": "That was too small. Drag over a larger part of the picture.", "copiedImage": "The picture is copied again.", "copiedText": "Text copied.", "noText": "No readable text in this part.", "text": "Heybe read this from the picture: %s", "kept": "The card is gone, and the picture stays in your list.", "editing": "Drag over anything others should not see, such as the booking code. Choose Arrow to point at something.", "copiedEdit": "Edited and copied.", "saved": "The edited picture is copied, and the original is kept. Try Copy text: what you pixelated is no longer in it.", "pass": {"title": "Boarding pass", "from": "Istanbul", "to": "Lisbon", "nameLabel": "Passenger", "name": "Defne Kaya", "gateLabel": "Gate", "gate": "B14", "seatLabel": "Seat", "seat": "12A", "timeLabel": "Boarding", "time": "10:45", "codeLabel": "Booking code", "code": "QX7R2M"}}, "caps": {"search": ["g", "a", "t", "e"], "pasteText": ["⇧", "⌘", "↵"], "hold": ["⌘"], "slot": ["⌘", "1–9"], "copy": ["↵"], "pin": ["⌘", "P"], "filter": ["Tab"], "preview": ["Space"], "paste": ["⌘", "↵"], "remove": ["⌘", "⌫"], "undo": ["⌘", "Z"], "open": ["⌃", "⌥", "V"]}, "names": {"search": "Search", "pasteText": "Paste text from an image", "hold": "Show the keys", "slot": "Copy that row", "copy": "Copy", "pin": "Pin", "filter": "Next type", "preview": "Preview", "paste": "Paste", "remove": "Remove", "undo": "Undo", "open": "Open"}}</script>
+<script defer src="assets/desk.js"></script>
+<script defer src="assets/shot.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header><div class="wrap">
-  <a class="brand" href="./"><img src="assets/heybe.svg" alt="" width="34" height="34">Heybe</a>
-  <a href="#keys">Keys</a>
+<header class="field"><div class="wrap">
+  <a class="brand" href="./"><img src="assets/heybe.svg" alt="" width="36" height="36">Heybe</a>
+  <a class="wide" href="#desk">Try it</a>
+  <a class="wide" href="#shots">Screenshots</a>
   <a href="#build">Download</a>
   <a href="tr/" hreflang="tr" lang="tr">Türkçe</a>
 </div></header>
 <main id="main">
+<div class="field">
 <div class="hero wrap">
   <h1>Everything you copy, one shortcut away.</h1>
-  <p>Heybe keeps the text, links and images you copy on your Mac in a single list. Press ⌃⌥V, type a few letters, press Return, and carry on where you were.</p>
-  <div class="panel" role="group" aria-label="Try the Heybe panel with sample content" data-copied="Return copies “%s” and closes the panel">
+  <p>Heybe keeps the text, links and images you copy on your Mac in one list, and teaches you its keys as you go. The desk below works, so try it here first.</p>
+  <a class="get" href="https://github.com/esatakpunar/heybe/releases">Download for Mac</a>
+</div>
+<div class="wrap" id="desk">
+  <div class="tray" hidden><p role="status"></p><button class="caps" type="button"></button></div>
+  <div class="desk" role="group" aria-label="A sample Mac desktop with the Heybe panel">
+    <div class="menubar"><button type="button" aria-expanded="true" aria-label="Open or close the panel"><svg width="17" height="17" viewBox="4 13 92 92" fill="currentColor" aria-hidden="true"><path d="M56.0 57.4L53.7 40.0L25.2 40.0C26.1 30.4 30.9 27.0 42.0 27.0L62.0 27.0C72.0 27.0 76.1 30.2 76.8 40.0L60.7 40.0L64.9 70.9C65.0 71.2 65.0 71.5 65.0 71.8C65.0 73.2 64.9 74.5 64.8 75.7C65.7 75.9 66.8 76.0 68.0 76.0L84.0 76.0C92.0 76.0 96.0 72.0 96.0 64.0L92.8 40.0L90.9 40.0C89.6 22.1 79.9 13.0 62.0 13.0L42.0 13.0C23.2 13.0 12.5 22.1 11.2 40.0L8.3 40.0L6.0 57.4C22.7 68.2 39.3 68.2 56.0 57.4ZM23.0 55.0L31.0 47.0L39.0 55.0L31.0 63.0ZM58.0 71.8L57.1 65.0C39.8 75.0 22.2 75.0 4.9 65.0L4.0 71.8C4.0 82.6 9.4 88.0 20.2 88.0L41.8 88.0C52.6 88.0 58.0 82.6 58.0 71.8Z"/></svg>⌃⌥V</button></div>
+    <div class="draft"><label for="message">Message to Defne</label><textarea id="message" spellcheck="false" disabled>Hi Defne, I land in Lisbon tomorrow. </textarea><ul class="files" aria-label="Attached to the message"></ul></div>
+    <div class="panel" role="group" aria-label="Heybe">
     <div class="find">
       <svg width="17" height="17" viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="m11 11 4.500 4.500"/></svg>
       <input type="text" role="combobox" aria-expanded="true" aria-controls="rows" aria-autocomplete="list" aria-label="Search clipboard history…" placeholder="Search clipboard history…" autocomplete="off" autocapitalize="off" spellcheck="false" disabled>
       <div class="kinds"><button type="button" data-kind="" aria-pressed="true">All</button><button type="button" data-kind="image" aria-pressed="false">Images</button><button type="button" data-kind="text" aria-pressed="false">Texts</button><button type="button" data-kind="link" aria-pressed="false">Links</button></div>
     </div>
+    <div class="body">
     <ul class="rows" id="rows" role="listbox" aria-label="Sample copies">
         <li id="row-0" role="option" aria-selected="true" data-kind="text"><i class="thumb" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 3.5h12M2 8h12M2 12.5h7"/></svg></i><span>Thursday 14:30, second floor, ask for Defne</span><small>now</small></li>
-        <li id="row-1" role="option" aria-selected="false" data-kind="image" data-inside="gate b14 seat 12a istanbul lisbon"><i class="thumb" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="5" fill="#3b6ea5"/><rect x="4" y="8" width="24" height="16" rx="2" fill="#fff"/><path d="M7 12h9M7 16h6M7 20h8" stroke="#3b6ea5" stroke-width="2"/><path d="M21 11v10M24 11v10" stroke="#222" stroke-width="1.500"/></svg></i><span>Boarding pass</span><small>4 min. ago</small></li>
+        <li id="row-1" role="option" aria-selected="false" data-kind="image" data-text="Gate B14, seat 12A, boarding 10:45" data-inside="gate b14 seat 12a istanbul lisbon"><i class="thumb" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="5" fill="#3b6ea5"/><rect x="4" y="8" width="24" height="16" rx="2" fill="#fff"/><path d="M7 12h9M7 16h6M7 20h8" stroke="#3b6ea5" stroke-width="2"/><path d="M21 11v10M24 11v10" stroke="#222" stroke-width="1.500"/></svg></i><span>Boarding pass</span><small>4 min. ago</small></li>
         <li id="row-2" role="option" aria-selected="false" data-kind="link"><i class="thumb" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6.5 9.5 9.5 6.5M7 4.5l1.6-1.6a3.2 3.2 0 0 1 4.5 4.5L11.5 9M9 11.500l-1.600 1.600a3.200 3.200 0 0 1-4.500-4.500L4.500 7"/></svg></i><span>en.wikipedia.org/wiki/Saddlebag</span><small>22 min. ago</small></li>
         <li id="row-3" role="option" aria-selected="false" data-kind="text"><i class="thumb" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 3.5h12M2 8h12M2 12.5h7"/></svg></i><span>git switch -c fix/empty-search</span><small>1 hr. ago</small></li>
         <li id="row-4" role="option" aria-selected="false" data-kind="image" data-inside="mountain"><i class="thumb" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="5" fill="#9cc3d9"/><circle cx="22" cy="10" r="4" fill="#fff3c9"/><path d="M0 24 10 13l8 9 5-5 9 8v2a5 5 0 0 1-5 5H5a5 5 0 0 1-5-5z" fill="#3f6b57"/></svg></i><span>Kaçkar ridge, early morning</span><small>3 hr. ago</small></li>
@@ -39,35 +52,52 @@
         <li id="row-7" role="option" aria-selected="false" data-kind="text"><i class="thumb" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 3.5h12M2 8h12M2 12.5h7"/></svg></i><span>Thanks, that works. I will send the signed copy tonight.</span><small>2 days ago</small></li>
     </ul>
     <p class="none" hidden>No matching items</p>
-    <div class="hints"><span class="notice" role="status"></span><span class="keys"><b>↵</b> Copy &ensp; <b>⌘↵</b> Paste &ensp; <span class="wide"><b>Space</b> Preview</span></span><span class="end"><b>⌘K</b> Actions</span></div>
+    <div class="look" role="status" hidden></div>
+    <div class="menu" role="group" aria-label="Actions" hidden><button type="button" data-run="paste">Paste<b>⌘↵</b></button><button type="button" data-run="pasteText">Paste text from image<b>⇧⌘↵</b></button><button type="button" data-run="pin">Pin<b>⌘P</b></button><button type="button" data-run="remove">Remove from list<b>⌘⌫</b></button></div>
+    </div>
+    <div class="hints"><span class="notice" role="status"></span><span class="keys"><b>↵</b> Copy &ensp; <b>⌘↵</b> Paste &ensp; <span class="wide"><b>Space</b> Preview</span></span><span class="held" hidden><b>⌘↵</b> Paste &ensp; <b>⌘P</b> Pin &ensp; <span class="wide"><b>⌘⌫</b> Remove from list</span></span><button type="button"><b>⌘K</b> Actions</button></div>
+    </div>
   </div>
-  <p class="note">This one works: type <kbd>gate</kbd> and the boarding pass turns up, because Heybe reads the text inside images. The rows are samples and your clipboard is not touched.</p>
 </div>
-<div class="weave" aria-hidden="true"></div>
-<section id="keys"><div class="wrap split">
-  <div><h2>Your hands stay on the keyboard.</h2><p>The panel opens over any app, even in full screen, with the cursor already in the search field and the newest copy selected.</p><p>Pinned, tagged and filed items stay after the normal history expires. Everything else leaves after the number of days you choose.</p><p>You don't have to memorize the keys. Heybe names the key after you use the mouse, and shows the keys while you hold ⌘.</p><p><a href="https://github.com/esatakpunar/heybe/blob/main/README.md">All keys, in the README</a></p></div>
-  <table>
-      <tr><th scope="row"><kbd>⌃⌥V</kbd></th><td>Open or close the panel</td></tr>
-      <tr><th scope="row"><kbd>↑ ↓</kbd></th><td>Move through the list</td></tr>
-      <tr><th scope="row"><kbd>Tab</kbd></th><td>Next filter: all, images, texts, links</td></tr>
-      <tr><th scope="row"><kbd>Return</kbd></th><td>Copy and close</td></tr>
-      <tr><th scope="row"><kbd>⌘Return</kbd></th><td>Paste into the app you came from</td></tr>
-      <tr><th scope="row"><kbd>⇧⌘Return</kbd></th><td>Paste the text inside an image</td></tr>
-      <tr><th scope="row"><kbd>⌘1 – ⌘9</kbd></th><td>Copy that row and close</td></tr>
-      <tr><th scope="row"><kbd>Space</kbd></th><td>Preview, while the search is empty</td></tr>
-      <tr><th scope="row"><kbd>⌘E</kbd></th><td>Edit the image or text</td></tr>
-      <tr><th scope="row"><kbd>⌘P</kbd></th><td>Pin</td></tr>
-      <tr><th scope="row"><kbd>⌘⌫</kbd></th><td>Remove, and ⌘Z to undo</td></tr>
-  </table>
+<div class="band wrap" id="keys">
+  <ol>
+    <li><button type="button" data-key="search" aria-current="false"><svg viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true"><path class="cloth" d="M0 0h18v18H0z"/><path class="knot" d="M8 1h2v1h1v1h1v1h1v1h1v1h1v1h1v1h1v2h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5v-1H4v-1H3v-1H2v-1H1V8h1V7h1V6h1V5h1V4h1V3h1V2h1zM1 1h3v1H2v2H1zM14 1h3v3h-1V2h-2zM1 14h1v2h2v1H1zM16 14h1v3h-3v-1h2z"/><path class="eye" d="M8 5h2v1h1v1h1v1h1v2h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5V8h1V7h1V6h1z"/></svg><kbd>A–Z</kbd>Search<span class="sr"></span></button></li>
+    <li><button type="button" data-key="pasteText" aria-current="false"><svg viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true"><path class="cloth" d="M0 0h18v18H0z"/><path class="knot" d="M8 1h2v1h1v1h1v1h1v1h1v1h1v1h1v1h1v2h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5v-1H4v-1H3v-1H2v-1H1V8h1V7h1V6h1V5h1V4h1V3h1V2h1zM1 1h3v1H2v2H1zM14 1h3v3h-1V2h-2zM1 14h1v2h2v1H1zM16 14h1v3h-3v-1h2z"/><path class="eye" d="M8 5h2v1h1v1h1v1h1v2h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5V8h1V7h1V6h1z"/></svg><kbd>⇧⌘↵</kbd>Paste text from an image<span class="sr"></span></button></li>
+    <li><button type="button" data-key="hold" aria-current="false"><svg viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true"><path class="cloth" d="M0 0h18v18H0z"/><path class="knot" d="M8 1h2v1h1v1h1v1h1v1h1v1h1v1h1v1h1v2h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5v-1H4v-1H3v-1H2v-1H1V8h1V7h1V6h1V5h1V4h1V3h1V2h1zM1 1h3v1H2v2H1zM14 1h3v3h-1V2h-2zM1 14h1v2h2v1H1zM16 14h1v3h-3v-1h2z"/><path class="eye" d="M8 5h2v1h1v1h1v1h1v2h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5V8h1V7h1V6h1z"/></svg><kbd>⌘</kbd>Show the keys<span class="sr"></span></button></li>
+    <li><button type="button" data-key="slot" aria-current="false"><svg viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true"><path class="cloth" d="M0 0h18v18H0z"/><path class="knot" d="M8 1h2v1h1v1h1v1h1v1h1v1h1v1h1v1h1v2h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5v-1H4v-1H3v-1H2v-1H1V8h1V7h1V6h1V5h1V4h1V3h1V2h1zM1 1h3v1H2v2H1zM14 1h3v3h-1V2h-2zM1 14h1v2h2v1H1zM16 14h1v3h-3v-1h2z"/><path class="eye" d="M8 5h2v1h1v1h1v1h1v2h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5V8h1V7h1V6h1z"/></svg><kbd>⌘1–9</kbd>Copy that row<span class="sr"></span></button></li>
+    <li><button type="button" data-key="copy" aria-current="false"><svg viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true"><path class="cloth" d="M0 0h18v18H0z"/><path class="knot" d="M8 1h2v1h1v1h1v1h1v1h1v1h1v1h1v1h1v2h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5v-1H4v-1H3v-1H2v-1H1V8h1V7h1V6h1V5h1V4h1V3h1V2h1zM1 1h3v1H2v2H1zM14 1h3v3h-1V2h-2zM1 14h1v2h2v1H1zM16 14h1v3h-3v-1h2z"/><path class="eye" d="M8 5h2v1h1v1h1v1h1v2h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5V8h1V7h1V6h1z"/></svg><kbd>↵</kbd>Copy<span class="sr"></span></button></li>
+    <li><button type="button" data-key="pin" aria-current="false"><svg viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true"><path class="cloth" d="M0 0h18v18H0z"/><path class="knot" d="M8 1h2v1h1v1h1v1h1v1h1v1h1v1h1v1h1v2h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5v-1H4v-1H3v-1H2v-1H1V8h1V7h1V6h1V5h1V4h1V3h1V2h1zM1 1h3v1H2v2H1zM14 1h3v3h-1V2h-2zM1 14h1v2h2v1H1zM16 14h1v3h-3v-1h2z"/><path class="eye" d="M8 5h2v1h1v1h1v1h1v2h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5V8h1V7h1V6h1z"/></svg><kbd>⌘P</kbd>Pin<span class="sr"></span></button></li>
+    <li><button type="button" data-key="filter" aria-current="false"><svg viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true"><path class="cloth" d="M0 0h18v18H0z"/><path class="knot" d="M8 1h2v1h1v1h1v1h1v1h1v1h1v1h1v1h1v2h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5v-1H4v-1H3v-1H2v-1H1V8h1V7h1V6h1V5h1V4h1V3h1V2h1zM1 1h3v1H2v2H1zM14 1h3v3h-1V2h-2zM1 14h1v2h2v1H1zM16 14h1v3h-3v-1h2z"/><path class="eye" d="M8 5h2v1h1v1h1v1h1v2h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5V8h1V7h1V6h1z"/></svg><kbd>Tab</kbd>Next type<span class="sr"></span></button></li>
+    <li><button type="button" data-key="preview" aria-current="false"><svg viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true"><path class="cloth" d="M0 0h18v18H0z"/><path class="knot" d="M8 1h2v1h1v1h1v1h1v1h1v1h1v1h1v1h1v2h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5v-1H4v-1H3v-1H2v-1H1V8h1V7h1V6h1V5h1V4h1V3h1V2h1zM1 1h3v1H2v2H1zM14 1h3v3h-1V2h-2zM1 14h1v2h2v1H1zM16 14h1v3h-3v-1h2z"/><path class="eye" d="M8 5h2v1h1v1h1v1h1v2h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5V8h1V7h1V6h1z"/></svg><kbd>Space</kbd>Preview<span class="sr"></span></button></li>
+    <li><button type="button" data-key="paste" aria-current="false"><svg viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true"><path class="cloth" d="M0 0h18v18H0z"/><path class="knot" d="M8 1h2v1h1v1h1v1h1v1h1v1h1v1h1v1h1v2h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5v-1H4v-1H3v-1H2v-1H1V8h1V7h1V6h1V5h1V4h1V3h1V2h1zM1 1h3v1H2v2H1zM14 1h3v3h-1V2h-2zM1 14h1v2h2v1H1zM16 14h1v3h-3v-1h2z"/><path class="eye" d="M8 5h2v1h1v1h1v1h1v2h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5V8h1V7h1V6h1z"/></svg><kbd>⌘↵</kbd>Paste<span class="sr"></span></button></li>
+    <li><button type="button" data-key="remove" aria-current="false"><svg viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true"><path class="cloth" d="M0 0h18v18H0z"/><path class="knot" d="M8 1h2v1h1v1h1v1h1v1h1v1h1v1h1v1h1v2h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5v-1H4v-1H3v-1H2v-1H1V8h1V7h1V6h1V5h1V4h1V3h1V2h1zM1 1h3v1H2v2H1zM14 1h3v3h-1V2h-2zM1 14h1v2h2v1H1zM16 14h1v3h-3v-1h2z"/><path class="eye" d="M8 5h2v1h1v1h1v1h1v2h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5V8h1V7h1V6h1z"/></svg><kbd>⌘⌫</kbd>Remove<span class="sr"></span></button></li>
+    <li><button type="button" data-key="undo" aria-current="false"><svg viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true"><path class="cloth" d="M0 0h18v18H0z"/><path class="knot" d="M8 1h2v1h1v1h1v1h1v1h1v1h1v1h1v1h1v2h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5v-1H4v-1H3v-1H2v-1H1V8h1V7h1V6h1V5h1V4h1V3h1V2h1zM1 1h3v1H2v2H1zM14 1h3v3h-1V2h-2zM1 14h1v2h2v1H1zM16 14h1v3h-3v-1h2z"/><path class="eye" d="M8 5h2v1h1v1h1v1h1v2h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5V8h1V7h1V6h1z"/></svg><kbd>⌘Z</kbd>Undo<span class="sr"></span></button></li>
+    <li><button type="button" data-key="open" aria-current="false"><svg viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true"><path class="cloth" d="M0 0h18v18H0z"/><path class="knot" d="M8 1h2v1h1v1h1v1h1v1h1v1h1v1h1v1h1v2h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5v-1H4v-1H3v-1H2v-1H1V8h1V7h1V6h1V5h1V4h1V3h1V2h1zM1 1h3v1H2v2H1zM14 1h3v3h-1V2h-2zM1 14h1v2h2v1H1zM16 14h1v3h-3v-1h2z"/><path class="eye" d="M8 5h2v1h1v1h1v1h1v2h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5V8h1V7h1V6h1z"/></svg><kbd>⌃⌥V</kbd>Open<span class="sr"></span></button></li>
+  </ol>
+  <p class="goal" hidden>Each key you use dyes its part of the border. Pick any motif to try that key. When you use the mouse instead, the panel names the key for next time. The app does the same, until you have used the key three times.</p>
+  <p class="elsewhere" hidden>This does not look like a Mac: hold Ctrl where the page says ⌘, or click the keys.</p>
+  <p>The rows are samples, and your clipboard is neither read nor changed. Esc closes the panel, and Tab moves through the page again. If Heybe already runs on this Mac, ⌃⌥V opens the real one. <a href="https://github.com/esatakpunar/heybe/blob/main/README.md">All keys are in the README</a>.</p>
+</div>
+</div>
+<section id="shots"><div class="wrap">
+  <h2>Screenshots you can use right away.</h2>
+  <p>Press ⇧⌘4 as always. Heybe copies the picture at once and puts a card in the corner, with editing one click away. Drag over the boarding pass to take one.</p>
+  <div class="shot" hidden>
+    <canvas tabindex="0" role="button" aria-label="A boarding pass. Drag to take a screenshot of a part, or press Return to take all of it."></canvas>
+    <div class="card" role="group" aria-label="Screenshot card" hidden><canvas aria-hidden="true"></canvas><p role="status"></p><div class="acts"><button type="button" data-do="copy">Copy</button><button type="button" data-do="edit">Edit</button><button type="button" data-do="text">Copy text</button><button type="button" data-do="close">Close</button></div></div>
+    <div class="edit" hidden><canvas tabindex="0" role="img" aria-label="The screenshot in the editor. Drag to draw, or press Return to pixelate the booking code."></canvas><div class="acts"><button type="button" data-tool="blur" aria-pressed="true">Pixelate</button><button type="button" data-tool="arrow" aria-pressed="false">Arrow</button><button type="button" data-do="undo">Undo</button><button type="button" class="done" data-do="done">Done</button></div></div>
+  </div>
+  <p class="after" role="status"></p>
+  <div class="acts"><button type="button" class="whole" hidden>Take the whole pass</button></div>
 </div></section>
 <section><div class="wrap split">
   <h2>A Library for what you keep.</h2>
   <dl>
       <dt>Folders, tags and notes</dt><dd>A normal window with grid and list views. Changes save as you type.</dd>
       <dt>Edit images</dt><dd>Crop them, draw on them, pixelate what others should not see. The original is kept.</dd>
-      <dt>Use screenshots right away</dt><dd>A new one is copied and shown on a small card: edit it, copy its text or drag it into an app.</dd>
       <dt>Select text in images</dt><dd>Drag over a link or a code in a screenshot and copy just that part.</dd>
       <dt>Trim screen recordings</dt><dd>MP4 and MOV files play and trim in the preview.</dd>
+      <dt>Protected items</dt><dd>Hide an API key or a door code behind Touch ID. Its content is encrypted, and a recovery code opens it if the Mac loses its key.</dd>
       <dt>Nine languages</dt><dd>Heybe follows your Mac’s language, or the one you pick in Settings.</dd>
   </dl>
 </div></section>
@@ -82,7 +112,7 @@
   </dl>
 </div></section>
 <section id="build"><div class="wrap split">
-  <div><h2>Download it, or build it.</h2><p><a href="https://github.com/esatakpunar/heybe/releases">Get the zip from GitHub</a>. It needs macOS 14 or later, on Apple silicon or Intel.</p><p>Heybe is not signed with an Apple Developer ID, so macOS stops it the first time. If you trust this source, allow it in System Settings → Privacy &amp; Security → Open Anyway.</p><p>To build it instead, you need Xcode and Python 3. Heybe lives in the menu bar. If you use ClipBoardLine, quit it first: both can manage where macOS saves screenshots.</p><p><a href="https://github.com/esatakpunar/heybe">Source on GitHub</a></p></div>
+  <div><h2>Download it, or build it.</h2><a class="get" href="https://github.com/esatakpunar/heybe/releases">Download for Mac</a><p>It needs macOS 14 or later, on Apple silicon or Intel.</p><p>Heybe is not signed with an Apple Developer ID, so macOS stops it the first time. If you trust this source, allow it in System Settings → Privacy &amp; Security → Open Anyway.</p><p>To build it instead, you need Xcode and Python 3. Heybe lives in the menu bar. If you use ClipBoardLine, quit it first: both can manage where macOS saves screenshots.</p><p><a href="https://github.com/esatakpunar/heybe">Source on GitHub</a></p></div>
   <pre tabindex="0"><code>git clone https://github.com/esatakpunar/heybe.git
 cd heybe
 bash scripts/build-community.sh
