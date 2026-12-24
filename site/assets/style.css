@@ -40,10 +40,13 @@ h1 { grid-column: 1 / -1; margin: 0; max-width: 17ch; font-size: clamp(3.3rem, 9
 .hero p { margin: 0; max-width: 56ch; font-size: 19px; text-wrap: pretty; }
 .get { display: inline-block; padding: 12px 22px; border-radius: 8px; background: var(--wool); color: #7f1b30 !important; font-weight: 650; text-decoration: none; white-space: nowrap; }
 .get:hover { background: #fff; }
+.getting p { margin: 8px 0 0; max-width: 27ch; font-size: 15px; line-height: 1.4; }
+.getting a:not(.get) { color: inherit; }
 
 /* What to try next, with keys that can be pressed or clicked. */
 .tray { display: flex; align-items: center; gap: 18px; min-height: 76px; padding: 12px 20px; border-radius: 14px 14px 0 0; background: var(--madder-deep); }
 .tray p { flex: 1; margin: 0; font-size: 18px; line-height: 1.35; text-wrap: pretty; }
+.tray .count { font: 30px/1 var(--woven); font-variant-numeric: tabular-nums; }
 .caps { display: flex; gap: 6px; border: 0; padding: 4px; background: none; }
 .caps kbd { display: grid; place-items: center; min-width: 44px; height: 44px; padding-inline: 10px; border-radius: 8px; background: var(--wool); color: #171a1f; box-shadow: 0 4px 0 #b9c1c7; font: 600 17px/1 -apple-system, system-ui, sans-serif; }
 .caps:hover kbd { background: #fff; }
@@ -79,7 +82,7 @@ h1 { grid-column: 1 / -1; margin: 0; max-width: 17ch; font-size: clamp(3.3rem, 9
 .rows li { display: flex; align-items: center; gap: 10px; height: 44px; padding-inline: 8px; border-radius: 8px; cursor: default; user-select: none; -webkit-user-select: none; }
 .rows li > span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .rows .pin { flex: none; color: var(--link); }
-.rows small, .rows .slot { flex: none; font-size: 11px; color: var(--soft); }
+.rows small, .rows .slot { flex: none; font-size: 12px; color: var(--soft); }
 .rows .slot { border: 0; padding: 8px 0 8px 12px; background: none; font-size: 13px; font-weight: 650; color: var(--ink); }
 .thumb { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 5px; color: var(--soft); }
 .rows [aria-selected=true] { background: var(--select); }
@@ -109,6 +112,7 @@ h1 { grid-column: 1 / -1; margin: 0; max-width: 17ch; font-size: clamp(3.3rem, 9
 .band .cloth, .band .knot, .band .eye { transition: fill .5s; }
 .band .on .cloth { fill: var(--weld); } .band .on .knot { fill: #22335c; } .band .on .eye { fill: var(--wool); }
 .band li:nth-child(even) .on .cloth { fill: var(--wool); } .band li:nth-child(even) .on .knot { fill: #1d6b62; } .band li:nth-child(even) .on .eye { fill: var(--weld); }
+.band .tick { fill: none; } .band .on .tick { fill: #171a1f; }
 .band button:hover { background: rgb(255 255 255 / .08); }
 .band [aria-current=true] { box-shadow: inset 0 3px 0 var(--weld); }
 .band kbd { font: inherit; font-weight: 700; font-size: 15px; white-space: nowrap; }
@@ -162,8 +166,10 @@ footer p { max-width: 68ch; margin: 0 0 12px; }
 @media (max-width: 600px) {
   .wrap { width: min(100% - 28px, 1080px); }
   header .wrap { gap: 16px; font-size: 15px; }
-  .tray { flex-direction: column; align-items: stretch; gap: 8px; padding: 14px; min-height: 142px; }
-  .caps { align-self: start; }
+  .tray { display: grid; grid-template-columns: 1fr auto; gap: 8px 14px; padding: 14px; min-height: 168px; align-content: space-between; }
+  .tray .count { order: 1; align-self: center; }
+  .caps { justify-self: start; }
+  .tray p { grid-column: 1 / -1; }
   .desk { height: 570px; }
   .draft { left: 12px; top: 44px; width: calc(100% - 24px); }
   .panel { top: 60px; }
@@ -177,5 +183,14 @@ footer p { max-width: 68ch; margin: 0 0 12px; }
   .card { position: static; width: 100%; margin-top: 12px; }
   .edit { position: static; border-radius: 14px; margin-top: 12px; }
   .edit canvas { max-height: 60vh; }
+}
+@media (pointer: coarse) {
+  .kinds button, .acts button, .menu button, .hints button, .menubar button, .menubar { min-height: 44px; }
+  .kinds button, .hints button { min-width: 44px; }
+  .hints { height: 44px; }
+  .slot { min-height: 44px; min-width: 44px; }
+  .desk { height: 620px; }
+  header a:not(.brand) { padding-block: 10px; }
+  footer a { display: inline-block; padding-block: 6px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, ::before { animation: none !important; transition: none !important; } }

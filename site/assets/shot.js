@@ -112,16 +112,24 @@
   sheet.addEventListener('pointerup', event => {
     if (!from) return;
     const to = point(event, sheet, base.width, base.height);
-    if (Math.hypot(to.x - from.x, to.y - from.y) > 16) marks.push(mark(to));
+    if (Math.hypot(to.x - from.x, to.y - from.y) > 16) marks.push(mark(to)); else touch(to);
     from = null; render(sheet);
   });
   sheet.addEventListener('pointercancel', () => { from = null; render(sheet); });
-  // Without a pointer, Return hides the booking code.
+  // Nobody has to drag: a click hides the text under it, or lets an arrow point there.
+  const placed = () => boxes().map(box => ({ x: (box.x - card.dataset.x - 6) * scale, y: (box.y - card.dataset.y - 6) * scale, w: (box.w + 12) * scale, h: (box.h + 12) * scale }))
+    .filter(box => box.x + box.w > 0 && box.y + box.h > 0 && box.x < base.width && box.y < base.height);
+  function touch(at) {
+    if (tool === 'arrow') return marks.push({ tool, from: { x: at.x + (at.x > base.width / 2 ? -150 : 150), y: at.y + (at.y > base.height / 2 ? -100 : 100) }, to: at });
+    const box = placed().find(box => at.x >= box.x && at.x <= box.x + box.w && at.y >= box.y && at.y <= box.y + box.h);
+    marks.push({ tool, ...(box ?? { x: at.x - 60, y: at.y - 35, w: 120, h: 70 }) });
+  }
+  // Return works on the last text in the picture, which is the booking code when it is there.
   sheet.addEventListener('keydown', event => {
     if (event.key !== 'Enter' && event.key !== ' ') return;
     event.preventDefault();
-    const box = boxes().at(-1), left = Number(card.dataset.x), top = Number(card.dataset.y);
-    marks.push({ tool: 'blur', x: (box.x - left - 6) * scale, y: (box.y - top - 6) * scale, w: (box.w + 12) * scale, h: (box.h + 12) * scale }); render(sheet);
+    const box = placed().at(-1) ?? { x: base.width / 2, y: base.height / 2, w: 0, h: 0 };
+    touch({ x: box.x + box.w / 2, y: box.y + box.h / 2 }); render(sheet);
   });
 
   scene.width = W * scale; scene.height = H * scale;

@@ -3,10 +3,11 @@
 {
   const $ = (selector, root = document) => root.querySelector(selector), $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const words = JSON.parse($('#words').textContent), locale = document.documentElement.lang;
-  const mac = /Mac|iPhone|iPad/.test(navigator.platform), fine = matchMedia('(pointer: fine)').matches;
+  const fine = matchMedia('(pointer: fine)').matches, mac = /Mac/.test(navigator.platform) && navigator.maxTouchPoints < 2;
+  if (!fine) Object.assign(words.tasks, words.tap);
   const desk = $('.desk'), panel = $('.panel'), input = $('.find input'), list = $('.rows'), none = $('.none'), look = $('.look'), menu = $('.menu');
   const notice = $('.notice'), hints = $('.keys'), held = $('.held'), draft = $('.draft textarea'), files = $('.files'), menubar = $('.menubar button');
-  const task = $('.tray p'), caps = $('.caps'), motifs = $$('.band button');
+  const task = $('.tray p'), count = $('.count'), caps = $('.caps'), motifs = $$('.band button');
   const rows = [...list.children], kinds = $$('.kinds button');
   const fold = text => text.toLocaleLowerCase(locale), title = row => $('span', row).textContent;
   const order = ['search', 'pasteText', 'hold', 'slot', 'copy', 'pin', 'filter', 'preview', 'paste', 'remove', 'undo', 'open'];
@@ -29,6 +30,7 @@
       learned.add(id);
       const motif = motifs.find(motif => motif.dataset.key === id);
       motif.classList.add('on'); $('.sr', motif).textContent = words.learned;
+      count.textContent = learned.size + '/' + order.length;
     }
     next();
   }
@@ -161,8 +163,14 @@
     return { p: 'pin', k: 'actions', z: input.value ? null : 'undo' }[key.toLowerCase()] ?? null;
   }
   input.addEventListener('input', () => { say(''); look.hidden = true; filter(); if (input.value && selected?.dataset.text) learn('search'); });
+  // Tab changes the type, but someone who only tabs through the page is let through.
+  let passing = false, tabbed = false;
+  addEventListener('keydown', event => { tabbed = event.key === 'Tab'; }, true);
+  addEventListener('pointerdown', () => { tabbed = passing = false; }, true);
+  input.addEventListener('focus', () => { passing = tabbed; });
   input.addEventListener('keydown', event => {
     if (event.isComposing) return;
+    if (event.key === 'Tab') { if (passing) return; } else if (event.key !== 'Shift') passing = false;
     clearTimeout(holding);
     if (event.key === 'Meta' || (event.key === 'Control' && !mac)) {
       if (!event.repeat) holding = setTimeout(() => { number(true); learn('hold'); }, 500);
@@ -251,7 +259,7 @@
   motifs.forEach(motif => motif.addEventListener('click', () => { if (!isOpen() && motif.dataset.key !== 'open') open(); show(motif.dataset.key); desk.previousElementSibling.scrollIntoView({ block: 'nearest' }); }));
 
   document.documentElement.classList.add('js');
-  if (!mac) $('.elsewhere').hidden = false;
+  $(fine ? '.elsewhere' : '.bytap').hidden = fine && mac;
   input.disabled = false; draft.disabled = false; $$('.tray, .band p.goal').forEach(part => { part.hidden = false; });
   draft.setSelectionRange(draft.value.length, draft.value.length);
   filter(); next();
