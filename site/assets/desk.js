@@ -183,7 +183,19 @@
   addEventListener('keyup', event => { if (event.key === 'Meta' || event.key === 'Control') { clearTimeout(holding); if (panel.classList.contains('numbered')) number(false); } });
   addEventListener('blur', () => { clearTimeout(holding); number(false); });
   addEventListener('keydown', event => {
-    if (event.code === 'KeyV' && event.ctrlKey && event.altKey) { event.preventDefault(); isOpen() ? close() : run('open'); }
+    chord = event.ctrlKey && event.altKey;
+    if (chord && ['KeyV', 'KeyH'].includes(event.code)) { event.preventDefault(); chord = false; isOpen() ? close() : run('open'); }
+  });
+  // A Heybe running on this Mac takes ⌃⌥V before the browser sees it. What is left
+  // to notice is the page losing the keyboard while ⌃⌥ is down; ⌃⌥H then takes over.
+  let chord = false;
+  addEventListener('keyup', () => { chord = false; });
+  addEventListener('blur', () => {
+    if (!chord) return;
+    chord = false; words.caps.open = ['⌃', '⌥', 'H'];
+    $('kbd', motifs.find(motif => motif.dataset.key === 'open')).textContent = $('.chord').textContent = '⌃⌥H';
+    if (!isOpen()) show('open');
+    task.textContent = words.own;
   });
   list.addEventListener('scroll', () => { if (panel.classList.contains('numbered')) number(true); });
   rows.forEach(row => {
