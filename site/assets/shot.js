@@ -23,7 +23,11 @@
   function boxes() { const c = picture.getContext('2d'); return texts.map(([text, x, y, size, weight]) => { c.font = font(size, weight); return { text, x, y: y - size * .8, w: c.measureText(text).width, h: size }; }); }
   function draw() {
     const c = picture.getContext('2d'); c.setTransform(scale, 0, 0, scale, 0, 0);
-    c.fillStyle = '#22335c'; c.fillRect(0, 0, W, H);
+    // The same wallpaper as the desk above.
+    const blend = (from, to) => { const g = c.createLinearGradient(0, 0, W * .5, H); g.addColorStop(0, from); g.addColorStop(1, to); return g; };
+    const dark = matchMedia('(prefers-color-scheme: dark)').matches, tones = dark ? [['#27324c', '#1f2940'], ['#2b3a5e', '#253252'], ['#223052', '#1c2745']] : [['#dfe9f6', '#a9c2e6'], ['#9ab6e0', '#7f9fd6'], ['#7391cc', '#5a78ba']];
+    c.fillStyle = blend(...tones[0]); c.fillRect(0, 0, W, H);
+    [[350, 230, 330, 250], [470, 380, 480, 400]].forEach(([left, high, low, right], index) => { c.fillStyle = blend(...tones[index + 1]); c.beginPath(); c.moveTo(0, left); c.bezierCurveTo(W * .25, high, W * .65, low + 90, W, right); c.lineTo(W, H); c.lineTo(0, H); c.fill(); });
     c.fillStyle = '#fbfcfd'; c.beginPath(); c.roundRect(74, 74, 852, 350, 20); c.fill();
     c.fillStyle = '#a3283f'; c.beginPath(); c.roundRect(74, 74, 852, 48, [20, 20, 0, 0]); c.fill();
     c.fillStyle = '#fff'; c.font = font(20, 650); c.fillText(pass.title, 118, 105);
@@ -133,5 +137,6 @@
   });
 
   scene.width = W * scale; scene.height = H * scale;
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { draw(); paint(); });
   draw(); paint(); stage.hidden = false; $('.whole').hidden = false;
 }
