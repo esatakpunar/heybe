@@ -27,8 +27,8 @@ To prepare a Heybe release: raise `VERSION`, commit, run
 `bash scripts/package-release.sh`. It signs with Heybe's own certificate and
 update key from the Keychain; never print, export or replace either one, since
 installed copies accept only these. Publishing needs the user's request: first
-the GitHub release with the zip, then `build/release/appcast.xml` as
-`site/appcast.xml` on `main`. Installed copies offer the update from then on.
+the GitHub release with the zip, then `bash scripts/update-site-release.sh`,
+which puts the update feed and the download links into `site/`, on `main`. Installed copies offer the update from then on.
 
 ## Checks
 

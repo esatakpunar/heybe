@@ -27,5 +27,5 @@ FEED="$CHECK/feed"; mkdir "$FEED"; cp "$OUT/$ZIP" "$FEED/"
 grep -q 'sparkle:edSignature=' "$FEED/appcast.xml" || { echo "The update is not signed" >&2; exit 1; }
 grep -q 'sparkle-signatures' "$FEED/appcast.xml" || { echo "The feed is not signed" >&2; exit 1; }
 cp "$FEED/appcast.xml" "$OUT/appcast.xml"
-echo "After the GitHub release is up, copy build/release/appcast.xml to site/appcast.xml and push it."
+echo "After the GitHub release is up, run scripts/update-site-release.sh, commit site/ and push it."
 echo "Packaged: $OUT/$ZIP from $(git rev-parse --short HEAD)"
