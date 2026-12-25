@@ -567,3 +567,4 @@
 "Reopen Heybe" = "Heybeを開き直す";
 "Permissions" = "許可";
 "Show…" = "表示…";
+"Is Heybe already on in the list? Select it, remove it with −, then choose Allow… again." = "リストでHeybeがすでにオンですか？選択して「−」で削除し、もう一度「許可…」を選んでください。";

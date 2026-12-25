@@ -1,7 +1,7 @@
 #!/bin/bash
 # Builds Heybe. scripts/package-release.sh uses it for downloads.
 # Without a certificate the app is ad-hoc signed and has no updates.
-# HEYBE_SIGNED=1 signs with Heybe's own certificate from the Keychain and turns
+# HEYBE_SIGNED=1 signs with Heybe's Developer ID certificate from the Keychain and turns
 # in-app updates on; macOS then keeps the app's permissions between versions.
 # HEYBE_ARCHS="arm64 x86_64" builds a universal app; HEYBE_APP sets the output.
 set -euo pipefail
@@ -12,13 +12,17 @@ case "$CONFIG" in debug|release) ;; *) echo "Usage: bash scripts/build-community
 case "${CLIPBOARDLINE_BUNDLE_MODELS:-0}" in 0|1) ;; *) echo "CLIPBOARDLINE_BUNDLE_MODELS must be 0 or 1" >&2; exit 2 ;; esac
 SIGNED="${HEYBE_SIGNED:-0}"
 case "$SIGNED" in 0|1) ;; *) echo "HEYBE_SIGNED must be 0 or 1" >&2; exit 2 ;; esac
-# The certificate's fingerprint is public. Installed copies accept only this one,
-# so a replacement certificate with the same name must not be used by accident.
-CERTIFICATE=1B5A2246AA9DE338A8593DEA38FDBBF727E3CF88
+# The certificate's fingerprint and the team are public. macOS ties the app's
+# permissions to the team, so another certificate must not be used by accident.
+CERTIFICATE=988449FEF6C9318C7D043F5FD483127C9A343A3B
+TEAM=ZJUV6ZYP44
 IDENTITY=-
+SIGNING=(--options 0 --timestamp=none)
 if [ "$SIGNED" = 1 ]; then
   security find-identity -p codesigning | grep -q "$CERTIFICATE" || { echo "Heybe's signing certificate is not in the Keychain" >&2; exit 1; }
   IDENTITY="$CERTIFICATE"
+  # Apple notarizes only the hardened runtime with a trusted timestamp.
+  SIGNING=(--options runtime --timestamp)
 fi
 test -f Sources/Tendedero/main.swift || { echo "Run from a complete Heybe source checkout" >&2; exit 1; }
 OUT="$ROOT/.build/community"
@@ -152,21 +156,21 @@ if [ "${CLIPBOARDLINE_BUNDLE_MODELS:-0}" = 1 ]; then
   bash scripts/bundle-search-models.sh "$STAGE"
 fi
 
-# There is no Developer ID certificate, so nothing is notarized.
+# scripts/package-release.sh has Apple notarize the signed app.
 EMBEDDED="$STAGE/Contents/Frameworks/Sparkle.framework/Versions/B"
-codesign --force --sign "$IDENTITY" --options 0 --timestamp=none "$EMBEDDED/XPCServices/Installer.xpc"
-codesign --force --sign "$IDENTITY" --options 0 --timestamp=none --preserve-metadata=entitlements "$EMBEDDED/XPCServices/Downloader.xpc"
-codesign --force --sign "$IDENTITY" --options 0 --timestamp=none "$EMBEDDED/Autoupdate"
-codesign --force --sign "$IDENTITY" --options 0 --timestamp=none "$EMBEDDED/Updater.app"
-codesign --force --sign "$IDENTITY" --options 0 --timestamp=none "$STAGE/Contents/Frameworks/Sparkle.framework"
-codesign --force --sign "$IDENTITY" --options 0 --timestamp=none "$STAGE"
+codesign --force --sign "$IDENTITY" "${SIGNING[@]}" "$EMBEDDED/XPCServices/Installer.xpc"
+codesign --force --sign "$IDENTITY" "${SIGNING[@]}" --preserve-metadata=entitlements "$EMBEDDED/XPCServices/Downloader.xpc"
+codesign --force --sign "$IDENTITY" "${SIGNING[@]}" "$EMBEDDED/Autoupdate"
+codesign --force --sign "$IDENTITY" "${SIGNING[@]}" "$EMBEDDED/Updater.app"
+codesign --force --sign "$IDENTITY" "${SIGNING[@]}" "$STAGE/Contents/Frameworks/Sparkle.framework"
+codesign --force --sign "$IDENTITY" "${SIGNING[@]}" "$STAGE"
 codesign --verify --deep --strict "$STAGE"
 if [ -d "$APP" ]; then rm -rf "$APP"; fi
 ditto "$STAGE" "$APP"
 codesign --verify --deep --strict "$APP"
 echo "Built: $APP"
 if [ "$SIGNED" = 1 ]; then
-  codesign --verify -R="identifier \"io.github.esatakpunar.heybe\" and certificate leaf = H\"$CERTIFICATE\"" "$APP"
+  codesign --verify -R="identifier \"io.github.esatakpunar.heybe\" and anchor apple generic and certificate leaf[subject.OU] = \"$TEAM\"" "$APP"
   echo "Heybe $VERSION ($BUILD), $ARCHS. Signed, in-app updates on. Not installed or launched."
 else
   echo "Heybe $VERSION ($BUILD), $ARCHS. Ad-hoc signed, no updates. Not installed or launched."

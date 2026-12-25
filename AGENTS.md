@@ -24,9 +24,11 @@ fork and only when asked. Do not publish releases, change the signed update
 feeds or reuse the original's release identity.
 
 To prepare a Heybe release: raise `VERSION`, commit, run
-`bash scripts/package-release.sh`. It signs with Heybe's own certificate and
-update key from the Keychain; never print, export or replace either one, since
-installed copies accept only these. Publishing needs the user's request: first
+`bash scripts/package-release.sh`. It signs with the project's
+Developer ID certificate (team `ZJUV6ZYP44`) and Heybe's update key, and has
+Apple notarize the result with the Keychain login `heybe`. Never print, export or
+replace the key: installed copies accept only updates signed with it. Keep the
+team: macOS ties the app's permissions to it. Publishing needs the user's request: first
 the GitHub release with the disk image, the zip and both checksums, then `bash scripts/update-site-release.sh`,
 which puts the update feed and the download links into `site/`, on `main`. Installed copies offer the update from then on.
 

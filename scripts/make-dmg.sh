@@ -10,6 +10,6 @@ ln -s /Applications "$WORK/disk/Applications"
 # Window size and icon places, as Finder stores them.
 cp "$(dirname "$0")/dmg-layout.bin" "$WORK/disk/.DS_Store"
 hdiutil create -quiet -volname Heybe -srcfolder "$WORK/disk" -fs HFS+ -format UDZO -imagekey zlib-level=9 "$WORK/out.dmg"
-if [ -n "$IDENTITY" ]; then codesign --sign "$IDENTITY" "$WORK/out.dmg"; fi
+if [ -n "$IDENTITY" ]; then codesign --timestamp --sign "$IDENTITY" "$WORK/out.dmg"; fi
 hdiutil verify -quiet "$WORK/out.dmg"
 mv -f "$WORK/out.dmg" "$OUT"

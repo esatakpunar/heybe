@@ -51,7 +51,7 @@ import XCTest
         XCTAssertTrue(PermissionsWindow.shouldOffer(model(), defaults: f.defaults)); XCTAssertFalse(PermissionsWindow.shouldOffer(model(), defaults: f.defaults))
         let model = model()
         XCTAssertTrue(asked.isEmpty, "nothing is asked for before the button"); XCTAssertFalse(model.mayNeedReopening)
-        model.allow(.screenRecording); XCTAssertEqual(asked, [.screenRecording]); XCTAssertTrue(model.mayNeedReopening)
-        granted.insert(.screenRecording); model.refresh(); XCTAssertFalse(model.mayNeedReopening); XCTAssertFalse(model.isMissingAny)
+        model.allow(.screenRecording); XCTAssertEqual(asked, [.screenRecording]); XCTAssertTrue(model.mayNeedReopening); XCTAssertTrue(model.mayHaveOldEntry)
+        granted.insert(.screenRecording); model.refresh(); XCTAssertFalse(model.mayNeedReopening); XCTAssertFalse(model.mayHaveOldEntry); XCTAssertFalse(model.isMissingAny)
     }
 }

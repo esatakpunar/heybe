@@ -31,6 +31,8 @@ enum AppPermission: CaseIterable, Identifiable {
     var isMissingAny: Bool { granted.count < AppPermission.allCases.count }
     /// macOS tells a running app about Screen Recording only after it was reopened.
     var mayNeedReopening: Bool { asked.contains(.screenRecording) && !granted.contains(.screenRecording) }
+    /// macOS keeps showing the switch of a copy with an older signature, though it no longer counts.
+    var mayHaveOldEntry: Bool { !asked.subtracting(granted).isEmpty }
     func refresh() {
         let now = Set(AppPermission.allCases.filter(isGranted))
         if now != granted { granted = now }
@@ -59,6 +61,9 @@ struct PermissionsView: View {
                     }
                 }
             }
+            if model.mayHaveOldEntry {
+                Text(L("Is Heybe already on in the list? Select it, remove it with −, then choose Allow… again.")).font(.callout).foregroundStyle(.secondary)
+            }
             if model.mayNeedReopening {
                 HStack {
                     Text(L("Turned on Screen Recording? It works after Heybe is reopened.")).font(.callout)
@@ -75,7 +80,8 @@ struct PermissionsView: View {
 }
 
 @MainActor final class PermissionsWindow: NSObject, NSWindowDelegate {
-    private static let offeredKey = "permissionsOffered"
+    // 0.10.0 changed the signature, and macOS then forgets permissions: offer them once more.
+    private static let offeredKey = "permissionsOfferedForDeveloperID"
     let window: NSWindow
     var onClose: () -> Void = {}
 
