@@ -516,7 +516,7 @@
 "Screenshot preview" = "スクリーンショットのプレビュー";
 "Show a preview card" = "プレビューカードを表示";
 "Copy automatically" = "自動でコピー";
-"Copying automatically replaces what is on the clipboard. Screen recordings are never copied automatically." = "自動コピーはクリップボードの内容を置き換えます。画面収録が自動でコピーされることはありません。";
+"Copying automatically replaces what is on the clipboard. It also applies to Heybe’s own screenshots, GIFs and videos, but not to ⇧⌘5 recordings." = "自動コピーはクリップボードの内容を置き換えます。Heybeで撮影したスクリーンショット、GIF、ビデオにも適用されますが、⇧⌘5の収録には適用されません。";
 "Copy that row" = "その行をコピー";
 "Copy, keep the panel open" = "パネルを閉じずにコピー";
 "Next type" = "次の種類";
@@ -526,7 +526,6 @@
 "Panel shortcuts" = "パネルのショートカット";
 "Teach shortcuts" = "ショートカットを案内";
 "After you use the mouse or the Actions list, the panel names the key for it. Holding ⌘ shows the keys. Only how often you used each key is stored, on this Mac." = "マウスやアクションの一覧を使うと、対応するキーをパネルに表示します。⌘を押し続けるとキーが表示されます。保存されるのは各キーの使用回数だけで、このMacの中にとどまります。";
-"Record window or area" = "ウィンドウまたは範囲を録画";
 "Stop recording" = "録画を停止";
 "Click a window or drag an area. Esc cancels." = "ウィンドウをクリックするか、範囲をドラッグします。Escでキャンセル。";
 "Heybe needs permission to record the screen" = "Heybeには画面収録の許可が必要です";
@@ -539,13 +538,15 @@
 "Screen recording" = "画面収録";
 "The recording could not be made" = "録画できませんでした";
 "The window may have closed, or macOS stopped the recording. Try again." = "ウィンドウが閉じられたか、macOSが録画を停止した可能性があります。もう一度お試しください。";
-"Long recordings make large GIFs" = "長い録画はGIFが大きくなります";
 "Making the GIF…" = "GIFを作成中…";
 "The GIF could not be made" = "GIFを作成できませんでした";
 "GIF copied" = "GIFをコピーしました";
-"Records one window or a part of the screen as a video and a GIF, without sound. Press the shortcut again to stop." = "ウィンドウまたは画面の一部を、音声なしのビデオとGIFで録画します。もう一度ショートカットを押すと停止します。";
 "Screenshot" = "スクリーンショット";
 "Screenshot of window or area" = "ウィンドウまたは範囲を撮影";
 "Takes a picture of one window, without the windows in front of it, or of a part of the screen." = "1つのウィンドウを手前のウィンドウなしで、または画面の一部を撮影します。";
 "The screenshot could not be taken" = "撮影できませんでした";
 "The window may have closed. Try again." = "ウィンドウが閉じられた可能性があります。もう一度お試しください。";
+"Record GIF of window or area" = "ウィンドウまたは範囲をGIFで録画";
+"Record video of window or area" = "ウィンドウまたは範囲をビデオで録画";
+"Stop the recording first" = "先に録画を停止してください";
+"Both record one window or a part of the screen without sound. Press the shortcut again to stop: the GIF or video is copied, ready to paste." = "どちらもウィンドウまたは画面の一部を音声なしで録画します。もう一度ショートカットを押すと停止し、GIFまたはビデオがコピーされてすぐにペーストできます。";

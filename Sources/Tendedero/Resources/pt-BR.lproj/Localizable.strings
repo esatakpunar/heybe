@@ -516,7 +516,7 @@
 "Screenshot preview" = "Prévia da captura";
 "Show a preview card" = "Mostrar um cartão de prévia";
 "Copy automatically" = "Copiar automaticamente";
-"Copying automatically replaces what is on the clipboard. Screen recordings are never copied automatically." = "A cópia automática substitui o que está na área de transferência. Gravações de tela nunca são copiadas automaticamente.";
+"Copying automatically replaces what is on the clipboard. It also applies to Heybe’s own screenshots, GIFs and videos, but not to ⇧⌘5 recordings." = "A cópia automática substitui o que está na área de transferência. Também vale para capturas, GIFs e vídeos do próprio Heybe, mas não para gravações com ⇧⌘5.";
 "Copy that row" = "Copiar essa linha";
 "Copy, keep the panel open" = "Copiar sem fechar o painel";
 "Next type" = "Próximo tipo";
@@ -526,7 +526,6 @@
 "Panel shortcuts" = "Atalhos do painel";
 "Teach shortcuts" = "Ensinar os atalhos";
 "After you use the mouse or the Actions list, the panel names the key for it. Holding ⌘ shows the keys. Only how often you used each key is stored, on this Mac." = "Depois que você usa o mouse ou a lista de ações, o painel mostra a tecla correspondente. Segurar ⌘ mostra as teclas. Só é guardado, neste Mac, quantas vezes você usou cada tecla.";
-"Record window or area" = "Gravar janela ou área";
 "Stop recording" = "Parar gravação";
 "Click a window or drag an area. Esc cancels." = "Clique em uma janela ou arraste uma área. Esc cancela.";
 "Heybe needs permission to record the screen" = "O Heybe precisa de permissão para gravar a tela";
@@ -539,13 +538,15 @@
 "Screen recording" = "Gravação de tela";
 "The recording could not be made" = "Não foi possível gravar";
 "The window may have closed, or macOS stopped the recording. Try again." = "A janela pode ter sido fechada ou o macOS parou a gravação. Tente novamente.";
-"Long recordings make large GIFs" = "Gravações longas geram GIFs grandes";
 "Making the GIF…" = "Criando o GIF…";
 "The GIF could not be made" = "Não foi possível criar o GIF";
 "GIF copied" = "GIF copiado";
-"Records one window or a part of the screen as a video and a GIF, without sound. Press the shortcut again to stop." = "Grava uma janela ou parte da tela em vídeo e GIF, sem som. Pressione o atalho de novo para parar.";
 "Screenshot" = "Captura de tela";
 "Screenshot of window or area" = "Captura de janela ou área";
 "Takes a picture of one window, without the windows in front of it, or of a part of the screen." = "Captura uma janela, sem as que estão na frente, ou uma parte da tela.";
 "The screenshot could not be taken" = "Não foi possível fazer a captura";
 "The window may have closed. Try again." = "A janela pode ter sido fechada. Tente novamente.";
+"Record GIF of window or area" = "Gravar GIF de janela ou área";
+"Record video of window or area" = "Gravar vídeo de janela ou área";
+"Stop the recording first" = "Pare a gravação primeiro";
+"Both record one window or a part of the screen without sound. Press the shortcut again to stop: the GIF or video is copied, ready to paste." = "Ambos gravam uma janela ou parte da tela sem som. Pressione o atalho de novo para parar: o GIF ou vídeo é copiado, pronto para colar.";

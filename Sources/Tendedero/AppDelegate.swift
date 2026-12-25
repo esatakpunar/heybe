@@ -72,6 +72,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var takePicture: (RecordingTarget) async throws -> (image: CGImage, scale: CGFloat) = { try await WindowScreenshot.take($0) }
     private(set) lazy var recording: RecordingSession = makeRecording()
     private var recordingClock: Timer?
+    /// What the finished recording is copied as.
+    private var recordingFormat = RecordingFormat.gif
     private var gifs = [UUID: Task<Int, Error>]()
     /// The video each GIF was made from in this session; trimming gives it another file.
     private var gifSources = [UUID: URL]()
@@ -419,7 +421,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let copied = settings.copiesAutomatically && !isRecordingFile(url) && copyScreenshot(id, url: url)
         if settings.showsCard { showCard(id, url: url, copied: copied) }
     }
-    private func showCard(_ id: UUID, url: URL, copied: Bool = false) {
+    private func showCard(_ id: UUID, url: URL, copied: Bool = false, format: RecordingFormat = .video) {
         let isRecording = isRecordingFile(url)
         screenshotCard?.dismiss()
         let card = ScreenshotCard(itemID: id, fileURL: url, image: makeThumbnail(url, maxPixels: 480), isRecording: isRecording, copied: copied,
@@ -438,19 +440,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
         }
         card.onCopyGIF = { [weak self, weak card] in self?.copyGIF(id) { card?.report($0) } }
-        card.onTrim = { [weak self] in self?.trimFromCard(id) }
+        card.onTrim = { [weak self] in self?.trimFromCard(id, as: format) }
         card.onClose = { [weak self, weak card] in if self?.screenshotCard === card { self?.screenshotCard = nil } }
         screenshotCard = card
         card.present(on: QuickPanelWindow.screenUnderPointer())
     }
     // MARK: Recording a window or area
 
-    private func showPicker(symbol: String, done: @escaping (RecordingTarget?) -> Void) -> RecordingPicker {
+    private func showPicker(symbol: String, format: String = "", done: @escaping (RecordingTarget?) -> Void) -> RecordingPicker {
         screenshotPicker?.close(); screenshotPicker = nil
         // An open panel would be captured instead of the window behind it.
         if isRevealed { closePanelAndItsWindows(restoreApplication: true) }
         screenshotCard?.dismiss()
-        let picker = RecordingPicker(windows: RecordingWindow.onScreen(), symbol: symbol, done: done)
+        let picker = RecordingPicker(windows: RecordingWindow.onScreen(), symbol: symbol, format: format, done: done)
         picker.show()
         return picker
     }
@@ -481,15 +483,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
     private func toggleCapture(_ kind: CaptureShortcut) {
-        switch kind { case .recording: recording.toggle(); case .screenshot: toggleScreenshot() }
+        switch kind { case .screenshot: toggleScreenshot(); case .gif: toggleRecording(as: .gif); case .video: toggleRecording(as: .video) }
+    }
+    enum RecordingFormat { case gif, video }
+    /// Either shortcut stops a running recording; its format stays the chosen one.
+    private func toggleRecording(as format: RecordingFormat) {
+        let isOther = format != recordingFormat
+        if recording.state == .picking, isOther { recording.toggle() }
+        if recording.state == .idle { recordingFormat = format }
+        recording.toggle()
     }
     private func makeRecording() -> RecordingSession {
         let session = RecordingSession(folder: line.historyFiles.inbox, capture: ScreenRecorder(), isAllowed: { RecordingPermission.check() }) { [weak self] done in
-            let picker = self?.showPicker(symbol: "record.circle", done: done)
+            let isGIF = self?.recordingFormat == .gif
+            let picker = self?.showPicker(symbol: isGIF ? "record.circle" : "video", format: isGIF ? "GIF" : "", done: done)
             return { picker?.close() }
         }
         session.onStateChange = { [weak self] in self?.updateRecordingStatus() }
-        session.onRecorded = { [weak self] in self?.receiveRecording($0) }
+        session.onRecorded = { [weak self] in if let self { self.receiveRecording($0, as: self.recordingFormat) } }
         session.onFailure = { [weak self] in
             let alert = NSAlert(); alert.messageText = L("The recording could not be made")
             alert.informativeText = L("The window may have closed, or macOS stopped the recording. Try again.")
@@ -498,23 +509,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         return session
     }
-    /// A finished recording: history, the card, and a GIF when it is short.
-    func receiveRecording(_ url: URL) {
+    /// A finished recording: history, the card, and the clipboard in the chosen format.
+    func receiveRecording(_ url: URL, as format: RecordingFormat) {
         guard let id = line.hang(url) else { return }
-        showCard(id, url: url)
-        prepareGIF(id)
+        offerRecording(id, url: url, as: format)
     }
-    private func prepareGIF(_ id: UUID) {
-        guard let card = screenshotCard, card.itemID == id, let url = (try? line.library?.item(id))?.fileURL else { return }
+    private func offerRecording(_ id: UUID, url: URL, as format: RecordingFormat) {
+        let copies = screenshotCardSettings.copiesAutomatically
+        showCard(id, url: url, copied: format == .video && copies && copyScreenshot(id, url: url), format: format)
+        guard format == .gif, let card = screenshotCard else { return }
+        let board = isolatedCopyBoard ?? .general, changes = board.changeCount
+        card.report(L("Making the GIF…"))
         Task { [weak self, weak card] in
-            let length = ((try? await AVURLAsset(url: url).load(.duration)) ?? .zero).seconds
-            guard let self, let card, length.isFinite else { return }
-            let time = Self.clock(length)
-            guard length <= RecordingGIF.automaticLimit else { card.report(time + " · " + L("Long recordings make large GIFs")); return }
-            card.report(time + " · " + L("Making the GIF…"))
-            if let bytes = try? await self.makeGIF(id) { card.report(time + " · GIF " + ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file)) }
-            else { card.report(L("The GIF could not be made")) }
+            guard let self else { return }
+            guard let bytes = try? await self.makeGIF(id) else { card?.report(L("The GIF could not be made")); return }
+            let size = "GIF " + ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file)
+            // Something copied while the GIF was made is newer and stays.
+            guard copies, board.changeCount == changes, self.putGIFOnClipboard(id) else { card?.report(size); return }
+            card?.report(L("GIF copied") + " · " + size)
         }
+    }
+    private func putGIFOnClipboard(_ id: UUID) -> Bool {
+        guard let items = try? ClipboardTransfer.gifItems(line.historyFiles.gifFile(for: id)),
+              ClipboardTransfer.write(items, to: isolatedCopyBoard ?? .general) else { return false }
+        try? line.library?.markCopied([id])
+        return true
     }
     /// One GIF per video. A request during the work waits for the same result.
     private func makeGIF(_ id: UUID) async throws -> Int {
@@ -532,21 +551,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         report(L("Making the GIF…"))
         Task { [weak self] in
             guard let self else { return }
-            do {
-                _ = try await self.makeGIF(id)
-                let items = try ClipboardTransfer.gifItems(self.line.historyFiles.gifFile(for: id))
-                guard ClipboardTransfer.write(items, to: self.isolatedCopyBoard ?? .general) else { throw ClipboardTransfer.Failure.unreadableImage }
-                try? self.line.library?.markCopied([id])
-                report(L("GIF copied"))
-            } catch { report(L("The GIF could not be made")) }
+            guard (try? await self.makeGIF(id)) != nil else { report(L("The GIF could not be made")); return }
+            report(self.putGIFOnClipboard(id) ? L("GIF copied") : L("Could not copy selected items"))
         }
     }
-    private func trimFromCard(_ id: UUID) {
+    private func trimFromCard(_ id: UUID, as format: RecordingFormat) {
         guard let store = line.library, let url = (try? store.item(id))?.fileURL else { return }
         gifs[id]?.cancel(); screenshotCard?.dismiss()
         Trim.shared.edit(id, store: store, size: makeThumbnail(url, maxPixels: 720)?.size ?? NSSize(width: 720, height: 450)) { [weak self] in
             guard let self, let trimmed = (try? store.item(id))?.fileURL else { return }
-            self.showCard(id, url: trimmed); self.prepareGIF(id)
+            self.offerRecording(id, url: trimmed, as: format)
         }
     }
     static func clock(_ seconds: TimeInterval) -> String { let whole = Int(seconds.rounded()); return String(format: "%d:%02d", whole / 60, whole % 60) }
@@ -1058,10 +1072,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         shot.image = NSImage(systemSymbolName: "camera.viewfinder", accessibilityDescription: nil)
         shot.isEnabled = line.library != nil
         menu.addItem(shot)
-        let record = ClosureMenuItem(L("Record window or area") + (line.captureShortcut(.recording).map { "  " + $0.title } ?? "")) { [weak self] in self?.recording.toggle() }
-        record.image = NSImage(systemSymbolName: "record.circle", accessibilityDescription: nil)
-        record.isEnabled = line.library != nil
-        menu.addItem(record)
+        for (kind, title, symbol) in [(CaptureShortcut.gif, L("Record GIF of window or area"), "record.circle"), (.video, L("Record video of window or area"), "video")] {
+            let record = ClosureMenuItem(title + (line.captureShortcut(kind).map { "  " + $0.title } ?? "")) { [weak self] in self?.toggleCapture(kind) }
+            record.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
+            record.isEnabled = line.library != nil
+            menu.addItem(record)
+        }
         let copy = ClosureMenuItem(L("Copy latest image")) { [weak self] in self?.copyLatest() }
         copy.isEnabled = line.newestID != nil
         menu.addItem(copy)
@@ -1693,7 +1709,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         value.allPinned = !records.isEmpty && records.allSatisfy(\.favorite)
         value.hasLatestImage = line.newestID != nil
         value.globalToggleHint = Shortcut.current?.display ?? ""; value.copyLatestHint = line.copyLatestShortcut?.title ?? ""
-        value.recordingHint = line.captureShortcut(.recording)?.title ?? ""; value.screenshotHint = line.captureShortcut(.screenshot)?.title ?? ""; value.isScreenRecording = recording.isRecording
+        value.gifHint = line.captureShortcut(.gif)?.title ?? ""; value.videoHint = line.captureShortcut(.video)?.title ?? ""; value.screenshotHint = line.captureShortcut(.screenshot)?.title ?? ""; value.isScreenRecording = recording.isRecording
         value.canUndoShelfRemoval = line.library?.canUndoShelfRemoval == true
         value.canUndoLibraryTrash = line.library?.canUndoTrash == true
         value.activeFavorites = snapshot.inLibrary ? libraryController?.model.showingPinnedOnly == true : panelModel?.pinnedOnly == true
@@ -1933,7 +1949,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             guard let id = snapshot.singleID, let store = line.library, let url = (try? store.item(id))?.fileURL else { return }
             Trim.shared.edit(id, store: store, size: makeThumbnail(url, maxPixels: 720)?.size ?? NSSize(width: 720, height: 450))
         case .copyGIF: if let id = snapshot.singleID { copyGIF(id) { [weak self] in self?.reportActionStatus($0) } }
-        case .recordScreen: recording.toggle()
+        case .recordGIF: toggleCapture(.gif)
+        case .recordVideo: toggleCapture(.video)
         case .takeScreenshot: toggleScreenshot()
         case .resetZoom: markup(.resetZoom)
         case .markupUndo: markup(.undo)

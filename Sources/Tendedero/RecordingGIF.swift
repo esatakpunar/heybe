@@ -6,8 +6,6 @@ enum RecordingGIF {
     enum Failure: Error { case unreadable }
     static let framesPerSecond = 15.0
     static let maximumWidth = 960
-    /// Longer recordings become a GIF only on request; a video is much smaller.
-    static let automaticLimit: TimeInterval = 30
 
     /// Returns the size of the GIF in bytes. Nothing is left behind on failure.
     @discardableResult

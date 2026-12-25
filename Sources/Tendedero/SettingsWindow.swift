@@ -266,13 +266,11 @@ private struct SettingsView: View {
             Section {
                 Toggle(L("Handle screenshots"), isOn: model.binding(get: { Inbox.isEnabled }, set: model.setScreenshots))
                     .disabled(!model.allowsSystemChanges)
-                Group {
-                    Toggle(L("Show a preview card"), isOn: model.binding(get: { screenshotCard.showsCard }, set: { screenshotCard.showsCard = $0 }))
-                    Toggle(L("Copy automatically"), isOn: model.binding(get: { screenshotCard.copiesAutomatically }, set: { screenshotCard.copiesAutomatically = $0 }))
-                }.disabled(!Inbox.isEnabled)
+                Toggle(L("Show a preview card"), isOn: model.binding(get: { screenshotCard.showsCard }, set: { screenshotCard.showsCard = $0 }))
+                Toggle(L("Copy automatically"), isOn: model.binding(get: { screenshotCard.copiesAutomatically }, set: { screenshotCard.copiesAutomatically = $0 }))
             } header: { Text(L("Screenshots")) } footer: {
                 Text(L("Screenshots go straight to the history and skip the Desktop. Your macOS screenshot settings are restored when the app quits.")
-                    + "\n" + L("Copying automatically replaces what is on the clipboard. Screen recordings are never copied automatically."))
+                    + "\n" + L("Copying automatically replaces what is on the clipboard. It also applies to Heybe’s own screenshots, GIFs and videos, but not to ⇧⌘5 recordings."))
             }
             Section {
                 ForEach(AppDelegate.extraFolders, id: \.path) { folder in
@@ -368,9 +366,12 @@ private struct SettingsView: View {
                 captureShortcutRow(.screenshot)
                 Text(L("Takes a picture of one window, without the windows in front of it, or of a part of the screen.")).font(.caption).foregroundStyle(.secondary)
             }
-            Section(L("Record window or area")) {
-                captureShortcutRow(.recording)
-                Text(L("Records one window or a part of the screen as a video and a GIF, without sound. Press the shortcut again to stop.")).font(.caption).foregroundStyle(.secondary)
+            Section(L("Record GIF of window or area")) {
+                captureShortcutRow(.gif)
+            }
+            Section(L("Record video of window or area")) {
+                captureShortcutRow(.video)
+                Text(L("Both record one window or a part of the screen without sound. Press the shortcut again to stop: the GIF or video is copied, ready to paste.")).font(.caption).foregroundStyle(.secondary)
             }
             Section(L("Browsing shortcuts")) {
                 Text(L("Single keys work while browsing Library or a preview. The panel’s own keys are fixed. Typing and standard editing shortcuts stay with the editor.")).font(.caption).foregroundStyle(.secondary)

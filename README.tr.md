@@ -42,7 +42,7 @@ Kendin derlersen bu adım gerekmez.
 | --- | --- |
 | `⌃⌥V` | Her uygulamadan paneli aç veya kapat (Ayarlar'dan değişir) |
 | `⌃⌥A` | Pencere veya alan görüntüsü al (Ayarlar'dan değişir veya kapanır) |
-| `⌃⌥S` | Pencere veya alan kaydet; durdurmak için yeniden bas (Ayarlar'dan değişir veya kapanır) |
+| `⌃⌥S` / `⌃⌥W` | Pencere veya alanı GIF / video olarak kaydet; yeniden basınca durur ve kopyalanır (Ayarlar'dan değişir veya kapanır) |
 | Yazmak | Ara |
 | `↑ / ↓` | Önceki / sonraki satır |
 | `⇧↑ / ⇧↓` | Seçimi genişlet |
@@ -75,7 +75,7 @@ Panel tuşları sabittir. Kütüphane ve önizleme tuşları Ayarlar → Klavye 
 - **Pikselleştirme.** Görselin bir bölümünü iri karelere çevirir. Kopyalanan, yapıştırılan veya dışa aktarılan görselde orada ne yazdığı artık bulunmaz; orijinal, Mac'inde Heybe'de kalır. Parolalar için içi dolu dikdörtgen daha da güvenlidir, çünkü kareler ortalama renkleri korur.
 - **Ekran görüntüleri.** "Ekran görüntülerini yönet" açıkken yeni görüntü hemen kopyalanır ve köşede küçük bir kartta görünür: düzenle, metnini al veya bir uygulamaya sürükle. Kart ve otomatik kopyalama Ayarlar → Kaynaklar'dan ayrı ayrı kapatılabilir.
 - **Pencere veya alan görüntüsü.** ⌃⌥A'ya bas; bir pencereye tıkla, alan sürükle veya tüm ekran için boş masaüstüne tıkla. Pencere tek başına çekilir: önündeki pencereler, gölgesi ve fare imleci görüntüye girmez. Görüntü kopyalanır ve aynı kartta çıkar.
-- **Pencere veya alan kaydı.** ⌃⌥S'ye bas; bir pencereye tıkla, alan sürükle veya tüm ekran için boş masaüstüne tıkla. Seçtiğin pencerenin önündeki diğer pencereler kayda girmez. Durdurmak için yeniden ⌃⌥S'ye bas veya menü çubuğundaki süreye tıkla; sınır on dakikadır. Kayıt sessizdir, listeye eklenir; çıkan kart onu GIF veya video olarak verir ya da kırpar. macOS ilk seferde Ekran Kaydı izni ister.
+- **Pencere veya alan kaydı.** GIF için ⌃⌥S'ye, video için ⌃⌥W'ye bas; bir pencereye tıkla, alan sürükle veya tüm ekran için boş masaüstüne tıkla. Seçtiğin pencerenin önündeki diğer pencereler kayda girmez. Durdurmak için kısayola yeniden bas veya menü çubuğundaki süreye tıkla; sınır on dakikadır. GIF veya video kopyalanır, ⌘V ile yapıştırırsın; uzun GIF biraz sürer, hazır olunca kart söyler. Kayıt sessizdir, listeye eklenir; kart öteki biçimi ve kırpmayı da sunar. Kopyalamayı Ayarlar → Kaynaklar'daki "Otomatik kopyala" kapatır. macOS ilk seferde Ekran Kaydı izni ister.
 - **Ekran kayıtları.** MP4 ve MOV dosyaları önizlenir, kırpılır ve GIF olarak kopyalanır: ⌘K → GIF olarak kopyala.
 - **Geçmiş.** Metin, görsel ve linklerin her birinin kendi süresi vardır: 1, 3, 7, 15 veya 30 gün. Aynı metni yeniden kopyalamak yeni kayıt eklemez, var olanı tazeler.
 - **Kurtarma.** Listeden kaldırılan öğeler ⌘Z ile döner. Kütüphane'nin çöp kutusundakiler, sen kalıcı olarak silene kadar geri alınabilir.

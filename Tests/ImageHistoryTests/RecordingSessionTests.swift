@@ -176,11 +176,11 @@ final class RecordingMovieTests: XCTestCase {
         let line = Line(defaults: f.defaults, inbox: f.inbox, now: { f.date }, library: store)
         return Setup(f: f, store: store, line: line, app: AppDelegate(line: line, watchesFiles: false, copyPasteboard: board, ownsKeyboardFocus: { true }), board: board)
     }
-    private func record(_ s: Setup) throws -> URL {
+    private func record(_ s: Setup, as format: AppDelegate.RecordingFormat = .gif) throws -> URL {
         try FileManager.default.createDirectory(at: s.f.inbox, withIntermediateDirectories: true)
         let url = s.f.inbox.appendingPathComponent("Recording \(UUID()).mp4")
         try FileManager.default.copyItem(at: sampleVideo, to: url)
-        s.app.receiveRecording(url); return url
+        s.app.receiveRecording(url, as: format); return url
     }
     private func wait(until done: () -> Bool) {
         let end = Date().addingTimeInterval(20)
@@ -193,9 +193,8 @@ final class RecordingMovieTests: XCTestCase {
         XCTAssertEqual(try s.store.item(card.itemID)?.fileURL?.lastPathComponent, url.lastPathComponent)
         XCTAssertEqual(try s.store.item(card.itemID)?.displayTitle, L("Screen recording"))
         XCTAssertFalse(card.gifButton.isHidden); XCTAssertFalse(card.trimButton.isHidden); XCTAssertTrue(card.editButton.isHidden)
-        XCTAssertNil(s.board.types?.first, "a recording must not replace the clipboard by itself")
-        wait { card.status.stringValue.contains("GIF ") && card.status.stringValue.contains("·") && !card.status.stringValue.contains("…") }
-        card.gifButton.performClick(nil); wait { card.status.stringValue == L("GIF copied") }
+        // Nothing has to be pressed.
+        wait { card.status.stringValue.hasPrefix(L("GIF copied")) }
         let data = try XCTUnwrap(s.board.data(forType: .init("com.compuserve.gif")))
         XCTAssertGreaterThan(CGImageSourceGetCount(try XCTUnwrap(CGImageSourceCreateWithData(data as CFData, nil))), 1)
         let file = try XCTUnwrap(s.board.string(forType: .fileURL).flatMap(URL.init(string:)))
@@ -233,6 +232,32 @@ final class RecordingMovieTests: XCTestCase {
         XCTAssertNil(s.app.screenshotCard); XCTAssertNil(s.board.types?.first)
         XCTAssertTrue((try? FileManager.default.contentsOfDirectory(atPath: s.f.inbox.path))?.filter { $0.hasPrefix("Capture") }.isEmpty ?? true)
     }
+    func testVideoIsReadyToPasteAndMakesNoGIF() throws {
+        let s = try setup(); defer { s.close() }
+        let url = try record(s, as: .video), card = try XCTUnwrap(s.app.screenshotCard)
+        XCTAssertEqual(s.board.string(forType: .fileURL).flatMap(URL.init(string:))?.lastPathComponent, url.lastPathComponent)
+        XCTAssertNil(s.board.data(forType: .init("com.compuserve.gif"))); XCTAssertEqual(card.status.stringValue, L("Copied"))
+        RunLoop.current.run(until: Date().addingTimeInterval(0.3))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: s.line.historyFiles.gifFile(for: card.itemID).path))
+        // The other format is still one click away.
+        card.gifButton.performClick(nil); wait { card.status.stringValue == L("GIF copied") }
+        XCTAssertNotNil(s.board.data(forType: .init("com.compuserve.gif")))
+    }
+    func testNewerCopyIsNotReplacedByAFinishedGIF() throws {
+        let s = try setup(); defer { s.close() }
+        _ = try record(s); let card = try XCTUnwrap(s.app.screenshotCard)
+        s.board.clearContents(); s.board.setString("newer", forType: .string)
+        wait { card.status.stringValue.hasPrefix("GIF ") }
+        XCTAssertEqual(s.board.string(forType: .string), "newer"); XCTAssertNil(s.board.data(forType: .init("com.compuserve.gif")))
+    }
+    func testAutomaticCopyCanBeOff() throws {
+        let s = try setup(); defer { s.close() }
+        ScreenshotCardSettings(defaults: s.f.defaults).copiesAutomatically = false
+        _ = try record(s, as: .video); XCTAssertNil(s.board.types?.first)
+        _ = try record(s); let card = try XCTUnwrap(s.app.screenshotCard)
+        wait { card.status.stringValue.hasPrefix("GIF ") }
+        XCTAssertNil(s.board.types?.first)
+    }
     func testDeletingPermanentlyRemovesVideoAndGIF() throws {
         let s = try setup(); defer { s.close() }
         let url = try record(s), id = try XCTUnwrap(s.app.screenshotCard?.itemID), gif = s.line.historyFiles.gifFile(for: id)
@@ -244,10 +269,10 @@ final class RecordingMovieTests: XCTestCase {
     }
     func testShortcutIsOnUntilItIsTurnedOff() throws {
         let s = try setup(); defer { s.close() }
-        XCTAssertEqual(s.line.captureShortcut(.recording)?.title, "⌃⌥S"); XCTAssertEqual(s.line.captureShortcut(.screenshot)?.title, "⌃⌥A")
-        s.line.saveCaptureShortcut(nil, for: .recording)
-        XCTAssertNil(s.line.captureShortcut(.recording)); XCTAssertNotNil(s.line.captureShortcut(.screenshot), "each has its own setting")
-        s.line.saveCaptureShortcut(CaptureShortcut.recording.standard, for: .recording); XCTAssertEqual(s.line.captureShortcut(.recording)?.title, "⌃⌥S")
+        XCTAssertEqual(s.line.captureShortcut(.gif)?.title, "⌃⌥S"); XCTAssertEqual(s.line.captureShortcut(.screenshot)?.title, "⌃⌥A"); XCTAssertEqual(s.line.captureShortcut(.video)?.title, "⌃⌥W")
+        s.line.saveCaptureShortcut(nil, for: .gif)
+        XCTAssertNil(s.line.captureShortcut(.gif)); XCTAssertNotNil(s.line.captureShortcut(.screenshot), "each has its own setting")
+        s.line.saveCaptureShortcut(CaptureShortcut.gif.standard, for: .gif); XCTAssertEqual(s.line.captureShortcut(.gif)?.title, "⌃⌥S")
     }
     /// The three buttons share one line in every language.
     func testRecordingButtonsFitInEveryLanguage() throws {

@@ -120,13 +120,14 @@ final class HotKey {
     deinit { invalidate() }
 }
 
-/// The two shortcuts that start by choosing a window or area. The raw value is the preference key.
+/// The shortcuts that start by choosing a window or area. The raw value is the preference key.
 enum CaptureShortcut: String, CaseIterable {
-    case recording = "recordingShortcut", screenshot = "windowScreenshotShortcut"
-    /// Not ⌃⌥G or ⌃⌥D: Rectangle moves the front window with them out of the box.
+    case screenshot = "windowScreenshotShortcut", gif = "recordingShortcut", video = "videoRecordingShortcut"
+    /// Not ⌃⌥G, ⌃⌥D or ⌃⌥R: Rectangle moves the front window with them out of the box.
     var standard: KeyShortcut {
         switch self {
-        case .recording: KeyShortcut(keyCode: kVK_ANSI_S, modifiers: controlKey | optionKey, keyLabel: "S")
+        case .video: KeyShortcut(keyCode: kVK_ANSI_W, modifiers: controlKey | optionKey, keyLabel: "W")
+        case .gif: KeyShortcut(keyCode: kVK_ANSI_S, modifiers: controlKey | optionKey, keyLabel: "S")
         case .screenshot: KeyShortcut(keyCode: kVK_ANSI_A, modifiers: controlKey | optionKey, keyLabel: "A")
         }
     }

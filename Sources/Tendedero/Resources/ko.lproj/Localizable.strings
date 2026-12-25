@@ -516,7 +516,7 @@
 "Screenshot preview" = "스크린샷 미리보기";
 "Show a preview card" = "미리보기 카드 표시";
 "Copy automatically" = "자동으로 복사";
-"Copying automatically replaces what is on the clipboard. Screen recordings are never copied automatically." = "자동 복사는 클립보드의 내용을 대체합니다. 화면 기록은 자동으로 복사되지 않습니다.";
+"Copying automatically replaces what is on the clipboard. It also applies to Heybe’s own screenshots, GIFs and videos, but not to ⇧⌘5 recordings." = "자동 복사는 클립보드의 내용을 대체합니다. Heybe로 찍은 스크린샷, GIF, 비디오에도 적용되지만 ⇧⌘5 기록에는 적용되지 않습니다.";
 "Copy that row" = "해당 행 복사";
 "Copy, keep the panel open" = "패널을 닫지 않고 복사";
 "Next type" = "다음 종류";
@@ -526,7 +526,6 @@
 "Panel shortcuts" = "패널 단축키";
 "Teach shortcuts" = "단축키 알려주기";
 "After you use the mouse or the Actions list, the panel names the key for it. Holding ⌘ shows the keys. Only how often you used each key is stored, on this Mac." = "마우스나 동작 목록을 사용하면 패널이 해당 키를 알려줍니다. ⌘를 누르고 있으면 키가 표시됩니다. 각 키를 사용한 횟수만 이 Mac에 저장됩니다.";
-"Record window or area" = "창 또는 영역 녹화";
 "Stop recording" = "녹화 중지";
 "Click a window or drag an area. Esc cancels." = "창을 클릭하거나 영역을 드래그하세요. Esc로 취소합니다.";
 "Heybe needs permission to record the screen" = "Heybe에 화면 기록 권한이 필요합니다";
@@ -539,13 +538,15 @@
 "Screen recording" = "화면 기록";
 "The recording could not be made" = "녹화하지 못했습니다";
 "The window may have closed, or macOS stopped the recording. Try again." = "창이 닫혔거나 macOS가 녹화를 중지했을 수 있습니다. 다시 시도하세요.";
-"Long recordings make large GIFs" = "긴 녹화는 GIF가 커집니다";
 "Making the GIF…" = "GIF 만드는 중…";
 "The GIF could not be made" = "GIF를 만들지 못했습니다";
 "GIF copied" = "GIF 복사됨";
-"Records one window or a part of the screen as a video and a GIF, without sound. Press the shortcut again to stop." = "창 하나 또는 화면 일부를 소리 없이 비디오와 GIF로 녹화합니다. 중지하려면 단축키를 다시 누르세요.";
 "Screenshot" = "스크린샷";
 "Screenshot of window or area" = "창 또는 영역 스크린샷";
 "Takes a picture of one window, without the windows in front of it, or of a part of the screen." = "앞에 있는 창을 제외하고 창 하나를 찍거나 화면 일부를 찍습니다.";
 "The screenshot could not be taken" = "스크린샷을 찍지 못했습니다";
 "The window may have closed. Try again." = "창이 닫혔을 수 있습니다. 다시 시도하세요.";
+"Record GIF of window or area" = "창 또는 영역을 GIF로 녹화";
+"Record video of window or area" = "창 또는 영역을 비디오로 녹화";
+"Stop the recording first" = "먼저 녹화를 중지하세요";
+"Both record one window or a part of the screen without sound. Press the shortcut again to stop: the GIF or video is copied, ready to paste." = "둘 다 창 하나 또는 화면 일부를 소리 없이 녹화합니다. 단축키를 다시 누르면 중지되고 GIF 또는 비디오가 복사되어 바로 붙여넣을 수 있습니다.";

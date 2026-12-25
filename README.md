@@ -42,7 +42,7 @@ Building it yourself avoids that step.
 | --- | --- |
 | `⌃⌥V` | Open or close the panel from any app (can be changed in Settings) |
 | `⌃⌥A` | Take a picture of a window or area (can be changed or turned off in Settings) |
-| `⌃⌥S` | Record a window or area; press again to stop (can be changed or turned off in Settings) |
+| `⌃⌥S` / `⌃⌥W` | Record a window or area as a GIF / video; press again to stop and copy it (can be changed or turned off in Settings) |
 | Typing | Search |
 | `↑ / ↓` | Previous / next row |
 | `⇧↑ / ⇧↓` | Extend the selection |
@@ -75,7 +75,7 @@ Panel keys are fixed. Library and preview keys can be changed or turned off in S
 - **Pixelate.** Turns part of an image into large blocks. The copied, pasted or exported image no longer contains what was there; the original stays in Heybe on your Mac. For passwords, a filled rectangle is safer still, because blocks keep the average colors.
 - **Screenshots.** With "Handle screenshots" on, a new screenshot is copied at once and shown on a small card in the corner: edit it, copy its text or drag it into an app. The card and the automatic copy can each be turned off in Settings → Sources.
 - **Screenshot of a window or area.** Press ⌃⌥A and click a window, drag an area, or click the empty desktop for the whole screen. A window is pictured alone, without the windows in front of it, its shadow or the pointer. The picture is copied and shown on the same card.
-- **Record a window or area.** Press ⌃⌥S and click a window, drag an area, or click the empty desktop for the whole screen. Other windows in front of a chosen window are not recorded. Press ⌃⌥S again, or click the time in the menu bar, to stop; ten minutes is the limit. The recording has no sound and joins the list, and a card offers it as a GIF or video, or trims it. macOS asks for the Screen Recording permission the first time.
+- **Record a window or area.** Press ⌃⌥S for a GIF or ⌃⌥W for a video, and click a window, drag an area, or click the empty desktop for the whole screen. Other windows in front of a chosen window are not recorded. Press the shortcut again, or click the time in the menu bar, to stop; ten minutes is the limit. The GIF or video is copied, so ⌘V pastes it; a long GIF needs a moment first, and the card tells when it is ready. The recording has no sound and joins the list, and the card also offers the other format and trimming. "Copy automatically" in Settings → Sources turns the copying off. macOS asks for the Screen Recording permission the first time.
 - **Screen recordings.** MP4 and MOV files can be previewed, trimmed and copied as a GIF: ⌘K → Copy as GIF.
 - **History.** Text, images and links each have their own retention of 1, 3, 7, 15 or 30 days. Copying the same text again refreshes its entry instead of adding another.
 - **Recovery.** Items removed from the list can be brought back with ⌘Z. Items in the Library's Trash can be restored until you delete them for good.

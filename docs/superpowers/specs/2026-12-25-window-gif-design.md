@@ -15,7 +15,7 @@ macOS makes no GIFs.
 
 ## Behavior
 
-- ⌃⌥S, the menu bar menu or Actions → Record window or area dims the screen. The window
+- ⌃⌥S for a GIF or ⌃⌥W for a video, the menu bar menu or Actions dims the screen. The window
   under the pointer is outlined. A click records it, a drag records an area, a click on
   the empty desktop records the screen. Tab walks through the windows, Return picks, Esc cancels.
   Not ⌃⌥G: Rectangle uses it out of the box.
@@ -25,8 +25,9 @@ macOS makes no GIFs.
   shortcut stops. So do closing the recorded window and ten minutes.
 - The recording is saved to the history as an MP4 and shown on the card, with
   Copy GIF, Copy video and Trim. After trimming, the card returns for the shorter video.
-- Up to 30 seconds the GIF is made at once and the card shows its size. For a longer
-  recording it is made on request.
+- Changed at the user's request: the shortcut chooses the format, and the finished GIF or video
+  is copied, so ⌘V pastes it. A GIF of any length is made at once. If something else was copied
+  meanwhile, that copy stays. "Copy automatically" also applies here. Either shortcut stops.
 - Actions → Copy as GIF works for every video in the history, ⇧⌘5 recordings included.
 
 ## GIF

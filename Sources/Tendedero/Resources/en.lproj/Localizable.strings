@@ -516,7 +516,7 @@
 "Screenshot preview" = "Screenshot preview";
 "Show a preview card" = "Show a preview card";
 "Copy automatically" = "Copy automatically";
-"Copying automatically replaces what is on the clipboard. Screen recordings are never copied automatically." = "Copying automatically replaces what is on the clipboard. Screen recordings are never copied automatically.";
+"Copying automatically replaces what is on the clipboard. It also applies to Heybe’s own screenshots, GIFs and videos, but not to ⇧⌘5 recordings." = "Copying automatically replaces what is on the clipboard. It also applies to Heybe’s own screenshots, GIFs and videos, but not to ⇧⌘5 recordings.";
 "Copy that row" = "Copy that row";
 "Copy, keep the panel open" = "Copy, keep the panel open";
 "Next type" = "Next type";
@@ -526,7 +526,6 @@
 "Panel shortcuts" = "Panel shortcuts";
 "Teach shortcuts" = "Teach shortcuts";
 "After you use the mouse or the Actions list, the panel names the key for it. Holding ⌘ shows the keys. Only how often you used each key is stored, on this Mac." = "After you use the mouse or the Actions list, the panel names the key for it. Holding ⌘ shows the keys. Only how often you used each key is stored, on this Mac.";
-"Record window or area" = "Record window or area";
 "Stop recording" = "Stop recording";
 "Click a window or drag an area. Esc cancels." = "Click a window or drag an area. Esc cancels.";
 "Heybe needs permission to record the screen" = "Heybe needs permission to record the screen";
@@ -539,13 +538,15 @@
 "Screen recording" = "Screen recording";
 "The recording could not be made" = "The recording could not be made";
 "The window may have closed, or macOS stopped the recording. Try again." = "The window may have closed, or macOS stopped the recording. Try again.";
-"Long recordings make large GIFs" = "Long recordings make large GIFs";
 "Making the GIF…" = "Making the GIF…";
 "The GIF could not be made" = "The GIF could not be made";
 "GIF copied" = "GIF copied";
-"Records one window or a part of the screen as a video and a GIF, without sound. Press the shortcut again to stop." = "Records one window or a part of the screen as a video and a GIF, without sound. Press the shortcut again to stop.";
 "Screenshot" = "Screenshot";
 "Screenshot of window or area" = "Screenshot of window or area";
 "Takes a picture of one window, without the windows in front of it, or of a part of the screen." = "Takes a picture of one window, without the windows in front of it, or of a part of the screen.";
 "The screenshot could not be taken" = "The screenshot could not be taken";
 "The window may have closed. Try again." = "The window may have closed. Try again.";
+"Record GIF of window or area" = "Record GIF of window or area";
+"Record video of window or area" = "Record video of window or area";
+"Stop the recording first" = "Stop the recording first";
+"Both record one window or a part of the screen without sound. Press the shortcut again to stop: the GIF or video is copied, ready to paste." = "Both record one window or a part of the screen without sound. Press the shortcut again to stop: the GIF or video is copied, ready to paste.";

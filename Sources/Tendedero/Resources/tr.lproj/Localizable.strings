@@ -516,7 +516,7 @@
 "Screenshot preview" = "Ekran görüntüsü önizlemesi";
 "Show a preview card" = "Önizleme kartını göster";
 "Copy automatically" = "Otomatik kopyala";
-"Copying automatically replaces what is on the clipboard. Screen recordings are never copied automatically." = "Otomatik kopyalama panodakinin yerine geçer. Ekran kayıtları hiçbir zaman otomatik kopyalanmaz.";
+"Copying automatically replaces what is on the clipboard. It also applies to Heybe’s own screenshots, GIFs and videos, but not to ⇧⌘5 recordings." = "Otomatik kopyalama panodakinin yerine geçer. Heybe'nin kendi çektiği görüntü, GIF ve videolar için de geçerlidir, ⇧⌘5 kayıtları için değil.";
 "Copy that row" = "O satırı kopyala";
 "Copy, keep the panel open" = "Kopyala, panel açık kalsın";
 "Next type" = "Sonraki tür";
@@ -526,7 +526,6 @@
 "Panel shortcuts" = "Panel kısayolları";
 "Teach shortcuts" = "Kısayolları öğret";
 "After you use the mouse or the Actions list, the panel names the key for it. Holding ⌘ shows the keys. Only how often you used each key is stored, on this Mac." = "Fareyi veya Eylemler listesini kullandığında panel o işin tuşunu gösterir. ⌘ basılı tutulunca tuşlar görünür. Yalnızca her tuşu kaç kez kullandığın bu Mac'te saklanır.";
-"Record window or area" = "Pencere veya alan kaydet";
 "Stop recording" = "Kaydı durdur";
 "Click a window or drag an area. Esc cancels." = "Bir pencereye tıkla veya alan sürükle. Esc vazgeçer.";
 "Heybe needs permission to record the screen" = "Heybe'nin ekranı kaydetmek için izne ihtiyacı var";
@@ -539,13 +538,15 @@
 "Screen recording" = "Ekran kaydı";
 "The recording could not be made" = "Kayıt yapılamadı";
 "The window may have closed, or macOS stopped the recording. Try again." = "Pencere kapanmış veya macOS kaydı durdurmuş olabilir. Yeniden dene.";
-"Long recordings make large GIFs" = "Uzun kaydın GIF'i büyük olur";
 "Making the GIF…" = "GIF hazırlanıyor…";
 "The GIF could not be made" = "GIF hazırlanamadı";
 "GIF copied" = "GIF kopyalandı";
-"Records one window or a part of the screen as a video and a GIF, without sound. Press the shortcut again to stop." = "Bir pencereyi veya ekranın bir bölümünü sessiz video ve GIF olarak kaydeder. Durdurmak için kısayola yeniden bas.";
 "Screenshot" = "Ekran görüntüsü";
 "Screenshot of window or area" = "Pencere veya alan görüntüsü al";
 "Takes a picture of one window, without the windows in front of it, or of a part of the screen." = "Tek bir pencerenin, önündeki pencereler olmadan, veya ekranın bir bölümünün görüntüsünü alır.";
 "The screenshot could not be taken" = "Ekran görüntüsü alınamadı";
 "The window may have closed. Try again." = "Pencere kapanmış olabilir. Yeniden dene.";
+"Record GIF of window or area" = "Pencere veya alanı GIF olarak kaydet";
+"Record video of window or area" = "Pencere veya alanı video olarak kaydet";
+"Stop the recording first" = "Önce kaydı durdur";
+"Both record one window or a part of the screen without sound. Press the shortcut again to stop: the GIF or video is copied, ready to paste." = "İkisi de bir pencereyi veya ekranın bir bölümünü sessiz kaydeder. Durdurmak için kısayola yeniden bas: GIF veya video kopyalanır, yapıştırmaya hazır olur.";
