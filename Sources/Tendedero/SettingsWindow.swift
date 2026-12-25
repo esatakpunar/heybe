@@ -45,6 +45,7 @@ final class SettingsModel: ObservableObject {
     var setCaptureShortcut: (KeyShortcut?, CaptureShortcut) -> Void = { _, _ in }
     var recordCaptureShortcut: (CaptureShortcut) -> Void = { _ in }
     var requestPastePermission: () -> Void = {}
+    var showPermissions: () -> Void = {}
     var recordContextShortcut: (KeyboardAction) -> Void = { _ in }
     var openLibrary: () -> Void = {}
     var setScreenshots: (Bool) -> Void = { _ in }
@@ -242,6 +243,9 @@ private struct SettingsView: View {
             Section {
                 Toggle(L("Open at login"), isOn: model.binding(get: { model.opensAtLogin }, set: { _ in model.changeLogin() }))
                     .disabled(!model.allowsSystemChanges)
+            }
+            Section {
+                LabeledContent(L("Permissions")) { Button(L("Show…"), action: model.showPermissions) }
             }
         }
     }

@@ -14,11 +14,13 @@ It uses Swift, AppKit, SwiftUI, Vision and Core ML, and needs macOS 14 or later 
 
 ## Install
 
-1. Download `Heybe-<version>.zip` from [Releases](https://github.com/esatakpunar/heybe/releases), open it and move Heybe to Applications.
+1. Download `Heybe-<version>.dmg` from [the website](https://esatakpunar.github.io/heybe/) or [Releases](https://github.com/esatakpunar/heybe/releases), open it and drag Heybe onto Applications. If you open Heybe from the download instead, it offers to move itself.
 2. Open Heybe. macOS refuses the first time, because the app is not signed with an Apple Developer ID or checked by Apple.
 3. If you trust this source, go to System Settings → Privacy & Security, find the message about Heybe and choose **Open Anyway**.
 
-Building it yourself avoids that step.
+Heybe then shows the two macOS permissions it can use, Accessibility for pasting and Screen Recording for screenshots and GIFs. Both are optional, and Settings → General → Permissions shows them again.
+
+Building it yourself avoids step 3.
 
 **Updates.** From 0.2.0 on, Heybe tells you about a new version and installs it when you choose Update. Your history and settings stay, and so should the Accessibility permission. Versions 0.1.0 and 0.1.1 cannot update themselves: replace them by hand once and allow Accessibility again. Checks contact this project's website, hosted by GitHub; you can turn them off in Settings → Updates.
 

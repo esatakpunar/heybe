@@ -12,8 +12,11 @@ prefix = r'https://github\.com/esatakpunar/heybe/releases/'
 found = set(re.findall(r'<enclosure url="(' + prefix + r'download/v([\d.]+)/Heybe-\2\.zip)"', feed.decode()))
 if len(found) != 1:
     raise SystemExit('The feed must offer exactly one version')
-url, version = found.pop()
-subprocess.run(['curl', '-fsSIL', '--retry', '5', '--retry-all-errors', '--connect-timeout', '10', '-o', '/dev/null', url], check=True)
+update, version = found.pop()
+# People get the disk image, installed copies the zip.
+url = update.removesuffix('.zip') + '.dmg'
+for file in (update, url):
+    subprocess.run(['curl', '-fsSIL', '--retry', '5', '--retry-all-errors', '--connect-timeout', '10', '-o', '/dev/null', file], check=True)
 pages = {}
 for page in map(pathlib.Path, ('site/index.html', 'site/tr/index.html')):
     text, count = re.subn(r'(<a class="get" href=")[^"]*(")', lambda m: m[1] + url + m[2], page.read_text())

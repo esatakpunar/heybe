@@ -15,9 +15,12 @@ enum LanguagePreferences {
     /// The helper waits for this writer to quit and restore screenshot settings
     /// before the next process opens the same SQLite store.
     @MainActor static func reopen() throws {
-        let helper = Process(); helper.executableURL = URL(fileURLWithPath: "/bin/sh")
-        helper.arguments = ["-c", "while /bin/kill -0 \"$1\" 2>/dev/null; do /bin/sleep 0.1; done; exec /usr/bin/open \"$2\"", "clipboardline-reopen", String(ProcessInfo.processInfo.processIdentifier), Bundle.main.bundleURL.path]
-        try helper.run(); relaunching = true
+        try openAfterQuitting(Bundle.main.bundleURL); relaunching = true
         NSApp.terminate(nil)
+    }
+    @MainActor static func openAfterQuitting(_ app: URL) throws {
+        let helper = Process(); helper.executableURL = URL(fileURLWithPath: "/bin/sh")
+        helper.arguments = ["-c", "while /bin/kill -0 \"$1\" 2>/dev/null; do /bin/sleep 0.1; done; exec /usr/bin/open \"$2\"", "clipboardline-reopen", String(ProcessInfo.processInfo.processIdentifier), app.path]
+        try helper.run()
     }
 }

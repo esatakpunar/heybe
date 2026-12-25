@@ -68,6 +68,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var libraryHotKey: HotKey?
     private var captureHotKeys = [CaptureShortcut: HotKey]()
     private var screenshotPicker: RecordingPicker?
+    private var permissionsWindow: PermissionsWindow?
     /// Takes the picture; tests replace it.
     var takePicture: (RecordingTarget) async throws -> (image: CGImage, scale: CGFloat) = { try await WindowScreenshot.take($0) }
     private(set) lazy var recording: RecordingSession = makeRecording()
@@ -251,7 +252,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
             guard let self else { return }
             if self.watchesFiles && !Inbox.wasOffered { self.offerInbox() }
-            if firstRun && !self.isRevealed { self.toggle() }
+            let showPanel = { [weak self] in if let self, firstRun && !self.isRevealed { self.toggle() } }
+            let model = self.permissionsModel()
+            if self.watchesFiles && PermissionsWindow.shouldOffer(model, defaults: .standard) { self.showPermissions(model, then: showPanel) } else { showPanel() }
         }
     }
 
@@ -353,6 +356,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     /// Asked once. Changing system settings is the user's call, never ours.
+    private func permissionsModel() -> PermissionsModel {
+        PermissionsModel { [weak self] permission in
+            switch permission { case .accessibility: self?.showPastePermission(); case .screenRecording: RecordingPermission.request() }
+        }
+    }
+    private func showPermissions(_ model: PermissionsModel, then next: @escaping () -> Void = {}) {
+        let window = PermissionsWindow(model: model); permissionsWindow = window
+        model.onReopen = { do { try LanguagePreferences.reopen() } catch { log.error("Could not reopen") } }
+        window.onClose = { [weak self] in self?.permissionsWindow = nil; self?.settingsController?.model.refresh(); next() }
+        window.show()
+    }
     private func offerInbox() {
         Inbox.wasOffered = true
         let alert = NSAlert()
@@ -1131,6 +1145,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             model.recordLibraryShortcut = { [weak self] in self?.recordLibraryShortcut() }
             model.setCaptureShortcut = { [weak self] in self?.registerCaptureShortcut($0, for: $1) }
             model.recordCaptureShortcut = { [weak self] in self?.recordCaptureShortcut($0) }
+            model.showPermissions = { [weak self] in if let self { self.showPermissions(self.permissionsModel()) } }
             model.requestPastePermission = { [weak self] in self?.showPastePermission() }
             model.recordContextShortcut = { [weak self] in self?.recordContextShortcut($0) }
             model.openLibrary = { [weak self] in self?.showLibrary() }

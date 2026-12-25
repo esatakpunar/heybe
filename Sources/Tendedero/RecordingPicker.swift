@@ -174,24 +174,30 @@ final class RecordingOverlayView: NSView {
     func close() { window.orderOut(nil) }
 }
 
-/// Screen Recording permission, asked for only when a recording starts.
+/// Screen Recording permission, asked for from the permissions window or when a capture starts.
 @MainActor enum RecordingPermission {
     private static let askedKey = "recordingPermissionAsked"
     static func check(defaults: UserDefaults = .standard) -> Bool {
         if CGPreflightScreenCaptureAccess() { return true }
-        // macOS shows its own question once; after that only System Settings helps.
-        if !defaults.bool(forKey: askedKey) {
-            defaults.set(true, forKey: askedKey)
-            return CGRequestScreenCaptureAccess()
-        }
+        if askOnce(defaults) { return CGPreflightScreenCaptureAccess() }
         let alert = NSAlert()
         alert.messageText = L("Heybe needs permission to record the screen")
         alert.informativeText = L("Turn on Heybe under Privacy & Security → Screen Recording, then reopen Heybe. Nothing is recorded until you start it.")
         alert.addButton(withTitle: L("Open System Settings")); alert.addButton(withTitle: L("Cancel"))
         NSApp.activate(ignoringOtherApps: true)
-        if alert.runModal() == .alertFirstButtonReturn, let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") {
-            NSWorkspace.shared.open(url)
-        }
+        if alert.runModal() == .alertFirstButtonReturn { openSettings() }
         return false
+    }
+    static func request(defaults: UserDefaults = .standard) {
+        if !askOnce(defaults) { openSettings() }
+    }
+    /// macOS shows its own question once; after that only System Settings helps.
+    private static func askOnce(_ defaults: UserDefaults) -> Bool {
+        guard !defaults.bool(forKey: askedKey) else { return false }
+        defaults.set(true, forKey: askedKey)
+        _ = CGRequestScreenCaptureAccess(); return true
+    }
+    private static func openSettings() {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") { NSWorkspace.shared.open(url) }
     }
 }
