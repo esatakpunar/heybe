@@ -16,7 +16,9 @@
     [pass.timeLabel, 452, 330, 17, 400], [pass.time, 452, 374, 46, 750],
     [pass.codeLabel, 700, 238, 17, 400], [pass.code, 700, 268, 27, 650]
   ];
-  let base, marks = [], tool = 'blur', area = null, start = null;
+  let base, marks = [], tool = 'blur', area = null, start = null, over = false;
+  // The pass stands in for a window.
+  const frame = { x: 74, y: 74, w: 852, h: 350 }, inside = at => at.x > frame.x && at.y > frame.y && at.x < frame.x + frame.w && at.y < frame.y + frame.h;
 
   function canvas(width, height) { return Object.assign(document.createElement('canvas'), { width, height }); }
   const picture = canvas(W * scale, H * scale);
@@ -38,6 +40,10 @@
   }
   function paint() {
     const c = scene.getContext('2d'); c.drawImage(picture, 0, 0);
+    if (!area && over) {
+      c.beginPath(); c.roundRect(frame.x * scale, frame.y * scale, frame.w * scale, frame.h * scale, 20 * scale);
+      c.fillStyle = 'rgb(10 122 255 / .12)'; c.fill(); c.strokeStyle = '#0a7aff'; c.lineWidth = 7; c.stroke();
+    }
     if (!area) return;
     const [x, y, w, h] = [area.x, area.y, area.w, area.h].map(value => value * scale);
     c.fillStyle = 'rgb(0 0 0 / .45)'; c.fillRect(0, 0, W * scale, H * scale);
@@ -61,16 +67,22 @@
     requestAnimationFrame(() => { card.hidden = false; render(thumb); status.textContent = words.copied; after.textContent = words.taken; });
     card.dataset.x = rect.x; card.dataset.y = rect.y;
   }
-  scene.addEventListener('pointerdown', event => { if (event.button) return; start = point(event, scene, W, H); area = span(start, start); scene.setPointerCapture(event.pointerId); card.hidden = true; paint(); });
-  scene.addEventListener('pointermove', event => { if (start) { area = span(start, point(event, scene, W, H)); paint(); } });
+  scene.addEventListener('pointerdown', event => { if (event.button) return; start = point(event, scene, W, H); over = false; scene.setPointerCapture(event.pointerId); card.hidden = true; paint(); });
+  scene.addEventListener('pointermove', event => {
+    const at = point(event, scene, W, H);
+    if (start) { if (area || Math.hypot(at.x - start.x, at.y - start.y) > 6) { area = span(start, at); paint(); } }
+    else if (over !== inside(at)) { over = !over; paint(); }
+  });
+  scene.addEventListener('pointerleave', () => { if (over) { over = false; paint(); } });
   function finish() {
     if (!start) return;
-    const rect = area; start = null; area = null;
+    const at = start, rect = area; start = null; area = null;
+    if (!rect) { if (inside(at)) whole(); else { paint(); after.textContent = words.small; } return; }
     if (rect.w >= 40 && rect.h >= 30) take(rect); else { paint(); after.textContent = words.small; }
   }
   scene.addEventListener('pointerup', finish);
   scene.addEventListener('pointercancel', () => { start = null; area = null; paint(); });
-  const whole = () => { take({ x: 74, y: 74, w: 852, h: 350 }); };
+  const whole = () => { take(frame); };
   scene.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); whole(); } });
   $('.whole').addEventListener('click', whole);
 
