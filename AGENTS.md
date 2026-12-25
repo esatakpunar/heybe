@@ -30,7 +30,8 @@ Apple notarize the result with the Keychain login `heybe`. Never print, export o
 replace the key: installed copies accept only updates signed with it. Keep the
 team: macOS ties the app's permissions to it. Publishing needs the user's request: first
 the GitHub release with the disk image, the zip and both checksums, then `bash scripts/update-site-release.sh`,
-which puts the update feed and the download links into `site/`, on `main`. Installed copies offer the update from then on.
+which puts the update feed and the download links into `site/`, on `main`, and
+`bash scripts/update-tap.sh` for the Homebrew cask in `esatakpunar/homebrew-heybe`. Installed copies offer the update from then on.
 
 ## Checks
 

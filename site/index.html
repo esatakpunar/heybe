@@ -37,7 +37,7 @@
 <div class="hero wrap">
   <h1>Everything you copy, one shortcut away.</h1>
   <p>Heybe keeps the text, links and images you copy on your Mac in one list, and teaches you its keys as you go. The desk below works, so try it here first.</p>
-  <div class="getting"><a class="get" href="https://github.com/esatakpunar/heybe/releases/download/v0.10.0/Heybe-0.10.0.dmg">Download for Mac</a><p>macOS 14 or later. The first launch <a href="#build">needs your OK in System Settings</a>.</p></div>
+  <div class="getting"><a class="get" href="https://github.com/esatakpunar/heybe/releases/download/v0.10.0/Heybe-0.10.0.dmg">Download for Mac</a><p>macOS 14 or later. <a href="#build">Also with Homebrew</a>.</p></div>
 </div>
 <div class="wrap" id="desk">
   <div class="tray" hidden><p role="status"></p><span class="count">0/12</span><button class="caps" type="button"></button></div>
@@ -134,10 +134,13 @@
 </div></section>
 <section id="build"><div class="wrap split">
   <div><h2>Download it, or build it.</h2><a class="get" href="https://github.com/esatakpunar/heybe/releases/download/v0.10.0/Heybe-0.10.0.dmg">Download for Mac</a><p>It needs macOS 14 or later, on Apple silicon or Intel.</p><p>Open the download and drag Heybe onto Applications. At the first launch Heybe shows the macOS permissions it can use, and you pick.</p><p>Heybe is signed with an Apple Developer ID and checked by Apple, so macOS opens it after one confirmation.</p><p>To build it instead, you need Xcode and Python 3. Heybe lives in the menu bar. If you use ClipBoardLine, quit it first: both can manage where macOS saves screenshots.</p><p><a href="https://github.com/esatakpunar/heybe/releases">Release notes and older versions</a> · <a href="https://github.com/esatakpunar/heybe">Source on GitHub</a></p></div>
+  <div class="commands"><h3>With Homebrew</h3>
+  <pre tabindex="0"><code>brew install --cask esatakpunar/heybe/heybe</code></pre>
+  <h3>From source</h3>
   <pre tabindex="0"><code>git clone https://github.com/esatakpunar/heybe.git
 cd heybe
 bash scripts/build-community.sh
-open build/Heybe.app</code></pre>
+open build/Heybe.app</code></pre></div>
 </div></section>
 </main>
 <footer><div class="wrap">

@@ -17,6 +17,12 @@ Swift, AppKit, SwiftUI, Vision ve Core ML kullanır; Apple silicon veya Intel ü
 1. [Web sitesinden](https://esatakpunar.github.io/heybe/tr/) veya [Releases](https://github.com/esatakpunar/heybe/releases) sayfasından `Heybe-<sürüm>.dmg` dosyasını indir, aç ve Heybe'yi Uygulamalar'ın üstüne sürükle. Heybe'yi doğrudan indirdiğin yerden açarsan kendini taşımayı önerir.
 2. Heybe'yi aç ve internetten indirilen bir uygulamayı açmak istediğini onayla. 0.10.0'dan itibaren sürümler Apple Developer ID ile imzalı ve Apple tarafından denetlenmiştir.
 
+Veya [Homebrew](https://brew.sh) ile kur:
+
+```
+brew install --cask esatakpunar/heybe/heybe
+```
+
 Heybe sonra kullanabildiği iki macOS iznini gösterir: yapıştırma için Erişilebilirlik, ekran görüntüsü ve GIF için Ekran Kaydı. İkisi de isteğe bağlıdır; Ayarlar → Genel → İzinler'den yeniden açılır.
 
 **Güncelleme.** 0.2.0'dan itibaren Heybe yeni sürümü haber verir ve Güncelle'yi seçince kurar. Geçmişin ve ayarların kalır. 0.10.0'a geçerken imza değiştiği için macOS izinleri bir kez daha ister; Heybe yerini gösterir. 0.1.0 ve 0.1.1 kendini güncelleyemez: bir kez elle değiştirip Erişilebilirlik iznini yeniden ver. Denetim, projenin GitHub'da barındırılan sitesine bağlanır; Ayarlar → Güncellemeler'den kapatabilirsin.

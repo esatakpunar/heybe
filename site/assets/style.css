@@ -153,6 +153,9 @@ dd { margin: 4px 0 24px; color: var(--soft); max-width: 60ch; }
 .edit :focus-visible { outline-color: var(--weld); }
 .after { min-height: 3.2em; margin: 14px 0; }
 
+.commands { min-width: 0; }
+.commands h3 { margin: 0 0 10px; font-size: 1rem; }
+.commands pre + h3 { margin-top: 28px; }
 pre { overflow-x: auto; margin: 0; padding: 20px 22px; border-radius: 12px; background: #1f2126; color: #f0eee9; font: 14px/1.75 ui-monospace, "SF Mono", Menlo, monospace; }
 #build .get { background: var(--madder); color: var(--wool) !important; margin-block: 6px 10px; }
 footer { padding-block: 40px 64px; border-top: 1px solid var(--line); color: var(--soft); font-size: 15px; }
