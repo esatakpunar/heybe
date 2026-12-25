@@ -203,6 +203,36 @@ final class RecordingMovieTests: XCTestCase {
         card.copyButton.performClick(nil)
         XCTAssertEqual(s.board.string(forType: .fileURL).flatMap(URL.init(string:))?.lastPathComponent, url.lastPathComponent)
     }
+    private func picture() throws -> CGImage {
+        let context = try XCTUnwrap(CGContext(data: nil, width: 400, height: 240, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        // The corner stays clear, as around a window.
+        context.setFillColor(CGColor(srgbRed: 0, green: 0.5, blue: 1, alpha: 1)); context.fill(CGRect(x: 20, y: 0, width: 380, height: 240))
+        return try XCTUnwrap(context.makeImage())
+    }
+    func testWindowScreenshotIsCopiedShownAndDeletedLikeOwnFiles() throws {
+        let s = try setup(); defer { s.close() }
+        let image = try picture(); var asked: RecordingTarget?
+        s.app.takePicture = { asked = $0; return (image, 2) }
+        s.app.takeScreenshot(of: .window(9)); wait { s.app.screenshotCard != nil }
+        let card = try XCTUnwrap(s.app.screenshotCard), record = try XCTUnwrap(s.store.item(card.itemID)), url = try XCTUnwrap(record.fileURL)
+        XCTAssertEqual(asked, .window(9)); XCTAssertEqual(record.displayTitle, L("Screenshot"))
+        XCTAssertFalse(card.editButton.isHidden); XCTAssertTrue(card.gifButton.isHidden)
+        XCTAssertEqual(s.board.data(forType: .png), try Data(contentsOf: url))
+        let saved = try XCTUnwrap(NSBitmapImageRep(data: Data(contentsOf: url)))
+        XCTAssertEqual([saved.pixelsWide, saved.pixelsHigh], [400, 240]); XCTAssertEqual(saved.size.width, 200, accuracy: 0.5)
+        XCTAssertEqual(saved.colorAt(x: 2, y: 2)?.alphaComponent, 0)
+        XCTAssertEqual(try FileManager.default.attributesOfItem(atPath: url.path)[.posixPermissions] as? Int, 0o600)
+        try s.store.trash([card.itemID]); XCTAssertEqual(try s.store.deletePermanently([card.itemID]), 1)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
+    }
+    func testFailedScreenshotLeavesNothing() throws {
+        let s = try setup(); defer { s.close() }
+        var asked = false
+        s.app.takePicture = { _ in asked = true; throw RecordingTarget.Failure.targetGone }
+        s.app.takeScreenshot(of: .window(9)); wait { asked }; RunLoop.current.run(until: Date().addingTimeInterval(0.1))
+        XCTAssertNil(s.app.screenshotCard); XCTAssertNil(s.board.types?.first)
+        XCTAssertTrue((try? FileManager.default.contentsOfDirectory(atPath: s.f.inbox.path))?.filter { $0.hasPrefix("Capture") }.isEmpty ?? true)
+    }
     func testDeletingPermanentlyRemovesVideoAndGIF() throws {
         let s = try setup(); defer { s.close() }
         let url = try record(s), id = try XCTUnwrap(s.app.screenshotCard?.itemID), gif = s.line.historyFiles.gifFile(for: id)
@@ -214,9 +244,10 @@ final class RecordingMovieTests: XCTestCase {
     }
     func testShortcutIsOnUntilItIsTurnedOff() throws {
         let s = try setup(); defer { s.close() }
-        XCTAssertEqual(s.line.recordingShortcut?.title, "⌃⌥S")
-        s.line.saveRecordingShortcut(nil); XCTAssertNil(s.line.recordingShortcut)
-        s.line.saveRecordingShortcut(.recordScreen); XCTAssertEqual(s.line.recordingShortcut, .recordScreen)
+        XCTAssertEqual(s.line.captureShortcut(.recording)?.title, "⌃⌥S"); XCTAssertEqual(s.line.captureShortcut(.screenshot)?.title, "⌃⌥A")
+        s.line.saveCaptureShortcut(nil, for: .recording)
+        XCTAssertNil(s.line.captureShortcut(.recording)); XCTAssertNotNil(s.line.captureShortcut(.screenshot), "each has its own setting")
+        s.line.saveCaptureShortcut(CaptureShortcut.recording.standard, for: .recording); XCTAssertEqual(s.line.captureShortcut(.recording)?.title, "⌃⌥S")
     }
     /// The three buttons share one line in every language.
     func testRecordingButtonsFitInEveryLanguage() throws {

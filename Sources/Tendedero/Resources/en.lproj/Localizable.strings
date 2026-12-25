@@ -544,3 +544,8 @@
 "The GIF could not be made" = "The GIF could not be made";
 "GIF copied" = "GIF copied";
 "Records one window or a part of the screen as a video and a GIF, without sound. Press the shortcut again to stop." = "Records one window or a part of the screen as a video and a GIF, without sound. Press the shortcut again to stop.";
+"Screenshot" = "Screenshot";
+"Screenshot of window or area" = "Screenshot of window or area";
+"Takes a picture of one window, without the windows in front of it, or of a part of the screen." = "Takes a picture of one window, without the windows in front of it, or of a part of the screen.";
+"The screenshot could not be taken" = "The screenshot could not be taken";
+"The window may have closed. Try again." = "The window may have closed. Try again.";

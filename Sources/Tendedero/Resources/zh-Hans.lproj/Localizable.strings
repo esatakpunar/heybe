@@ -544,3 +544,8 @@
 "The GIF could not be made" = "无法制作 GIF";
 "GIF copied" = "已拷贝 GIF";
 "Records one window or a part of the screen as a video and a GIF, without sound. Press the shortcut again to stop." = "将一个窗口或屏幕的一部分录制为无声视频和 GIF。再次按快捷键即可停止。";
+"Screenshot" = "屏幕截图";
+"Screenshot of window or area" = "截取窗口或区域";
+"Takes a picture of one window, without the windows in front of it, or of a part of the screen." = "截取单个窗口（不含其前方的窗口）或屏幕的一部分。";
+"The screenshot could not be taken" = "无法截图";
+"The window may have closed. Try again." = "窗口可能已关闭。请重试。";

@@ -66,7 +66,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var hotKey: HotKey?
     private var copyHotKey: HotKey?
     private var libraryHotKey: HotKey?
-    private var recordingHotKey: HotKey?
+    private var captureHotKeys = [CaptureShortcut: HotKey]()
+    private var screenshotPicker: RecordingPicker?
+    /// Takes the picture; tests replace it.
+    var takePicture: (RecordingTarget) async throws -> (image: CGImage, scale: CGFloat) = { try await WindowScreenshot.take($0) }
     private(set) lazy var recording: RecordingSession = makeRecording()
     private var recordingClock: Timer?
     private var gifs = [UUID: Task<Int, Error>]()
@@ -191,7 +194,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         registerCopyShortcut(line.copyLatestShortcut, persist: false)
         registerLibraryShortcut(line.libraryShortcut, persist: false)
-        registerRecordingShortcut(line.recordingShortcut, persist: false)
+        for kind in CaptureShortcut.allCases { registerCaptureShortcut(line.captureShortcut(kind), for: kind, persist: false) }
         setUpStatusItem()
         setUpAutomaticUpdates()
         _ = protectedItems
@@ -402,8 +405,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// The card and the automatic copy replace the macOS thumbnail, which is
     /// only turned off while Heybe handles screenshots.
     private func receiveFromScreenshotFolder(_ url: URL) {
-        // Heybe's own recordings are added when they are saved.
-        guard !line.historyFiles.isOwnRecording(url) else { return }
+        // What Heybe captured itself is added when it is saved.
+        guard !line.historyFiles.isOwnRecording(url), !line.historyFiles.isOwnScreenshot(url) else { return }
         if Inbox.isEnabled { receiveScreenshot(url) } else { hangCapture(url) }
     }
     private var screenshotCardSettings: ScreenshotCardSettings { .init(defaults: line.library?.defaults ?? .standard) }
@@ -442,14 +445,48 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
     // MARK: Recording a window or area
 
+    private func showPicker(symbol: String, done: @escaping (RecordingTarget?) -> Void) -> RecordingPicker {
+        screenshotPicker?.close(); screenshotPicker = nil
+        // An open panel would be captured instead of the window behind it.
+        if isRevealed { closePanelAndItsWindows(restoreApplication: true) }
+        screenshotCard?.dismiss()
+        let picker = RecordingPicker(windows: RecordingWindow.onScreen(), symbol: symbol, done: done)
+        picker.show()
+        return picker
+    }
+    /// The shortcut: shows the choice, or takes it away again.
+    func toggleScreenshot() {
+        if let screenshotPicker { screenshotPicker.close(); self.screenshotPicker = nil; return }
+        if recording.state == .picking { recording.toggle() }
+        guard line.library != nil, RecordingPermission.check() else { return }
+        screenshotPicker = showPicker(symbol: "camera.viewfinder") { [weak self] target in
+            self?.screenshotPicker = nil
+            if let target { self?.takeScreenshot(of: target) }
+        }
+    }
+    func takeScreenshot(of target: RecordingTarget) {
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                let (image, scale) = try await self.takePicture(target), folder = self.line.historyFiles.inbox
+                let url = try await Task.detached { try WindowScreenshot.save(image, scale: scale, in: folder) }.value
+                self.receiveScreenshot(url)
+            } catch {
+                log.error("Screenshot failed: \(error.localizedDescription, privacy: .private)")
+                guard self.isolatedCopyBoard == nil else { return }
+                let alert = NSAlert(); alert.messageText = L("The screenshot could not be taken")
+                alert.informativeText = L("The window may have closed. Try again.")
+                NSApp.activate(ignoringOtherApps: true); alert.runModal()
+            }
+        }
+    }
+    private func toggleCapture(_ kind: CaptureShortcut) {
+        switch kind { case .recording: recording.toggle(); case .screenshot: toggleScreenshot() }
+    }
     private func makeRecording() -> RecordingSession {
         let session = RecordingSession(folder: line.historyFiles.inbox, capture: ScreenRecorder(), isAllowed: { RecordingPermission.check() }) { [weak self] done in
-            // An open panel would be recorded instead of the window behind it.
-            if self?.isRevealed == true { self?.closePanelAndItsWindows(restoreApplication: true) }
-            self?.screenshotCard?.dismiss()
-            let picker = RecordingPicker(windows: RecordingWindow.onScreen(), done: done)
-            picker.show()
-            return { picker.close() }
+            let picker = self?.showPicker(symbol: "record.circle", done: done)
+            return { picker?.close() }
         }
         session.onStateChange = { [weak self] in self?.updateRecordingStatus() }
         session.onRecorded = { [weak self] in self?.receiveRecording($0) }
@@ -537,21 +574,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         button.toolTip = L("Stop recording"); button.setAccessibilityLabel(L("Stop recording"))
     }
     @objc private func stopRecording() { recording.toggle() }
-    private func registerRecordingShortcut(_ value: KeyShortcut?, persist: Bool = true) {
+    private func registerCaptureShortcut(_ value: KeyShortcut?, for kind: CaptureShortcut, persist: Bool = true) {
         defer { clearResolvedShortcutWarning() }
-        guard let value else { recordingHotKey?.invalidate(); recordingHotKey = nil; if persist { line.saveRecordingShortcut(nil) }; return }
-        if recordingHotKey?.isRegistered == true && value == line.recordingShortcut { return }
-        let replacement = HotKey(keyCode: value.keyCode, modifiers: value.modifiers) { [weak self] in self?.recording.toggle() }
+        guard let value else { captureHotKeys.removeValue(forKey: kind)?.invalidate(); if persist { line.saveCaptureShortcut(nil, for: kind) }; return }
+        if captureHotKeys[kind]?.isRegistered == true && value == line.captureShortcut(kind) { return }
+        let replacement = HotKey(keyCode: value.keyCode, modifiers: value.modifiers) { [weak self] in self?.toggleCapture(kind) }
         guard replacement.isRegistered else {
             if persist { let alert = NSAlert(); alert.messageText = L("Shortcut unavailable; the previous shortcut is kept"); alert.runModal() }
             return
         }
-        recordingHotKey?.invalidate(); recordingHotKey = replacement; if persist { line.saveRecordingShortcut(value) }
+        captureHotKeys[kind]?.invalidate(); captureHotKeys[kind] = replacement; if persist { line.saveCaptureShortcut(value, for: kind) }
     }
-    private func recordRecordingShortcut() {
+    private func recordCaptureShortcut(_ kind: CaptureShortcut) {
         shortcutRecorder?.window.close(); let recorder = ShortcutRecorder(); shortcutRecorder = recorder
         recorder.onRestoreFailure = { [weak self] in self?.reportShortcutRestoreFailure() }
-        recorder.onFinish = { [weak self] value in self?.shortcutRecorder = nil; if let value { self?.registerRecordingShortcut(value) }; self?.settingsController?.model.refresh() }
+        recorder.onFinish = { [weak self] value in self?.shortcutRecorder = nil; if let value { self?.registerCaptureShortcut(value, for: kind) }; self?.settingsController?.model.refresh() }
         recorder.show()
     }
 
@@ -898,7 +935,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard shortcutRestoreWarning != nil,
               Shortcut.current == nil || hotKey?.isRegistered == true,
               line.libraryShortcut == nil || libraryHotKey?.isRegistered == true,
-              line.recordingShortcut == nil || recordingHotKey?.isRegistered == true,
+              CaptureShortcut.allCases.allSatisfy({ line.captureShortcut($0) == nil || captureHotKeys[$0]?.isRegistered == true }),
               line.copyLatestShortcut == nil || copyHotKey?.isRegistered == true else { return }
         if line.notice == shortcutRestoreWarning { line.notice = nil }
         shortcutRestoreWarning = nil; settingsController?.model.shortcutWarning = nil
@@ -1017,7 +1054,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         actions.image = NSImage(systemSymbolName: "command", accessibilityDescription: nil)
         actions.isEnabled = startupError == nil
         menu.addItem(actions)
-        let record = ClosureMenuItem(L("Record window or area") + (line.recordingShortcut.map { "  " + $0.title } ?? "")) { [weak self] in self?.recording.toggle() }
+        let shot = ClosureMenuItem(L("Screenshot of window or area") + (line.captureShortcut(.screenshot).map { "  " + $0.title } ?? "")) { [weak self] in self?.toggleScreenshot() }
+        shot.image = NSImage(systemSymbolName: "camera.viewfinder", accessibilityDescription: nil)
+        shot.isEnabled = line.library != nil
+        menu.addItem(shot)
+        let record = ClosureMenuItem(L("Record window or area") + (line.captureShortcut(.recording).map { "  " + $0.title } ?? "")) { [weak self] in self?.recording.toggle() }
         record.image = NSImage(systemSymbolName: "record.circle", accessibilityDescription: nil)
         record.isEnabled = line.library != nil
         menu.addItem(record)
@@ -1072,8 +1113,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             model.setMetadata = { [weak self] on in LinkMetadataService.isEnabled = on; if !on { self?.metadataService?.stop() } else { self?.metadataService?.request(self?.line.links.entries.map(\.id) ?? []) } }
             model.setLibraryShortcut = { [weak self] in self?.registerLibraryShortcut($0) }
             model.recordLibraryShortcut = { [weak self] in self?.recordLibraryShortcut() }
-            model.setRecordingShortcut = { [weak self] in self?.registerRecordingShortcut($0) }
-            model.recordRecordingShortcut = { [weak self] in self?.recordRecordingShortcut() }
+            model.setCaptureShortcut = { [weak self] in self?.registerCaptureShortcut($0, for: $1) }
+            model.recordCaptureShortcut = { [weak self] in self?.recordCaptureShortcut($0) }
             model.requestPastePermission = { [weak self] in self?.showPastePermission() }
             model.recordContextShortcut = { [weak self] in self?.recordContextShortcut($0) }
             model.openLibrary = { [weak self] in self?.showLibrary() }
@@ -1652,7 +1693,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         value.allPinned = !records.isEmpty && records.allSatisfy(\.favorite)
         value.hasLatestImage = line.newestID != nil
         value.globalToggleHint = Shortcut.current?.display ?? ""; value.copyLatestHint = line.copyLatestShortcut?.title ?? ""
-        value.recordingHint = line.recordingShortcut?.title ?? ""; value.isScreenRecording = recording.isRecording
+        value.recordingHint = line.captureShortcut(.recording)?.title ?? ""; value.screenshotHint = line.captureShortcut(.screenshot)?.title ?? ""; value.isScreenRecording = recording.isRecording
         value.canUndoShelfRemoval = line.library?.canUndoShelfRemoval == true
         value.canUndoLibraryTrash = line.library?.canUndoTrash == true
         value.activeFavorites = snapshot.inLibrary ? libraryController?.model.showingPinnedOnly == true : panelModel?.pinnedOnly == true
@@ -1893,6 +1934,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             Trim.shared.edit(id, store: store, size: makeThumbnail(url, maxPixels: 720)?.size ?? NSSize(width: 720, height: 450))
         case .copyGIF: if let id = snapshot.singleID { copyGIF(id) { [weak self] in self?.reportActionStatus($0) } }
         case .recordScreen: recording.toggle()
+        case .takeScreenshot: toggleScreenshot()
         case .resetZoom: markup(.resetZoom)
         case .markupUndo: markup(.undo)
         case .markupRedo: markup(.redo)

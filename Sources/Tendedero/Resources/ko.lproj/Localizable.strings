@@ -544,3 +544,8 @@
 "The GIF could not be made" = "GIF를 만들지 못했습니다";
 "GIF copied" = "GIF 복사됨";
 "Records one window or a part of the screen as a video and a GIF, without sound. Press the shortcut again to stop." = "창 하나 또는 화면 일부를 소리 없이 비디오와 GIF로 녹화합니다. 중지하려면 단축키를 다시 누르세요.";
+"Screenshot" = "스크린샷";
+"Screenshot of window or area" = "창 또는 영역 스크린샷";
+"Takes a picture of one window, without the windows in front of it, or of a part of the screen." = "앞에 있는 창을 제외하고 창 하나를 찍거나 화면 일부를 찍습니다.";
+"The screenshot could not be taken" = "스크린샷을 찍지 못했습니다";
+"The window may have closed. Try again." = "창이 닫혔을 수 있습니다. 다시 시도하세요.";

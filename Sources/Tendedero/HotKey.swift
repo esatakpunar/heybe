@@ -120,9 +120,16 @@ final class HotKey {
     deinit { invalidate() }
 }
 
-extension KeyShortcut {
-    /// Not ⌃⌥G: Rectangle moves the front window with it out of the box.
-    static let recordScreen = KeyShortcut(keyCode: kVK_ANSI_S, modifiers: controlKey | optionKey, keyLabel: "S")
+/// The two shortcuts that start by choosing a window or area. The raw value is the preference key.
+enum CaptureShortcut: String, CaseIterable {
+    case recording = "recordingShortcut", screenshot = "windowScreenshotShortcut"
+    /// Not ⌃⌥G or ⌃⌥D: Rectangle moves the front window with them out of the box.
+    var standard: KeyShortcut {
+        switch self {
+        case .recording: KeyShortcut(keyCode: kVK_ANSI_S, modifiers: controlKey | optionKey, keyLabel: "S")
+        case .screenshot: KeyShortcut(keyCode: kVK_ANSI_A, modifiers: controlKey | optionKey, keyLabel: "A")
+        }
+    }
 }
 
 /// The shortcut that shows and hides the panel: ⌃⌥V unless changed, or none.

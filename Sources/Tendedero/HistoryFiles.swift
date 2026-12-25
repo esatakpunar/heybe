@@ -53,7 +53,11 @@ struct HistoryFiles {
     func isOwnRecording(_ url: URL) -> Bool {
         isNamedCopy(url, prefix: "Recording ", folder: inbox, allowed: ["mp4"])
     }
-    func isAppCopy(_ url: URL) -> Bool { isClipboardCopy(url) || isFavoriteCopy(url) || isOwnRecording(url) }
+    /// A picture Heybe itself took of a window or area.
+    func isOwnScreenshot(_ url: URL) -> Bool {
+        isNamedCopy(url, prefix: "Capture ", folder: inbox, allowed: ["png"])
+    }
+    func isAppCopy(_ url: URL) -> Bool { isClipboardCopy(url) || isFavoriteCopy(url) || isOwnRecording(url) || isOwnScreenshot(url) }
 
     /// The GIF made from a video in the history.
     func gifFile(for id: UUID) -> URL { inbox.appendingPathComponent("GIFs", isDirectory: true).appendingPathComponent("GIF \(id).gif") }

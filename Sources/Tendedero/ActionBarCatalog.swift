@@ -31,7 +31,7 @@ enum ActionBarMenuAction: String, CaseIterable {
     case searchAll, searchText, searchVisual, daysAny, days7, days30
     case refreshLink, openFile, quickLook, revealFile, saveToDesktop, trimVideo, copyGIF
     case resetZoom, markupUndo, markupRedo, markupDelete, markupClear, markupSave, markupFinish, markupStyles
-    case toggleLine, shortcutList, recordScreen, copyLatestImage, openScreenshotsFolder, pauseCapture, checkUpdates, installUpdate, upstreamReleases, quit
+    case toggleLine, shortcutList, takeScreenshot, recordScreen, copyLatestImage, openScreenshotsFolder, pauseCapture, checkUpdates, installUpdate, upstreamReleases, quit
 }
 
 @MainActor enum ActionBarCatalog {
@@ -64,7 +64,7 @@ enum ActionBarMenuAction: String, CaseIterable {
         var canInstallUpdate = false
         var globalToggleHint = ""
         var copyLatestHint = ""
-        var recordingHint = "", isScreenRecording = false
+        var recordingHint = "", screenshotHint = "", isScreenRecording = false
         var libraryScope: LibraryQuery.Scope = .saved
         var collections = [LibraryCollection]()
         var tags = [LibraryTag]()
@@ -428,7 +428,7 @@ enum ActionBarMenuAction: String, CaseIterable {
         case .installUpdate: return require(c.canInstallUpdate, L("No update available"))
         case .clearUnsavedHistory: return require(c.libraryAvailable, L("Library unavailable"))
         case .settings, .settingsGeneral, .settingsHistory, .settingsSources, .settingsShortcuts, .settingsAbout,
-             .toggleLine, .shortcutList, .recordScreen, .openScreenshotsFolder, .upstreamReleases, .quit: return (true, "")
+             .toggleLine, .shortcutList, .takeScreenshot, .recordScreen, .openScreenshotsFolder, .upstreamReleases, .quit: return (true, "")
         }
     }
 
@@ -439,6 +439,7 @@ enum ActionBarMenuAction: String, CaseIterable {
         case .toggleLine: return c.globalToggleHint
         case .copyLatestImage: return c.copyLatestHint
         case .recordScreen: return c.recordingHint
+        case .takeScreenshot: return c.screenshotHint
         case .markupUndo: return c.isMarkupEditing || (c.isPreview && c.canUndoMarkup) ? "⌘Z" : ""
         case .markupRedo: return c.isMarkupEditing || (c.isPreview && c.canRedoMarkup) ? "⇧⌘Z" : ""
         case .markupDelete: return c.isMarkupEditing ? "⌫ / ⌦" : ""
@@ -541,6 +542,7 @@ enum ActionBarMenuAction: String, CaseIterable {
         case .toggleLine: return (L("Show panel"), app, "rectangle.3.group", ["show", "hide", "shelf", "line", "göster", "gizle", "askı"])
         case .shortcutList: return (L("Panel shortcuts"), app, "keyboard", ["keyboard", "shortcuts", "keys", "learn", "help", "klavye", "kısayol", "tuş", "öğren", "yardım"])
         case .copyGIF: return (L("Copy as GIF"), L("Selected item"), "film", ["gif", "video", "recording", "copy", "animation", "kopyala", "kayıt"])
+        case .takeScreenshot: return (L("Screenshot of window or area"), app, "camera.viewfinder", ["screenshot", "capture", "window", "area", "ekran", "görüntü", "pencere", "alan"])
         case .recordScreen: return (L("Record window or area"), app, "record.circle", ["record", "screen", "window", "gif", "video", "kaydet", "ekran", "pencere", "kayıt"])
         case .copyLatestImage: return (L("Copy latest image"), app, "doc.on.doc", ["copy", "latest", "image", "kopyala", "son", "görsel"])
         case .openScreenshotsFolder: return (L("Open screenshots folder"), app, "folder", ["screenshots", "folder", "open", "ekran görüntüsü", "klasör", "aç"])

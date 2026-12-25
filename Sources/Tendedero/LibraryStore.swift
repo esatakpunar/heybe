@@ -60,7 +60,14 @@ struct LibraryRecord: Codable, Equatable, Identifiable {
             let lines = text.split(omittingEmptySubsequences: false, whereSeparator: { $0 == "\n" || $0 == "\r\n" })
             return lines.lazy.map { $0.trimmingCharacters(in: .whitespaces) }.first { !$0.isEmpty }.map { String($0.prefix(120)) } ?? L("Untitled note")
         }
-        if let path, URL(fileURLWithPath: originalPath ?? path).lastPathComponent.hasPrefix("Recording "), isRecordingFile(URL(fileURLWithPath: path)) { return L("Screen recording") }
+        if let path {
+            // Files named by Heybe carry an id, which tells the reader nothing.
+            let words = URL(fileURLWithPath: originalPath ?? path).deletingPathExtension().lastPathComponent.split(separator: " ")
+            if words.count == 2, UUID(uuidString: String(words[1])) != nil {
+                if words[0] == "Recording", isRecordingFile(URL(fileURLWithPath: path)) { return L("Screen recording") }
+                if words[0] == "Capture" { return L("Screenshot") }
+            }
+        }
         if let path { return URL(fileURLWithPath: originalPath ?? path).deletingPathExtension().lastPathComponent }
         return URL(string: originalURL ?? "")?.host ?? L("Link")
     }

@@ -46,6 +46,14 @@ an alert opens the right settings page.
 app, so deleting the item permanently moves them to the Trash. An unfinished recording
 stays in the temporary folder. Nothing leaves the Mac.
 
+## Screenshots
+
+Added at the user's request the same day. ⌃⌥A opens the same choice, marked with a camera,
+and takes a picture instead: full resolution, clear corners, no shadow, no pointer. It is
+saved as "Capture <id>.png" and then treated like a ⇧⌘4 screenshot: copied and shown on the
+card, as set in Settings → Sources. macOS can also pick a window with ⇧⌘4 and Space, but
+adds the shadow. Only one choice is open at a time.
+
 ## Left out
 
 Sound, camera, countdown, hiding parts of a video, shown keystrokes.

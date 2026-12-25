@@ -544,3 +544,8 @@
 "The GIF could not be made" = "Não foi possível criar o GIF";
 "GIF copied" = "GIF copiado";
 "Records one window or a part of the screen as a video and a GIF, without sound. Press the shortcut again to stop." = "Grava uma janela ou parte da tela em vídeo e GIF, sem som. Pressione o atalho de novo para parar.";
+"Screenshot" = "Captura de tela";
+"Screenshot of window or area" = "Captura de janela ou área";
+"Takes a picture of one window, without the windows in front of it, or of a part of the screen." = "Captura uma janela, sem as que estão na frente, ou uma parte da tela.";
+"The screenshot could not be taken" = "Não foi possível fazer a captura";
+"The window may have closed. Try again." = "A janela pode ter sido fechada. Tente novamente.";

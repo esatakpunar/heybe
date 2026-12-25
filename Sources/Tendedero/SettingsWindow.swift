@@ -42,8 +42,8 @@ final class SettingsModel: ObservableObject {
     var setMetadata: (Bool) -> Void = { _ in }
     var setLibraryShortcut: (KeyShortcut?) -> Void = { _ in }
     var recordLibraryShortcut: () -> Void = {}
-    var setRecordingShortcut: (KeyShortcut?) -> Void = { _ in }
-    var recordRecordingShortcut: () -> Void = {}
+    var setCaptureShortcut: (KeyShortcut?, CaptureShortcut) -> Void = { _, _ in }
+    var recordCaptureShortcut: (CaptureShortcut) -> Void = { _ in }
     var requestPastePermission: () -> Void = {}
     var recordContextShortcut: (KeyboardAction) -> Void = { _ in }
     var openLibrary: () -> Void = {}
@@ -364,13 +364,12 @@ private struct SettingsView: View {
                 }
                 Button(L("Record shortcut…"), action: model.recordCopyShortcut)
             }
+            Section(L("Screenshot of window or area")) {
+                captureShortcutRow(.screenshot)
+                Text(L("Takes a picture of one window, without the windows in front of it, or of a part of the screen.")).font(.caption).foregroundStyle(.secondary)
+            }
             Section(L("Record window or area")) {
-                LabeledContent(L("Shortcut")) { Text(line.recordingShortcut?.title ?? L("Off")).monospaced() }
-                HStack {
-                    Button(L("Reset to default")) { model.setRecordingShortcut(.recordScreen); model.refresh() }
-                    Button(L("Record shortcut…"), action: model.recordRecordingShortcut)
-                    Button(L("Off")) { model.setRecordingShortcut(nil); model.refresh() }
-                }
+                captureShortcutRow(.recording)
                 Text(L("Records one window or a part of the screen as a video and a GIF, without sound. Press the shortcut again to stop.")).font(.caption).foregroundStyle(.secondary)
             }
             Section(L("Browsing shortcuts")) {
@@ -397,6 +396,14 @@ private struct SettingsView: View {
         }
     }
 
+    @ViewBuilder private func captureShortcutRow(_ kind: CaptureShortcut) -> some View {
+        LabeledContent(L("Shortcut")) { Text(line.captureShortcut(kind)?.title ?? L("Off")).monospaced() }
+        HStack {
+            Button(L("Reset to default")) { model.setCaptureShortcut(kind.standard, kind); model.refresh() }
+            Button(L("Record shortcut…")) { model.recordCaptureShortcut(kind) }
+            Button(L("Off")) { model.setCaptureShortcut(nil, kind); model.refresh() }
+        }
+    }
     private func shortcutRow(_ action: KeyboardAction) -> some View {
         LabeledContent {
             HStack {

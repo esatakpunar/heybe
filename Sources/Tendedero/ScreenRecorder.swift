@@ -72,29 +72,40 @@ struct RecordingWindowPresence {
     func stop() async throws
 }
 
-@MainActor final class ScreenRecorder: NSObject, ScreenCapturing {
+extension RecordingTarget {
     enum Failure: Error { case targetGone }
+    /// What ScreenCaptureKit needs for a picture or video of the target; the size is in points.
+    @MainActor func capture() async throws -> (SCContentFilter, SCStreamConfiguration, CGSize) {
+        let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
+        let configuration = SCStreamConfiguration()
+        configuration.scalesToFit = true; configuration.capturesAudio = false
+        configuration.pixelFormat = kCVPixelFormatType_32BGRA; configuration.colorSpaceName = CGColorSpace.sRGB
+        switch self {
+        case let .window(id):
+            guard let window = content.windows.first(where: { $0.windowID == id }) else { throw Failure.targetGone }
+            configuration.ignoreShadowsSingleWindow = true
+            return (SCContentFilter(desktopIndependentWindow: window), configuration, window.frame.size)
+        case let .area(rect, display: id):
+            guard let display = content.displays.first(where: { $0.displayID == id }) else { throw Failure.targetGone }
+            configuration.sourceRect = rect.offsetBy(dx: -display.frame.minX, dy: -display.frame.minY)
+            // The dimmed choice may still be fading from the screen.
+            let own = content.windows.filter { $0.owningApplication?.processID == getpid() && $0.windowLayer == Int(CGWindowLevelForKey(.screenSaverWindow)) }
+            return (SCContentFilter(display: display, excludingWindows: own), configuration, rect.size)
+        }
+    }
+}
+
+@MainActor final class ScreenRecorder: NSObject, ScreenCapturing {
+    private typealias Failure = RecordingTarget.Failure
     private var stream: SCStream?, movie: RecordingMovie?, output: Output?
     private var watch: Timer?, closedAt: CMTime?, spaceObserver: NSObjectProtocol?
 
     func start(_ target: RecordingTarget, to url: URL, ended: @escaping () -> Void) async throws {
-        let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
-        let configuration = SCStreamConfiguration(), filter: SCContentFilter, size: CGSize
-        switch target {
-        case let .window(id):
-            guard let window = content.windows.first(where: { $0.windowID == id }) else { throw Failure.targetGone }
-            filter = SCContentFilter(desktopIndependentWindow: window); size = window.frame.size
-            configuration.ignoreShadowsSingleWindow = true
-        case let .area(rect, display: id):
-            guard let display = content.displays.first(where: { $0.displayID == id }) else { throw Failure.targetGone }
-            filter = SCContentFilter(display: display, excludingWindows: []); size = rect.size
-            configuration.sourceRect = rect.offsetBy(dx: -display.frame.minX, dy: -display.frame.minY)
-        }
+        let (filter, configuration, size) = try await target.capture()
         let video = RecordingArea.videoSize(size, scale: CGFloat(filter.pointPixelScale))
         configuration.width = Int(video.width); configuration.height = Int(video.height)
-        configuration.scalesToFit = true; configuration.showsCursor = true; configuration.capturesAudio = false
+        configuration.showsCursor = true
         configuration.minimumFrameInterval = CMTime(value: 1, timescale: 30); configuration.queueDepth = 6
-        configuration.pixelFormat = kCVPixelFormatType_32BGRA; configuration.colorSpaceName = CGColorSpace.sRGB
         configuration.shouldBeOpaque = true
         let movie = try RecordingMovie(url: url, size: video), output = Output(movie: movie, ended: ended)
         let stream = SCStream(filter: filter, configuration: configuration, delegate: output)

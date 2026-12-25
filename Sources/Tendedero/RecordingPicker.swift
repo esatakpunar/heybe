@@ -11,11 +11,11 @@ import Carbon
     /// The outlined window; nil stands for the whole screen under the pointer.
     private(set) var highlighted: RecordingWindow? { didSet { if highlighted != oldValue { refresh() } } }
 
-    init(windows: [RecordingWindow], screens: [NSScreen] = NSScreen.screens, done: @escaping (RecordingTarget?) -> Void) {
+    init(windows: [RecordingWindow], screens: [NSScreen] = NSScreen.screens, symbol: String = "record.circle", done: @escaping (RecordingTarget?) -> Void) {
         self.windows = windows; self.done = done
         overlays = screens.map { screen in
             let overlay = RecordingOverlay(screen: screen)
-            overlay.view.picker = self
+            overlay.view.picker = self; overlay.view.symbol = symbol
             return overlay
         }
     }
@@ -78,6 +78,8 @@ final class RecordingOverlayView: NSView {
     weak var picker: RecordingPicker?
     /// This screen, counted from the top left of the main one.
     let screenFrame: CGRect
+    /// Tells a screenshot from a recording.
+    var symbol = "record.circle"
     private var start: CGPoint?, area: CGRect?
 
     init(screenFrame: CGRect) {
@@ -142,7 +144,10 @@ final class RecordingOverlayView: NSView {
             NSColor.systemBlue.setStroke(); path.lineWidth = 3; path.stroke()
         }
         guard area == nil else { return }
-        let text = NSAttributedString(string: Self.hint, attributes: [.font: NSFont.systemFont(ofSize: 15, weight: .medium), .foregroundColor: NSColor.white])
+        let text = NSMutableAttributedString(), icon = NSTextAttachment()
+        icon.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)?.withSymbolConfiguration(.init(pointSize: 15, weight: .medium).applying(.init(paletteColors: [.white])))
+        text.append(NSAttributedString(attachment: icon))
+        text.append(NSAttributedString(string: "  " + Self.hint, attributes: [.font: NSFont.systemFont(ofSize: 15, weight: .medium), .foregroundColor: NSColor.white]))
         let size = text.size(), box = NSRect(x: bounds.midX - size.width / 2 - 16, y: bounds.maxY - 110, width: size.width + 32, height: size.height + 16)
         NSColor.black.withAlphaComponent(0.75).setFill(); NSBezierPath(roundedRect: box, xRadius: 10, yRadius: 10).fill()
         text.draw(at: NSPoint(x: box.minX + 16, y: box.minY + 8))

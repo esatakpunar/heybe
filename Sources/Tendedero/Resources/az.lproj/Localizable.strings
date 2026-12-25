@@ -544,3 +544,8 @@
 "The GIF could not be made" = "GIF hazırlanmadı";
 "GIF copied" = "GIF kopyalandı";
 "Records one window or a part of the screen as a video and a GIF, without sound. Press the shortcut again to stop." = "Bir pəncərəni və ya ekranın bir hissəsini səssiz video və GIF kimi qeyd edir. Dayandırmaq üçün qısayola yenidən basın.";
+"Screenshot" = "Ekran görüntüsü";
+"Screenshot of window or area" = "Pəncərə və ya sahənin görüntüsü";
+"Takes a picture of one window, without the windows in front of it, or of a part of the screen." = "Bir pəncərənin, önündəki pəncərələr olmadan, və ya ekranın bir hissəsinin şəklini çəkir.";
+"The screenshot could not be taken" = "Ekran görüntüsü alınmadı";
+"The window may have closed. Try again." = "Pəncərə bağlanmış ola bilər. Yenidən cəhd edin.";
