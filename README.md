@@ -41,6 +41,7 @@ Building it yourself avoids that step.
 | Key | Action |
 | --- | --- |
 | `⌃⌥V` | Open or close the panel from any app (can be changed in Settings) |
+| `⌃⌥S` | Record a window or area; press again to stop (can be changed or turned off in Settings) |
 | Typing | Search |
 | `↑ / ↓` | Previous / next row |
 | `⇧↑ / ⇧↓` | Extend the selection |
@@ -72,7 +73,8 @@ Panel keys are fixed. Library and preview keys can be changed or turned off in S
 - **Text in images.** Open an image with Space and drag over its text to select it, for example only a link. ⌘C copies the selection, which also joins the list when its source (text or links) is on, and ⌘Return pastes it.
 - **Pixelate.** Turns part of an image into large blocks. The copied, pasted or exported image no longer contains what was there; the original stays in Heybe on your Mac. For passwords, a filled rectangle is safer still, because blocks keep the average colors.
 - **Screenshots.** With "Handle screenshots" on, a new screenshot is copied at once and shown on a small card in the corner: edit it, copy its text or drag it into an app. The card and the automatic copy can each be turned off in Settings → Sources.
-- **Screen recordings.** MP4 and MOV files can be previewed and trimmed.
+- **Record a window or area.** Press ⌃⌥S and click a window, drag an area, or click the empty desktop for the whole screen. Other windows in front of a chosen window are not recorded. Press ⌃⌥S again, or click the time in the menu bar, to stop; ten minutes is the limit. The recording has no sound and joins the list, and a card offers it as a GIF or video, or trims it. macOS asks for the Screen Recording permission the first time.
+- **Screen recordings.** MP4 and MOV files can be previewed, trimmed and copied as a GIF: ⌘K → Copy as GIF.
 - **History.** Text, images and links each have their own retention of 1, 3, 7, 15 or 30 days. Copying the same text again refreshes its entry instead of adding another.
 - **Recovery.** Items removed from the list can be brought back with ⌘Z. Items in the Library's Trash can be restored until you delete them for good.
 

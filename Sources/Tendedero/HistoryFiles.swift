@@ -49,12 +49,19 @@ struct HistoryFiles {
         isNamedCopy(url, prefix: "Favorite ", folder: favoritesFolder, allowed: extensions)
     }
 
-    func isAppCopy(_ url: URL) -> Bool { isClipboardCopy(url) || isFavoriteCopy(url) }
+    /// A window or area Heybe itself recorded.
+    func isOwnRecording(_ url: URL) -> Bool {
+        isNamedCopy(url, prefix: "Recording ", folder: inbox, allowed: ["mp4"])
+    }
+    func isAppCopy(_ url: URL) -> Bool { isClipboardCopy(url) || isFavoriteCopy(url) || isOwnRecording(url) }
+
+    /// The GIF made from a video in the history.
+    func gifFile(for id: UUID) -> URL { inbox.appendingPathComponent("GIFs", isDirectory: true).appendingPathComponent("GIF \(id).gif") }
 
     /// The file the Library made to drag or copy a text or link item
-    /// ("Text <id>.txt", "Link <id>.webloc"); it holds the item's content.
+    /// ("Text <id>.txt", "Link <id>.webloc"), or a video's GIF; it holds the item's content.
     func dragFileItem(_ url: URL) -> UUID? {
-        for (prefix, folder, allowed) in [("Text ", "Texts", "txt"), ("Link ", "Links", "webloc")]
+        for (prefix, folder, allowed) in [("Text ", "Texts", "txt"), ("Link ", "Links", "webloc"), ("GIF ", "GIFs", "gif")]
         where isNamedCopy(url, prefix: prefix, folder: inbox.appendingPathComponent(folder, isDirectory: true), allowed: [allowed]) {
             return UUID(uuidString: String(url.deletingPathExtension().lastPathComponent.dropFirst(prefix.count)))
         }

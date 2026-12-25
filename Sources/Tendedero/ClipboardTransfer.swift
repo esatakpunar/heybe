@@ -47,6 +47,14 @@ import AppKit
             return item
         }
     }
+    /// The animation itself for editors, and the file for apps that upload one.
+    static func gifItems(_ url: URL) throws -> [NSPasteboardItem] {
+        guard let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size > 0 else { throw Failure.unreadableImage }
+        let item = NSPasteboardItem()
+        if size <= maximumPayloadBytes { item.setData(try Data(contentsOf: url), forType: .init("com.compuserve.gif")) }
+        item.setString(url.absoluteString, forType: .fileURL)
+        return [item]
+    }
     static func textItems(_ values: [String]) -> [NSPasteboardItem] {
         guard !values.isEmpty else { return [] }
         // Most text editors request only the first plain-text representation.

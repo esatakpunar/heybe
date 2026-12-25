@@ -41,6 +41,7 @@ Kendin derlersen bu adım gerekmez.
 | Tuş | İş |
 | --- | --- |
 | `⌃⌥V` | Her uygulamadan paneli aç veya kapat (Ayarlar'dan değişir) |
+| `⌃⌥S` | Pencere veya alan kaydet; durdurmak için yeniden bas (Ayarlar'dan değişir veya kapanır) |
 | Yazmak | Ara |
 | `↑ / ↓` | Önceki / sonraki satır |
 | `⇧↑ / ⇧↓` | Seçimi genişlet |
@@ -72,7 +73,8 @@ Panel tuşları sabittir. Kütüphane ve önizleme tuşları Ayarlar → Klavye 
 - **Görseldeki metin.** Görseli Space ile aç, yazının üstünde fareyi sürükleyerek seç; örneğin yalnız bir linki. ⌘C seçimi kopyalar; metin veya link kaynağı açıksa seçim listeye de eklenir. ⌘Return yapıştırır.
 - **Pikselleştirme.** Görselin bir bölümünü iri karelere çevirir. Kopyalanan, yapıştırılan veya dışa aktarılan görselde orada ne yazdığı artık bulunmaz; orijinal, Mac'inde Heybe'de kalır. Parolalar için içi dolu dikdörtgen daha da güvenlidir, çünkü kareler ortalama renkleri korur.
 - **Ekran görüntüleri.** "Ekran görüntülerini yönet" açıkken yeni görüntü hemen kopyalanır ve köşede küçük bir kartta görünür: düzenle, metnini al veya bir uygulamaya sürükle. Kart ve otomatik kopyalama Ayarlar → Kaynaklar'dan ayrı ayrı kapatılabilir.
-- **Ekran kayıtları.** MP4 ve MOV dosyaları önizlenir ve kırpılır.
+- **Pencere veya alan kaydı.** ⌃⌥S'ye bas; bir pencereye tıkla, alan sürükle veya tüm ekran için boş masaüstüne tıkla. Seçtiğin pencerenin önündeki diğer pencereler kayda girmez. Durdurmak için yeniden ⌃⌥S'ye bas veya menü çubuğundaki süreye tıkla; sınır on dakikadır. Kayıt sessizdir, listeye eklenir; çıkan kart onu GIF veya video olarak verir ya da kırpar. macOS ilk seferde Ekran Kaydı izni ister.
+- **Ekran kayıtları.** MP4 ve MOV dosyaları önizlenir, kırpılır ve GIF olarak kopyalanır: ⌘K → GIF olarak kopyala.
 - **Geçmiş.** Metin, görsel ve linklerin her birinin kendi süresi vardır: 1, 3, 7, 15 veya 30 gün. Aynı metni yeniden kopyalamak yeni kayıt eklemez, var olanı tazeler.
 - **Kurtarma.** Listeden kaldırılan öğeler ⌘Z ile döner. Kütüphane'nin çöp kutusundakiler, sen kalıcı olarak silene kadar geri alınabilir.
 

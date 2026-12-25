@@ -60,6 +60,7 @@ struct LibraryRecord: Codable, Equatable, Identifiable {
             let lines = text.split(omittingEmptySubsequences: false, whereSeparator: { $0 == "\n" || $0 == "\r\n" })
             return lines.lazy.map { $0.trimmingCharacters(in: .whitespaces) }.first { !$0.isEmpty }.map { String($0.prefix(120)) } ?? L("Untitled note")
         }
+        if let path, URL(fileURLWithPath: originalPath ?? path).lastPathComponent.hasPrefix("Recording "), isRecordingFile(URL(fileURLWithPath: path)) { return L("Screen recording") }
         if let path { return URL(fileURLWithPath: originalPath ?? path).deletingPathExtension().lastPathComponent }
         return URL(string: originalURL ?? "")?.host ?? L("Link")
     }
@@ -1159,7 +1160,7 @@ extension String {
     /// goes to the system Trash with the app's copies; a failed move is retried
     /// on the next save or launch.
     private func dragFile(of value: LibraryRecord) -> URL? {
-        guard value.kind != .image else { return nil }
+        guard value.kind != .image else { let gif = files.gifFile(for: value.id); return files.dragFileItem(gif) == value.id ? gif : nil }
         let file = files.inbox.appendingPathComponent(value.kind == .text ? "Texts" : "Links", isDirectory: true)
             .appendingPathComponent(value.kind == .text ? "Text \(value.id).txt" : "Link \(value.id).webloc")
         return files.dragFileItem(file) == value.id ? file : nil

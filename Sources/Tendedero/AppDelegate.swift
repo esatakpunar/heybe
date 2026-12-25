@@ -1,3 +1,4 @@
+import AVFoundation
 import AppKit
 import ApplicationServices
 import Carbon
@@ -65,6 +66,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var hotKey: HotKey?
     private var copyHotKey: HotKey?
     private var libraryHotKey: HotKey?
+    private var recordingHotKey: HotKey?
+    private(set) lazy var recording: RecordingSession = makeRecording()
+    private var recordingClock: Timer?
+    private var gifs = [UUID: Task<Int, Error>]()
+    /// The video each GIF was made from in this session; trimming gives it another file.
+    private var gifSources = [UUID: URL]()
+    private var statusMenu: NSMenu?
     private let directPaste: DirectPasteCoordinator
     private var pasteFocusHandoffDepth = 0
     /// The image whose text is being read for a paste, until the panel opens or closes.
@@ -115,7 +123,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let controller = AppUpdateController(enabled: watchesFiles)
         controller.canQuit = { [weak self] in
             guard let self else { return false }
-            return (self.flushPreviewEdits()) && (self.libraryController?.flush() ?? true)
+            return !self.recording.isRecording && (self.flushPreviewEdits()) && (self.libraryController?.flush() ?? true)
         }
         return controller
     }()
@@ -183,6 +191,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         registerCopyShortcut(line.copyLatestShortcut, persist: false)
         registerLibraryShortcut(line.libraryShortcut, persist: false)
+        registerRecordingShortcut(line.recordingShortcut, persist: false)
         setUpStatusItem()
         setUpAutomaticUpdates()
         _ = protectedItems
@@ -256,7 +265,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         if !flushPreviewEdits() || libraryController?.flush() == false { preview?.show(); textPreview?.show(); return .terminateCancel }
-        return .terminateNow
+        guard recording.isRecording else { return .terminateNow }
+        // The recording is saved first.
+        recording.finish { sender.reply(toApplicationShouldTerminate: true) }
+        return .terminateLater
     }
 
     // MARK: Inbox mode
@@ -390,6 +402,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// The card and the automatic copy replace the macOS thumbnail, which is
     /// only turned off while Heybe handles screenshots.
     private func receiveFromScreenshotFolder(_ url: URL) {
+        // Heybe's own recordings are added when they are saved.
+        guard !line.historyFiles.isOwnRecording(url) else { return }
         if Inbox.isEnabled { receiveScreenshot(url) } else { hangCapture(url) }
     }
     private var screenshotCardSettings: ScreenshotCardSettings { .init(defaults: line.library?.defaults ?? .standard) }
@@ -398,11 +412,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard let id = line.hang(url) else { return }
         // Copied images are stored in the same folder.
         guard !line.historyFiles.isClipboardCopy(url) else { return }
-        let settings = screenshotCardSettings, isRecording = isRecordingFile(url)
-        let copied = settings.copiesAutomatically && !isRecording && copyScreenshot(id, url: url)
-        guard settings.showsCard else { return }
+        let settings = screenshotCardSettings
+        let copied = settings.copiesAutomatically && !isRecordingFile(url) && copyScreenshot(id, url: url)
+        if settings.showsCard { showCard(id, url: url, copied: copied) }
+    }
+    private func showCard(_ id: UUID, url: URL, copied: Bool = false) {
+        let isRecording = isRecordingFile(url)
         screenshotCard?.dismiss()
-        let card = ScreenshotCard(itemID: id, fileURL: url, image: makeThumbnail(url, maxPixels: 480), isRecording: isRecording, copied: copied)
+        let card = ScreenshotCard(itemID: id, fileURL: url, image: makeThumbnail(url, maxPixels: 480), isRecording: isRecording, copied: copied,
+            lifetime: isRecording ? 12 : ScreenshotCard.defaultLifetime)
         card.onOpen = { [weak self] in self?.openFromScreenshotCard(id) }
         card.onCopy = { [weak self, weak card] in
             guard let self, let card else { return }
@@ -416,10 +434,127 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 if let self { card?.report(self.imageTextMessage($0)) }
             }
         }
+        card.onCopyGIF = { [weak self, weak card] in self?.copyGIF(id) { card?.report($0) } }
+        card.onTrim = { [weak self] in self?.trimFromCard(id) }
         card.onClose = { [weak self, weak card] in if self?.screenshotCard === card { self?.screenshotCard = nil } }
         screenshotCard = card
         card.present(on: QuickPanelWindow.screenUnderPointer())
     }
+    // MARK: Recording a window or area
+
+    private func makeRecording() -> RecordingSession {
+        let session = RecordingSession(folder: line.historyFiles.inbox, capture: ScreenRecorder(), isAllowed: { RecordingPermission.check() }) { [weak self] done in
+            // An open panel would be recorded instead of the window behind it.
+            if self?.isRevealed == true { self?.closePanelAndItsWindows(restoreApplication: true) }
+            self?.screenshotCard?.dismiss()
+            let picker = RecordingPicker(windows: RecordingWindow.onScreen(), done: done)
+            picker.show()
+            return { picker.close() }
+        }
+        session.onStateChange = { [weak self] in self?.updateRecordingStatus() }
+        session.onRecorded = { [weak self] in self?.receiveRecording($0) }
+        session.onFailure = { [weak self] in
+            let alert = NSAlert(); alert.messageText = L("The recording could not be made")
+            alert.informativeText = L("The window may have closed, or macOS stopped the recording. Try again.")
+            NSApp.activate(ignoringOtherApps: true); alert.runModal()
+            self?.updateStatusIcon()
+        }
+        return session
+    }
+    /// A finished recording: history, the card, and a GIF when it is short.
+    func receiveRecording(_ url: URL) {
+        guard let id = line.hang(url) else { return }
+        showCard(id, url: url)
+        prepareGIF(id)
+    }
+    private func prepareGIF(_ id: UUID) {
+        guard let card = screenshotCard, card.itemID == id, let url = (try? line.library?.item(id))?.fileURL else { return }
+        Task { [weak self, weak card] in
+            let length = ((try? await AVURLAsset(url: url).load(.duration)) ?? .zero).seconds
+            guard let self, let card, length.isFinite else { return }
+            let time = Self.clock(length)
+            guard length <= RecordingGIF.automaticLimit else { card.report(time + " · " + L("Long recordings make large GIFs")); return }
+            card.report(time + " · " + L("Making the GIF…"))
+            if let bytes = try? await self.makeGIF(id) { card.report(time + " · GIF " + ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file)) }
+            else { card.report(L("The GIF could not be made")) }
+        }
+    }
+    /// One GIF per video. A request during the work waits for the same result.
+    private func makeGIF(_ id: UUID) async throws -> Int {
+        if let running = gifs[id] { return try await running.value }
+        guard let record = try line.library?.item(id), let video = record.fileURL, isRecordingFile(video), line.historyFiles.isRegularFile(video) else { throw RecordingGIF.Failure.unreadable }
+        let target = line.historyFiles.gifFile(for: id)
+        try FileManager.default.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+        if gifSources[id] == video, let size = try? FileManager.default.attributesOfItem(atPath: target.path)[.size] as? Int { return size }
+        let task = Task { try await RecordingGIF.write(video, to: target) }
+        gifs[id] = task; defer { gifs[id] = nil }
+        let size = try await task.value
+        gifSources[id] = video; return size
+    }
+    func copyGIF(_ id: UUID, report: @escaping (String) -> Void) {
+        report(L("Making the GIF…"))
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                _ = try await self.makeGIF(id)
+                let items = try ClipboardTransfer.gifItems(self.line.historyFiles.gifFile(for: id))
+                guard ClipboardTransfer.write(items, to: self.isolatedCopyBoard ?? .general) else { throw ClipboardTransfer.Failure.unreadableImage }
+                try? self.line.library?.markCopied([id])
+                report(L("GIF copied"))
+            } catch { report(L("The GIF could not be made")) }
+        }
+    }
+    private func trimFromCard(_ id: UUID) {
+        guard let store = line.library, let url = (try? store.item(id))?.fileURL else { return }
+        gifs[id]?.cancel(); screenshotCard?.dismiss()
+        Trim.shared.edit(id, store: store, size: makeThumbnail(url, maxPixels: 720)?.size ?? NSSize(width: 720, height: 450)) { [weak self] in
+            guard let self, let trimmed = (try? store.item(id))?.fileURL else { return }
+            self.showCard(id, url: trimmed); self.prepareGIF(id)
+        }
+    }
+    static func clock(_ seconds: TimeInterval) -> String { let whole = Int(seconds.rounded()); return String(format: "%d:%02d", whole / 60, whole % 60) }
+    /// While recording, the menu bar shows the time and a click stops.
+    private func updateRecordingStatus() {
+        recordingClock?.invalidate(); recordingClock = nil
+        guard let item = statusItem else { return }
+        guard recording.isRecording else {
+            item.length = NSStatusItem.squareLength; item.button?.title = ""; item.button?.imagePosition = .imageOnly
+            item.button?.target = nil; item.button?.action = nil; item.menu = statusMenu
+            updateStatusIcon(); return
+        }
+        item.menu = nil; item.length = NSStatusItem.variableLength
+        item.button?.target = self; item.button?.action = #selector(stopRecording)
+        item.button?.font = .monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular); item.button?.imagePosition = .imageLeading
+        showRecordingTime()
+        let clock = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in MainActor.assumeIsolated { self?.showRecordingTime() } }
+        RunLoop.main.add(clock, forMode: .common); recordingClock = clock
+    }
+    private func showRecordingTime() {
+        guard let button = statusItem?.button else { return }
+        button.image = NSImage(systemSymbolName: "stop.circle.fill", accessibilityDescription: nil)
+        button.appearsDisabled = false; button.contentTintColor = .systemRed
+        if case let .recording(since) = recording.state { button.title = " " + Self.clock(Date().timeIntervalSince(since)) } else { button.title = " …" }
+        button.toolTip = L("Stop recording"); button.setAccessibilityLabel(L("Stop recording"))
+    }
+    @objc private func stopRecording() { recording.toggle() }
+    private func registerRecordingShortcut(_ value: KeyShortcut?, persist: Bool = true) {
+        defer { clearResolvedShortcutWarning() }
+        guard let value else { recordingHotKey?.invalidate(); recordingHotKey = nil; if persist { line.saveRecordingShortcut(nil) }; return }
+        if recordingHotKey?.isRegistered == true && value == line.recordingShortcut { return }
+        let replacement = HotKey(keyCode: value.keyCode, modifiers: value.modifiers) { [weak self] in self?.recording.toggle() }
+        guard replacement.isRegistered else {
+            if persist { let alert = NSAlert(); alert.messageText = L("Shortcut unavailable; the previous shortcut is kept"); alert.runModal() }
+            return
+        }
+        recordingHotKey?.invalidate(); recordingHotKey = replacement; if persist { line.saveRecordingShortcut(value) }
+    }
+    private func recordRecordingShortcut() {
+        shortcutRecorder?.window.close(); let recorder = ShortcutRecorder(); shortcutRecorder = recorder
+        recorder.onRestoreFailure = { [weak self] in self?.reportShortcutRestoreFailure() }
+        recorder.onFinish = { [weak self] value in self?.shortcutRecorder = nil; if let value { self?.registerRecordingShortcut(value) }; self?.settingsController?.model.refresh() }
+        recorder.show()
+    }
+
     /// Copies without saving edits first: a screenshot must not finish a crop
     /// that is still open in the editor.
     private func copyScreenshot(_ id: UUID, url: URL) -> Bool {
@@ -763,6 +898,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard shortcutRestoreWarning != nil,
               Shortcut.current == nil || hotKey?.isRegistered == true,
               line.libraryShortcut == nil || libraryHotKey?.isRegistered == true,
+              line.recordingShortcut == nil || recordingHotKey?.isRegistered == true,
               line.copyLatestShortcut == nil || copyHotKey?.isRegistered == true else { return }
         if line.notice == shortcutRestoreWarning { line.notice = nil }
         shortcutRestoreWarning = nil; settingsController?.model.shortcutWarning = nil
@@ -842,7 +978,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // Items say themselves whether they can be used.
         menu.autoenablesItems = false
         menu.delegate = self
-        statusItem.menu = menu
+        statusItem.menu = menu; statusMenu = menu
     }
 
     private var capturesAnything: Bool { ClipboardWatcher.isEnabled || TextClipboardWatcher.isEnabled || LinkHistory.isEnabled }
@@ -850,6 +986,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// The icon fills in while copied images or text are collected, so it shows at a
     /// glance that the clipboard is being watched. A pause sign shows a pause.
     private func updateStatusIcon() {
+        guard recordingClock == nil else { return }
         let summary = StatusSummary(line: line), paused = capturesAnything ? capture.pauseDescription : nil
         statusItem?.button?.image = AppIdentity.icon(paused != nil ? HeybeIcon.paused : capturesAnything ? HeybeIcon.filled : HeybeIcon.outline, side: 18)
         let update = appUpdates.availableVersion != nil ? L("Update available") : nil
@@ -880,6 +1017,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         actions.image = NSImage(systemSymbolName: "command", accessibilityDescription: nil)
         actions.isEnabled = startupError == nil
         menu.addItem(actions)
+        let record = ClosureMenuItem(L("Record window or area") + (line.recordingShortcut.map { "  " + $0.title } ?? "")) { [weak self] in self?.recording.toggle() }
+        record.image = NSImage(systemSymbolName: "record.circle", accessibilityDescription: nil)
+        record.isEnabled = line.library != nil
+        menu.addItem(record)
         let copy = ClosureMenuItem(L("Copy latest image")) { [weak self] in self?.copyLatest() }
         copy.isEnabled = line.newestID != nil
         menu.addItem(copy)
@@ -931,6 +1072,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             model.setMetadata = { [weak self] on in LinkMetadataService.isEnabled = on; if !on { self?.metadataService?.stop() } else { self?.metadataService?.request(self?.line.links.entries.map(\.id) ?? []) } }
             model.setLibraryShortcut = { [weak self] in self?.registerLibraryShortcut($0) }
             model.recordLibraryShortcut = { [weak self] in self?.recordLibraryShortcut() }
+            model.setRecordingShortcut = { [weak self] in self?.registerRecordingShortcut($0) }
+            model.recordRecordingShortcut = { [weak self] in self?.recordRecordingShortcut() }
             model.requestPastePermission = { [weak self] in self?.showPastePermission() }
             model.recordContextShortcut = { [weak self] in self?.recordContextShortcut($0) }
             model.openLibrary = { [weak self] in self?.showLibrary() }
@@ -1509,6 +1652,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         value.allPinned = !records.isEmpty && records.allSatisfy(\.favorite)
         value.hasLatestImage = line.newestID != nil
         value.globalToggleHint = Shortcut.current?.display ?? ""; value.copyLatestHint = line.copyLatestShortcut?.title ?? ""
+        value.recordingHint = line.recordingShortcut?.title ?? ""; value.isScreenRecording = recording.isRecording
         value.canUndoShelfRemoval = line.library?.canUndoShelfRemoval == true
         value.canUndoLibraryTrash = line.library?.canUndoTrash == true
         value.activeFavorites = snapshot.inLibrary ? libraryController?.model.showingPinnedOnly == true : panelModel?.pinnedOnly == true
@@ -1747,6 +1891,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         case .trimVideo:
             guard let id = snapshot.singleID, let store = line.library, let url = (try? store.item(id))?.fileURL else { return }
             Trim.shared.edit(id, store: store, size: makeThumbnail(url, maxPixels: 720)?.size ?? NSSize(width: 720, height: 450))
+        case .copyGIF: if let id = snapshot.singleID { copyGIF(id) { [weak self] in self?.reportActionStatus($0) } }
+        case .recordScreen: recording.toggle()
         case .resetZoom: markup(.resetZoom)
         case .markupUndo: markup(.undo)
         case .markupRedo: markup(.redo)

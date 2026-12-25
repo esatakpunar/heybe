@@ -74,13 +74,14 @@ enum RecordingTrimFiles {
         var export: AVAssetExportSession?
         var saving = false
         var cancelled = false
+        var onSaved: () -> Void = {}
         init(id: UUID, store: LibraryStore) { self.id = id; self.store = store }
     }
     private var current: Session?
 
-    func edit(_ id: UUID, store: LibraryStore, size: CGSize) {
+    func edit(_ id: UUID, store: LibraryStore, size: CGSize, onSaved: @escaping () -> Void = {}) {
         cancelCurrent()
-        let session = Session(id: id, store: store); current = session
+        let session = Session(id: id, store: store); current = session; session.onSaved = onSaved
         session.task = Task { [weak self, weak session] in
             guard let self, let session else { return }
             do {
@@ -152,7 +153,7 @@ enum RecordingTrimFiles {
                 guard !session.cancelled, self?.current === session, export.status == .completed else { throw export.error ?? HistoryFiles.Failure.unsafeFile }
                 _ = try await session.store.commitRecordingTrim(context)
                 guard !session.cancelled, self?.current === session else { return }
-                self?.finish(session)
+                self?.finish(session); session.onSaved()
             } catch {
                 if !Task.isCancelled && !session.cancelled { log.error("Could not save recording trim: \(error.localizedDescription, privacy: .private)"); NSSound.beep() }
                 self?.finish(session)

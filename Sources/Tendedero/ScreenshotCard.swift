@@ -29,10 +29,14 @@ struct ScreenshotCardSettings {
     let copyButton = CardButton(title: L("Copy"))
     let editButton = CardButton(title: L("Edit"))
     let textButton = CardButton(title: L("Copy text"))
+    let gifButton = CardButton(title: L("Copy GIF"))
+    let trimButton = CardButton(title: L("Trim"))
     let closeButton = CardButton(symbol: "xmark.circle.fill", label: L("Dismiss"))
     var onOpen: () -> Void = {}
     var onCopy: () -> Void = {}
     var onCopyText: () -> Void = {}
+    var onCopyGIF: () -> Void = {}
+    var onTrim: () -> Void = {}
     var onClose: () -> Void = {}
 
     private let lifetime: TimeInterval
@@ -65,14 +69,17 @@ struct ScreenshotCardSettings {
         editButton.onPress = { [weak self] in self?.onOpen() }
         textButton.onPress = { [weak self] in self?.onCopyText() }
         closeButton.onPress = { [weak self] in self?.dismiss() }
+        gifButton.onPress = { [weak self] in self?.onCopyGIF() }
+        trimButton.onPress = { [weak self] in self?.onTrim() }
         copyButton.isHidden = copied
+        if isRecording { copyButton.title = L("Copy video") } else { gifButton.isHidden = true; trimButton.isHidden = true }
         editButton.isHidden = isRecording; textButton.isHidden = isRecording
         status.font = .systemFont(ofSize: 11); status.textColor = .secondaryLabelColor
         status.lineBreakMode = .byTruncatingTail
         status.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         if copied { status.stringValue = L("Copied") }
 
-        let buttons = NSStackView(views: [copyButton, editButton, textButton])
+        let buttons = NSStackView(views: [gifButton, copyButton, trimButton, editButton, textButton])
         buttons.spacing = 6
         for view in [picture, status, buttons, closeButton] as [NSView] {
             view.translatesAutoresizingMaskIntoConstraints = false; backdrop.addSubview(view)

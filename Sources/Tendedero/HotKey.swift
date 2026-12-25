@@ -120,6 +120,11 @@ final class HotKey {
     deinit { invalidate() }
 }
 
+extension KeyShortcut {
+    /// Not ⌃⌥G: Rectangle moves the front window with it out of the box.
+    static let recordScreen = KeyShortcut(keyCode: kVK_ANSI_S, modifiers: controlKey | optionKey, keyLabel: "S")
+}
+
 /// The shortcut that shows and hides the panel: ⌃⌥V unless changed, or none.
 /// Not ⌃⌥T: Rectangle resizes the front window with it out of the box.
 struct Shortcut: Equatable {

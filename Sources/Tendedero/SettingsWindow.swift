@@ -42,6 +42,8 @@ final class SettingsModel: ObservableObject {
     var setMetadata: (Bool) -> Void = { _ in }
     var setLibraryShortcut: (KeyShortcut?) -> Void = { _ in }
     var recordLibraryShortcut: () -> Void = {}
+    var setRecordingShortcut: (KeyShortcut?) -> Void = { _ in }
+    var recordRecordingShortcut: () -> Void = {}
     var requestPastePermission: () -> Void = {}
     var recordContextShortcut: (KeyboardAction) -> Void = { _ in }
     var openLibrary: () -> Void = {}
@@ -361,6 +363,15 @@ private struct SettingsView: View {
                     if let custom = line.copyLatestShortcut, model.copyShortcutChoice == -2 { Text(custom.title).tag(-2) }
                 }
                 Button(L("Record shortcut…"), action: model.recordCopyShortcut)
+            }
+            Section(L("Record window or area")) {
+                LabeledContent(L("Shortcut")) { Text(line.recordingShortcut?.title ?? L("Off")).monospaced() }
+                HStack {
+                    Button(L("Reset to default")) { model.setRecordingShortcut(.recordScreen); model.refresh() }
+                    Button(L("Record shortcut…"), action: model.recordRecordingShortcut)
+                    Button(L("Off")) { model.setRecordingShortcut(nil); model.refresh() }
+                }
+                Text(L("Records one window or a part of the screen as a video and a GIF, without sound. Press the shortcut again to stop.")).font(.caption).foregroundStyle(.secondary)
             }
             Section(L("Browsing shortcuts")) {
                 Text(L("Single keys work while browsing Library or a preview. The panel’s own keys are fixed. Typing and standard editing shortcuts stay with the editor.")).font(.caption).foregroundStyle(.secondary)

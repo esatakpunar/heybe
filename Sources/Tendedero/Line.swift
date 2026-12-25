@@ -92,6 +92,15 @@ final class Line: ObservableObject {
         else if value == nil { defaults.removeObject(forKey: "libraryShortcut") }
     }
 
+    /// ⌃⌥S unless changed; an empty value means none.
+    var recordingShortcut: KeyShortcut? {
+        guard let data = defaults.data(forKey: "recordingShortcut") else { return .recordScreen }
+        guard let value = try? JSONDecoder().decode(KeyShortcut.self, from: data), value.isValid else { return nil }; return value
+    }
+    func saveRecordingShortcut(_ value: KeyShortcut?) {
+        defaults.set(value.flatMap { try? JSONEncoder().encode($0) } ?? Data(), forKey: "recordingShortcut")
+    }
+
     // MARK: Capture and removal
 
     @discardableResult
